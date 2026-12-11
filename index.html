@@ -1821,7 +1821,9 @@ function tmOrbit(P,k){const{el,star,heart,t,still,x}=P;for(let i=0;i<3;i++){cons
 
 /* ---------- 양옆 장식: 테이머와 바이트링의 행복한 순간 ---------- */
 const SCN=[{k:"hug",n:"꼭 안아주기"},{k:"head",n:"머리 위가 제일 좋아!"},{k:"cheer",n:"오늘도 승리다!"},{k:"picnic",n:"소풍 가는 날"},{k:"dance",n:"둠칫둠칫 댄스 타임"},{k:"sleep",n:"같이 낮잠 쿨쿨"},{k:"run",n:"잡아봐라~ 술래잡기"},{k:"five",n:"하이파이브!"},{k:"shoulder",n:"어깨 위 특등석"}];
-function drawSides(){const free=(window.innerWidth-1180)/2,show=free>=210&&S&&!S.blank&&!document.getElementById("title").classList.contains("on");
+/* 사용자 요청으로 양옆 장면 끔(true로 바꾸면 다시 켜짐) */
+var SIDES_ON=false;
+function drawSides(){const free=(window.innerWidth-1180)/2,show=SIDES_ON&&free>=210&&S&&!S.blank&&!document.getElementById("title").classList.contains("on");
  for(const side of[0,1]){const c=document.getElementById(side?"sideR":"sideL");if(!c)continue;c.style.display=show?"block":"none";if(!show)continue;
   const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.min(380,free-24),h=Math.round(w*1.35);if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+"px";c.style.height=h+"px"}c.style[side?"right":"left"]=Math.max(8,(free-w)/2)+"px";
   const x=c.getContext("2d"),W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
