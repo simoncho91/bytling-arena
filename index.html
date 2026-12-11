@@ -458,6 +458,7 @@ function drawFurn(id,x,y){
  else if(id==="rug"){px(x-14,y-3,28,4,"#5ec8ff");px(x-12,y-4,24,1,"#5ec8ff");px(x-12,y+1,24,1,"#5ec8ff");px(x-10,y-2,20,2,"#ffffff");px(x-6,y-2,12,2,"#ff8fc7")}
  else if(id==="picture"){px(x-6,y-10,13,10,"#8a5a2a");px(x-5,y-9,11,8,"#8fd8ff");px(x-5,y-4,11,3,"#7cc61a");px(x+1,y-8,2,2,"#ffe14d")}
  else if(id==="clock"){px(x-4,y-9,9,9,"#ff4f8b");px(x-3,y-8,7,7,"#ffffff");px(x,y-7,1,3,"#14227a");px(x,y-5,2,1,"#14227a")}}
+const furnAt=(id,x,y)=>{g.save();g.translate(x,y);g.scale(2,2);drawFurn(id,0,0);g.restore()};
 const POOP_AT=[[18,84],[110,86],[34,87],[94,82]];
 function drawPoop(){for(let i=0;i<S.poop;i++){const[X0,Y0]=POOP_AT[i];g.save();g.translate(X0,Y0);g.scale(2,2);const x=0,y=0;px(x-3,y-2,7,2,"#7a4a1a");px(x-2,y-4,5,2,"#8a5a2a");px(x-1,y-5,3,1,"#8a5a2a");px(x,y-6,1,1,"#8a5a2a");px(x-1,y-3,1,1,"#b07a4a");px(x+1,y-4,1,1,"#b07a4a");
  if(!RM.matches){const q=((T/500+i*.3)%1);px(x-2+(i%2),y-8-Math.round(q*5),1,2,"rgba(124,198,26,"+(1-q)+")");px(x+2,y-9-Math.round(q*4),1,2,"rgba(124,198,26,"+(1-q)+")")}g.restore()}}
@@ -472,8 +473,8 @@ function drawWalk(){const w=S.walk,left=Math.max(0,Math.ceil((w.until-Date.now()
  for(const[a,b2]of[[7,6],[15,10]]){px(bx+a,by+b2,4,3,"#8a5a2a");px(bx+a-1,by+b2-2,1,1,"#8a5a2a");px(bx+a+1,by+b2-3,1,1,"#8a5a2a");px(bx+a+3,by+b2-2,1,1,"#8a5a2a")}
  px(bx+2,by+15,22,2,"#e0e4f8");px(bx+2,by+15,Math.round(22*fr),2,"#c6f04a");left;}
 function drawRoom(){const m=S.mon,bg=PREV&&PREV.bg||S.bg,acc=PREV&&PREV.acc!==undefined?PREV.acc:m.acc;drawBg(bg);
- S.room.filter(f=>!FURN[f.id]||!FURN[f.id].floor||f.y<=74).forEach(f=>drawFurn(f.id,f.x,f.y));
- if(S.walk){drawWalk();drawPoop();S.room.filter(f=>FURN[f.id]&&FURN[f.id].floor&&f.y>74).forEach(f=>drawFurn(f.id,f.x,f.y));return}
+ S.room.filter(f=>!FURN[f.id]||!FURN[f.id].floor||f.y<=74).forEach(f=>furnAt(f.id,f.x,f.y));
+ if(S.walk){drawWalk();drawPoop();S.room.filter(f=>FURN[f.id]&&FURN[f.id].floor&&f.y>74).forEach(f=>furnAt(f.id,f.x,f.y));return}
  const S0=sizeFor(m.stage);px(64-S0*.55,73,S0*1.1,4,"rgba(40,20,10,.25)");
  const on=T<anim.until,q=on?(T-anim.t0)/(anim.until-anim.t0):1,ty=on?anim.type:"";
  let w=S0,h=S0,x=64-S0/2,y=74-S0+bob();
@@ -500,12 +501,13 @@ function drawRoom(){const m=S.mon,bg=PREV&&PREV.bg||S.bg,acc=PREV&&PREV.acc!==un
   if(!on&&!RM.matches){if(md==="happy")y-=Math.round(Math.abs(Math.sin(T/220))*4);if(md==="sulk"){flip=true;x+=((T/900)|0)%3===0?Math.round(Math.sin(T/40)):0}if(md==="sleepy"){const q=(Math.sin(T/700)+1)/2;const nh=Math.round(h*(1-q*.08));y+=h-nh;h=nh}}
   if(flip){g.save();g.translate(x+w,y);g.scale(-1,1);g.drawImage(sprite(sk()),0,0,w,h);if(acc&&m.stage>=2)drawAcc(acc,0,0,w,m.stage);g.restore()}else{g.drawImage(sprite(sk()),x,y,w,h);if(acc&&m.stage>=2)drawAcc(acc,x,y,w,m.stage)}
   if(!on)drawBubble(md,x+w-4,y-10)}}
- drawPoop();S.room.filter(f=>FURN[f.id]&&FURN[f.id].floor&&f.y>74).forEach(f=>drawFurn(f.id,f.x,f.y));
+ drawPoop();S.room.filter(f=>FURN[f.id]&&FURN[f.id].floor&&f.y>74).forEach(f=>furnAt(f.id,f.x,f.y));
  if(ty==="ball"){const bxp=16+q*96,by=Math.round(40+Math.abs(Math.cos(q*Math.PI*3))*-26+26);px(bxp-3,by-6,6,6,"#ff4f8b");px(bxp-1,by-6,2,6,"#ffe14d");px(bxp-3,by-4,6,2,"#ffe14d")}
  if(ty==="tickle")for(let i=0;i<4;i++){const qq=((T-anim.t0)/700+i/4)%1;px(40+i*16,30-Math.round(qq*20),3,3,i%2?"#ffe14d":"#ff8fc7")}
  if(ty==="sing")for(let i=0;i<3;i++){const qq=((T-anim.t0)/1000+i/3)%1,nx=14+i*6+Math.round(qq*30),ny=50-Math.round(qq*36);px(nx,ny,3,3,"#14227a");px(nx+2,ny-6,1,6,"#14227a");px(nx+3,ny-6,2,1,"#14227a")}
  if(ty==="photo"){const e=q;px(0,0,128,88,`rgba(255,255,255,${Math.max(0,1-e*2)})`)}
  if(ty==="clean"){const bx=Math.round(10+q*108);px(bx,60,2,22,"#8a5a2a");px(bx-4,80,10,5,"#ffe14d");for(let i=0;i<5;i++)px(bx-8-i*4,82-(i%2)*2,2,2,"rgba(255,255,255,.7)")}
+ if(PREV&&PREV.fu&&FURN[PREV.fu]){const F=FURN[PREV.fu],fx=F.floor?100:100,fy=F.floor?84:40;furnAt(PREV.fu,fx,fy);if(((T/350)|0)%2){const c="#ff4f8b";px(fx-28,fy-38,56,1,c);px(fx-28,fy+3,56,1,c);px(fx-28,fy-38,1,42,c);px(fx+27,fy-38,1,42,c)}}
  if(PLACE){px(0,0,128,2,"#c6f04a");px(0,86,128,2,"#c6f04a");px(0,0,2,88,"#c6f04a");px(126,0,2,88,"#c6f04a")}
  if(m.sick){const bx=Math.min(128-17,64+S0/2-4),by=Math.max(2,74-S0-8);px(bx,by,16,16,"#ffffff");px(bx+6,by+3,4,10,"#ff2d55");px(bx+3,by+6,10,4,"#ff2d55");if(((T/400)|0)%2)px(64-S0/2-4,74-S0+8,2,4,"#8fd8ff")}
  if(S.care.full<20&&m.stage>=2){g.save();g.translate(6,30);g.scale(2,2);icon(MEAT,0,0,((T/400)|0)%2?"#ff4f8b":"#ff8fb2");g.restore()}
@@ -577,7 +579,7 @@ function legacyDo(){const m=S.mon,b=SPECIES[m.sp].base;diary(`${mname()}이(가)
  const hh=Math.max(0,Math.floor((m.hp-b.hp)*.1)),ha=Math.max(0,Math.floor((m.atk-b.atk)*.1)),hb=Math.floor(S.care.bond/2),nf=fresh(m.sp).mon;
  nf.hp+=hh;nf.atk+=ha;S.mon=nf;S.gen++;S.care={full:80,mood:80,bond:clamp(30+Math.floor(hb/2),0,100),clean:100};S.poop=0;S.poopDue=0;LEGACY=false;
  msgText=`${S.gen}세대 알이 남았어요! 물려받은 힘: HP +${hh}, 공격력 +${ha}. 품어서 깨워 주세요.`;save();render()}
-function placeAt(x,y){const F=FURN[PLACE];if(!F){PLACE=null;return}x=clamp(Math.round(x),14,114);y=F.floor?clamp(Math.round(y),62,86):clamp(Math.round(y),14,52);
+function placeAt(x,y){const F=FURN[PLACE];if(!F){PLACE=null;return}x=clamp(Math.round(x),22,106);y=F.floor?clamp(Math.round(y),64,87):clamp(Math.round(y),22,50);
  S.room=S.room.filter(f=>f.id!==PLACE);S.room.push({id:PLACE,x,y});S.room.sort((a,b)=>a.y-b.y);msgText=`${F.n}을(를) 놓았어요.`;PLACE=null;save();render()}
 function tryEvo(){const m=S.mon,sp=SPECIES[m.sp],st=m.stage;if(st>=6)return"";const L=reqList(m);
  if(!L.length||!L.every(r=>r.ok)){const r=REQ[st];return r&&m.lv>=r.lv?`(진화하려면: ${L.filter(q=>!q.ok).map(q=>q.t).join(", ")})`:""}
@@ -886,7 +888,7 @@ panel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.d
  if(b.id==="dexBtn")openDex();
  if(b.dataset.go){mode=b.dataset.go;render()}
  if(b.dataset.buy)shopAct(b.dataset.kind,b.dataset.buy);
- if(b.dataset.prev){PREV=b.dataset.kind==="bg"?{bg:b.dataset.prev}:b.dataset.kind==="fr"?{fr:b.dataset.prev}:{acc:b.dataset.prev};render()}
+ if(b.dataset.prev){PREV=b.dataset.kind==="bg"?{bg:b.dataset.prev}:b.dataset.kind==="fr"?{fr:b.dataset.prev}:b.dataset.kind==="fu"?{fu:b.dataset.prev}:{acc:b.dataset.prev};render()}
  if(b.dataset.c){TR.course=b.dataset.c;TR.last="";render()}
  if(b.id==="tgo")trainStart();if(b.id==="hit")trainHit();
  if(b.dataset.f){foeSel=b.dataset.f;render()}
@@ -1148,7 +1150,7 @@ function shopUI(){const own=k=>S.bgs.includes(k),ownA=k=>S.accs.includes(k);
  <h3>배경</h3><div class="shopg">${Object.entries(BGS).map(bgCard).join("")}</div>
  <h3>꾸미기</h3><div class="shopg">${Object.entries(ACC).filter(([k,v])=>S.accs.includes(k)||(!v.secret&&(!v.until||Date.now()<Date.parse(v.until)))).map(accCard).join("")}</div>
  <h3>화면 테두리</h3><div class="shopg">${Object.entries(FRAMES).map(([k,v])=>`<div class="shopc${S.frame===k?" on":""}"><canvas width="64" height="24" data-fr="${k}"></canvas><b>${v.n}</b><div class="sb">${S.frames.includes(k)?(S.frame===k?'<span class="tag">사용 중</span>':`<button class="btn lm" data-kind="fr" data-buy="${k}">사용</button>`):`<button class="btn" data-kind="fr" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="fr" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`).join("")}</div>
- <h3>가구</h3><p class="sub">산 가구는 "놓기"를 누른 뒤 왼쪽 화면에서 놓을 곳을 눌러요. 바닥 가구는 바닥에, 벽 가구는 벽에 붙어요.</p><div class="shopg">${Object.entries(FURN).map(([k,v])=>{const own=S.furn.includes(k),placed=S.room.some(f=>f.id===k);return`<div class="shopc${placed?" on":""}"><canvas width="40" height="24" data-fu="${k}"></canvas><b>${v.n} <small style="font-size:12px;color:var(--soft)">${v.floor?"바닥":"벽"}</small></b><div class="sb">${own?`<button class="btn ${PLACE===k?"pk":"lm"}" data-place="${k}">${PLACE===k?"놓는 중…":placed?"옮기기":"놓기"}</button>${placed?`<button class="btn" data-unplace="${k}">치우기</button>`:""}`:`<button class="btn pk" data-kind="fu" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`}).join("")}</div>
+ <h3>가구</h3><p class="sub">산 가구는 "놓기"를 누른 뒤 왼쪽 화면에서 놓을 곳을 눌러요. 바닥 가구는 바닥에, 벽 가구는 벽에 붙어요.</p><div class="shopg">${Object.entries(FURN).map(([k,v])=>{const own=S.furn.includes(k),placed=S.room.some(f=>f.id===k);return`<div class="shopc${placed?" on":""}"><canvas width="40" height="24" data-fu="${k}"></canvas><b>${v.n} <small style="font-size:12px;color:var(--soft)">${v.floor?"바닥":"벽"}</small></b><div class="sb">${own?`<button class="btn ${PLACE===k?"pk":"lm"}" data-place="${k}">${PLACE===k?"놓는 중…":placed?"옮기기":"놓기"}</button>${placed?`<button class="btn" data-unplace="${k}">치우기</button>`:""}`:`<button class="btn" data-kind="fu" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="fu" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`}).join("")}</div>
  <h3>세트 효과</h3><p class="sub">장식과 배경을 맞추면 세트가 완성되고, 배틀에 들어갈 때 세트 색으로 화려하게 입장해요. 통신 대전 상대에게도 보여요.</p>
  <ul class="sets">${SETS.map(t=>{const on=activeSet()===t;return`<li class="${on?"on":""}"><span><b style="color:${t.col}">●</b> ${t.n}</span><span>${ACC[t.acc].n} + ${BGS[t.bg].n}${on?" · <b>완성!</b>":""}</span></li>`}).join("")}</ul>
  <p class="msg">${esc(msgText||"알 단계에서는 장식이 보이지 않아요. 세트를 맞추면 배틀 입장 연출이 바뀌어요.")}</p>`;
