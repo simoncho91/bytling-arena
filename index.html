@@ -444,8 +444,9 @@ let S;
 const EPOCH=2;
 const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&j.mon&&SPECIES[j.mon.sp]){if(j.epoch===EPOCH)return j;localStorage.removeItem(KEY)}}catch(e){}return null};
 /* 운영 선물: before 이전에 알을 받은(가입한) 계정에 한 번만 지급 */
-const GIFTS=[{id:"open1000",bits:1000,before:Date.parse("2026-12-11T18:30:00+09:00"),msg:"오픈 기념 선물로 1000비트를 받았어요!"}];
+const GIFTS=[{id:"open300",bits:300,before:Date.parse("2026-12-11T18:30:00+09:00"),msg:"오픈 기념 선물로 300비트를 받았어요!"}];
 function giftCheck(){if(!S||S.blank||!window.BYTLING_CLOUD||!BYTLING_CLOUD.user||!BYTLING_CLOUD.synced)return;S.gifts??=[];let got=0;
+ if(S.gifts.includes("open1000")){S.gifts=S.gifts.filter(q=>q!=="open1000");S.gifts.push("open300");S.bits=Math.max(0,S.bits-700);msgText="오픈 선물이 300비트로 조정됐어요.";got=1}
  for(const G of GIFTS){if(S.gifts.includes(G.id))continue;if((S.mon.born||Date.now())<G.before||(S.gen||1)>1){S.bits+=G.bits;S.gifts.push(G.id);msgText=G.msg;got=1}else{S.gifts.push(G.id)}}
  if(got){save();if(BYTLING_CLOUD.pushNow)BYTLING_CLOUD.pushNow(JSON.parse(JSON.stringify(S)));if(mode==="care"&&typeof reactAnim==="function")reactAnim("sparkle","선물이다!",1600);render()}}
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.BYTLING_CLOUD&&BYTLING_CLOUD.queue&&!S.blank)BYTLING_CLOUD.queue(S)};
