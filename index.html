@@ -93,6 +93,11 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 .rr{background:rgba(255,255,255,.95);color:#14227a;border-radius:12px;padding:8px 14px;max-width:96%;animation:pop .3s ease-out both}
 .rr p{margin:2px 0;font:400 clamp(16px,2.2vw,20px)/1.3 Jua,sans-serif}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.timer{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;min-width:84px;text-align:center;font:400 22px/1 Jua,sans-serif;color:#14227a;background:#fff;border-radius:999px;padding:6px 14px 8px;box-shadow:0 3px 0 rgba(0,0,0,.3);pointer-events:none;overflow:hidden}
+.timer.on{display:block}
+.timer::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--w,100%);background:var(--lime)}
+.timer.hot{color:#fff;background:var(--pink)}.timer.hot::after{background:#fff}
+.key{display:inline-block;min-width:1.4em;margin-right:6px;padding:0 4px;border-radius:6px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:700 13px/1.5 "Nanum Gothic",sans-serif;text-align:center;vertical-align:2px}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .act{background:var(--chip);border:3px solid transparent;border-radius:14px;padding:8px 10px;min-height:60px;text-align:left;box-shadow:inset 6px 0 0 var(--c)}
 .act b{display:block;font:400 19px Jua,sans-serif;padding-left:6px}
@@ -141,7 +146,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
   </nav>
   <div class="dev">
     <div class="screen">
-      <div class="stage"><canvas id="cv" width="128" height="88" aria-label="게임 화면"></canvas><div class="reveal" id="reveal" aria-live="polite"></div></div>
+      <div class="stage"><canvas id="cv" width="128" height="88" aria-label="게임 화면"></canvas><div class="reveal" id="reveal" aria-live="polite"></div><div class="timer" id="timer"></div></div>
       <div class="cap" id="cap"></div>
     </div>
     <section class="panel" id="panel"></section>
@@ -155,6 +160,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
       <li>친밀도: 쓰다듬기 +4(20초마다), 밥 +2, 훈련 9점 이상 +2, 승리 +3, 재우기 +1. 배고픈 상태가 계속되면 줄어요. 70 이상이면 훈련 점수 +2, 40 이상이어야 진화.</li>
       <li>비트: 밥 한 번에 10. 훈련(3+점수)과 대전(승리 시 AI 15~45, 통신 30)으로 모아요.</li>
       <li>훈련 5회 모두 완벽이면 PERFECT, 훈련 효과 1.5배.</li>
+      <li>조작: 방향키로 이동, 숫자 1 공격 · 2 필살기 · 3 방어 · 4 필살기 방어, Enter로 턴 종료. 매 턴 3초 안에 고르지 않으면 자동으로 턴이 끝나고, 행동을 안 골랐으면 대기가 돼요.</li>
       <li>배틀 순서: 상대가 먼저 움직이고(행동은 숨김), 내가 이동과 행동을 고른 뒤 턴 종료하면 양쪽 행동이 동시에 공개되고 함께 처리됩니다.</li>
       <li>행동 상성: 공격은 방어에 절반, 필살기 방어에 1.2배(빈틈). 필살기(공격력 2.2배, 범위 +1)는 방어에 0.6배, 필살기 방어에 완전히 막히고 30%를 튕겨 맞습니다.</li>
       <li>필살 게이지: 시작 30, 공격 적중 +25, 피격 +15, 필살기 방어 성공 +20. 100이면 필살기 사용 가능, 쓰면 0.</li>
@@ -382,6 +388,7 @@ function drawTrain(){
 
 /* ---------- 배틀: 이동은 보고, 행동은 동시에 내고 공개 ---------- */
 const COLS=7,ROWS=5,CS=16,OX=8,OY=4;
+const PLAN_MS=3000,KEYACT=["atk","sp","grd","spg"];
 const ACTS={atk:{n:"공격",c:"#ff4f8b"},sp:{n:"필살기",c:"#ffb000"},grd:{n:"방어",c:"#5ec8ff"},spg:{n:"필살기 방어",c:"#c6f04a"},wait:{n:"대기",c:"#9aa3d6"}};
 const MULT={atk:{atk:1,sp:1,grd:.5,spg:1.2,wait:1},sp:{atk:1,sp:1,grd:.6,spg:0,wait:1}};
 let B=null,foeSel="f1";
@@ -399,11 +406,11 @@ function battleUI(){
   cap.innerHTML=`<span>상대를 고르세요</span><span>피로도 <b>${S.mon.fat}</b></span>`;return}
  const P=B.p,E=B.e,my=B.phase==="plan",d=dist(P,E);
  const side=u=>`<div><b>${esc(u.name)}${u.foe&&B.pvp?" <small>("+esc(B.oppNick)+")</small>":""}</b><div class="bar ${u.foe?"pk":"lm"}"><i id="hp${u.foe?"E":"P"}" style="width:${u.cur/u.max*100}%"></i></div><small id="ht${u.foe?"E":"P"}">HP ${u.cur}/${u.max}</small><div class="bar gg${u.g>=100?" full":""}"><i id="gg${u.foe?"E":"P"}" style="width:${u.g}%"></i></div><small id="gt${u.foe?"E":"P"}">필살 게이지 ${u.g}${u.g>=100?" · 준비됨!":""}</small></div>`;
- const abtn=(k,ok,sub)=>`<button class="act" data-act="${k}" aria-pressed="${B.pick===k}" ${my&&ok?"":"disabled"} style="--c:${ACTS[k].c}"><b>${ACTS[k].n}</b><small>${sub}</small></button>`;
+ const abtn=(k,ok,sub)=>`<button class="act" data-act="${k}" aria-pressed="${B.pick===k}" ${my&&ok?"":"disabled"} style="--c:${ACTS[k].c}"><b><span class="key">${KEYACT.indexOf(k)+1}</span>${ACTS[k].n}</b><small>${sub}</small></button>`;
  panel.innerHTML=`<div class="vs">${side(P)}${side(E)}</div>
  ${B.over?`<p class="msg"><b>${{w:"승리!",l:"패배…",d:"무승부",x:"대전 종료"}[B.over]}</b> ${B.reward}</p><div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn pk" id="again">${B.pvp?"로비로":"다시 대전"}</button><button class="btn" id="home">육성으로</button></div>`
  :`<div class="acts">${abtn("atk",1,d<=P.rng?"닿음":"거리 "+d+" (범위 "+P.rng+")")}${abtn("sp",P.g>=100,P.g>=100?"공격력 2.2배 · 범위 "+(P.rng+1):"게이지 100 필요")}${abtn("grd",1,"일반 공격 절반")}${abtn("spg",1,"필살기 완전 차단")}</div>
- <button class="btn lm big" id="end" ${my&&B.pick?"":"disabled"}>${my?(B.pick?"턴 종료 · "+ACTS[B.pick].n:"행동을 고르세요"):B.phase==="wait"?"상대가 고르는 중…":"공개 중…"}</button>`}
+ <button class="btn lm big" id="end" ${my&&B.pick?"":"disabled"}>${my?(B.pick?"턴 종료 · "+ACTS[B.pick].n+" (Enter)":"행동을 고르세요 · 안 고르면 대기"):B.phase==="wait"?"상대가 고르는 중…":"공개 중…"}</button>`}
  <ul class="log">${B.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
  cap.innerHTML=`<span id="bcap">${B.over?"대전 종료":my?(B.moved?"이동 완료 · 다시 누르면 위치 변경":"파란 칸을 눌러 이동 (선택)"):B.phase==="wait"?"상대가 고르는 중…":"공개!"}</span><span>${B.n}턴 · 거리 <b>${d}</b></span>`}
 function battleStart(){const f=FOES.find(x=>x.id===foeSel),m=S.mon;if(!canFight())return;m.fat=clamp(m.fat+15,0,100);save();
@@ -412,7 +419,7 @@ function battleStart(){const f=FOES.find(x=>x.id===foeSel),m=S.mon;if(!canFight(
 function regen(u){if(u.rec&&u.cur<u.max){const h=Math.min(u.rec,u.max-u.cur);u.cur+=h;return h}return 0}
 function round(){const P=B.p,E=B.e;B.n++;
  if(B.n>1){const a=regen(P),b=regen(E);if(a||b)B.log.unshift(`회복력: ${P.name} +${a}, ${E.name} +${b}`)}
- if(B.pvp){B.pick=null;B.home={x:P.x,y:P.y};B.moved=false;B.phase="plan";B.log.unshift(`${B.n}턴: 이동하고 행동을 고르세요`);return}
+ if(B.pvp){B.pick=null;B.home={x:P.x,y:P.y};B.moved=false;B.phase="plan";B.deadline=Date.now()+PLAN_MS+(B.n===1?600:0);B.log.unshift(`${B.n}턴: 이동하고 행동을 고르세요`);return}
  // 상대는 먼저 움직이고(보임), 행동은 몰래 정한다
  if(dist(E,P)!==E.rng){let best=null;
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c={x,y};if(dist(c,E)>E.mov||(x===P.x&&y===P.y))continue;const d=dist(c,P),sc=(d<=E.rng?100:0)-Math.abs(d-E.rng)*3-dist(c,E)*.1;if(!best||sc>best.sc)best={...c,sc}}
@@ -423,7 +430,7 @@ function round(){const P=B.p,E=B.e;B.n++;
  else if(E.cur/E.max<.3&&r<.35)a="grd";
  else if(d<=E.rng+P.mov)a=Math.random()<.82?"atk":"grd";
  else a="grd";
- B.ea=a;B.pick=null;B.home={x:P.x,y:P.y};B.moved=false;B.phase="plan";
+ B.ea=a;B.pick=null;B.home={x:P.x,y:P.y};B.moved=false;B.phase="plan";B.deadline=Date.now()+PLAN_MS+(B.n===1?600:0);
  B.log.unshift(`${B.n}턴: 이동하고 행동을 고르세요`)}
 function strike(a,ak,d,dk,out){
  if(ak!=="atk"&&ak!=="sp")return;
@@ -540,7 +547,7 @@ function pvpCheck(){if(!B||!B.pvp||B.over)return;const opp=ROOM&&ROOM.peers().fi
  if(!ok){if(!B.lost)B.lost=Date.now();else if(Date.now()-B.lost>4000){B.over="x";B.phase="over";B.reward="상대 연결이 끊겨 대전이 끝났어요. 전적에는 남기지 않아요.";reveal.className="reveal";setBt(null);render()}return}
  B.lost=0;
  if(B.phase==="wait"){const pk=ob.picks&&ob.picks[B.n];if(pk&&typeof pk==="object")pvpReveal(pk)}}
-function pvpReveal(pk){const E=B.e,P=B.p;let a=ACTS[pk.a]&&pk.a!=="wait"?pk.a:"grd";if(a==="sp"&&E.g<100)a="grd";
+function pvpReveal(pk){const E=B.e,P=B.p;let a=ACTS[pk.a]?pk.a:"wait";if(a==="sp"&&E.g<100)a="wait";
  let x=num(pk.x,0,COLS-1,E.x),y=num(pk.y,0,ROWS-1,E.y);if(dist({x,y},E)>E.mov){x=E.x;y=E.y}
  if(x===P.x&&y===P.y){P.x=B.home.x;P.y=B.home.y;B.log.unshift("같은 칸으로 움직여서 둘 다 제자리")}else{E.x=x;E.y=y}
  B.ea=a;doReveal()}
@@ -587,7 +594,12 @@ cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=(e.cl
  if(mode==="battle"&&B)boardClick(Math.floor((x-OX)/CS),Math.floor((y-OY)/CS));
  if(mode==="train"&&TR.on)trainHit();
 });
-addEventListener("keydown",e=>{if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}});
+addEventListener("keydown",e=>{if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
+ if(mode!=="battle"||!B||B.phase!=="plan"||e.target.tagName==="INPUT")return;
+ const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+ if(dirs[e.key]){e.preventDefault();boardClick(B.p.x+dirs[e.key][0],B.p.y+dirs[e.key][1]);return}
+ const i="1234".indexOf(e.key);if(i>=0){const k=KEYACT[i];if(k==="sp"&&B.p.g<100)return;e.preventDefault();B.pick=k;render();return}
+ if(e.key==="Enter"&&B.pick){e.preventDefault();endTurn()}});
 
 const modal=document.getElementById("modal");
 document.getElementById("reset").onclick=()=>{if(EV||TR.on||(B&&!B.over))return;modal.classList.add("on");
@@ -599,7 +611,12 @@ document.getElementById("starters").addEventListener("click",e=>{const b=e.targe
 /* 시간 흐름: 1분마다 활기 +1, 3분마다 포만감 -1, 배고프면 기분 -1 */
 function tick(min){for(let i=0;i<min;i++){S.mon.fat=clamp(S.mon.fat-1,0,100);S._m=(S._m||0)+1;if(S._m%3===0)S.care.full=clamp(S.care.full-1,0,100);if(S.care.full<30)S.care.mood=clamp(S.care.mood-1,0,100);if(S.care.full<20&&S._m%10===0)bondUp(-1)}}
 let dt=0,last=0;
+const timerEl=document.getElementById("timer");
 function loop(ts){dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;T=ts;
+ if(B&&B.phase==="plan"&&B.deadline&&mode==="battle"){const left=B.deadline-Date.now();
+  if(left<=0){if(!B.pick){B.pick="wait";B.log.unshift("시간 초과: 대기")}B.deadline=0;timerEl.className="timer";endTurn()}
+  else{timerEl.className="timer on"+(left<1000?" hot":"");timerEl.textContent=(left/1000).toFixed(1);timerEl.style.setProperty("--w",(left/PLAN_MS*100)+"%")}}
+ else if(timerEl.className!=="timer")timerEl.className="timer";
  if(EV)drawEvo();else{if(mode==="care")drawRoom();if(mode==="train")drawTrain();if(mode==="battle")drawBattle()}requestAnimationFrame(loop)}
 function start(data){const saved=(data&&data.mon&&SPECIES[data.mon.sp])?data:load();S=migrate(saved||fresh("volti"));if(!saved)setTimeout(()=>{document.getElementById("reset").click();document.querySelector("#modal .sub").textContent="처음 함께할 바이트링을 골라 주세요."},0);
  const away=Math.min(600,Math.floor((Date.now()-(S.t||Date.now()))/60000));if(away>0){tick(away);msgText=`${away}분 동안 기다리고 있었어요.`}
