@@ -19,14 +19,14 @@
   api.pull = function () {
     if (!api.user) return Promise.resolve(null);
     return db.from("saves").select("data,updated_at").eq("user_id", api.user.id).maybeSingle().then(function (r) {
-      if (r.error) { api.status = "table"; emit(); return null; }
+      if (r.error) { api.status = "table"; api.dbErr = (r.error.code || "") + " " + (r.error.message || ""); console.warn("saves select", r.error); emit(); return null; }
       return r.data ? r.data.data : null;
     });
   };
   api.pushNow = function (data) {
     if (!api.user || !data) return Promise.resolve();
     return db.from("saves").upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() }).then(function (r) {
-      if (r.error) { api.status = "table"; } else { api.status = "saved"; api.savedAt = Date.now(); } emit();
+      if (r.error) { api.status = "table"; api.dbErr = (r.error.code || "") + " " + (r.error.message || ""); console.warn("saves upsert", r.error); } else { api.status = "saved"; api.savedAt = Date.now(); } emit();
     });
   };
   api.queue = function (data) {
@@ -37,7 +37,7 @@
     api.user = u; api.ready = true; emit();
     if (!u || pulled) return;
     api.pull().then(function (cloud) {
-      pulled = true;
+      pulled = api.status !== "table";
       if (typeof window.__bytlingSync === "function") window.__bytlingSync(cloud);
       emit();
     });
