@@ -1621,6 +1621,18 @@ const ts=trSet(L);if(ts&&!still){for(let i=0;i<4;i++){const q=((t/900)+i/4)%1,an
 }
 /* ---------- 테이머 2등신 그림 (벡터, 오리지널) ---------- */
 const TEYE=["#3a2a1a","#2f6fd6","#3a9a4a","#8a4ad9","#d9406a","#d99a1a"],TEYEN=["갈색","파랑","초록","보라","분홍","호박색"];
+/* 그림 파일 테이머: tamer-art/manifest.json 이 있으면 파츠 PNG를 겹쳐 그림, 없으면 코드 그림 */
+const TART={ok:false,m:null,img:{},tint:{}};
+function tmArtLoad(){fetch("tamer-art/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(m=>{if(!m||!m.parts)return;TART.m=m;let left=0;const done=()=>{if(--left<=0)TART.ok=!!TART.img[tmArtPick("body",{sk:0,hs:0,fc:0})||""]||Object.keys(TART.img).length>0};
+ for(const sl in m.parts)for(const k in m.parts[sl]){const f=m.parts[sl][k];if(TART.img[f]!==undefined)continue;TART.img[f]=null;left++;const im=new Image();im.onload=()=>{TART.img[f]=im;done()};im.onerror=()=>{console.warn("테이머 그림을 못 읽었어요:",f);done()};im.src="tamer-art/"+f}}).catch(()=>{})}
+function tmArtPick(sl,L){const m=TART.m,P=m&&m.parts[sl];if(!P)return null;const by={body:L.sk,face:L.fc,hair_back:L.hs,hair_front:L.hs}[sl],v=by!==undefined?by:L[sl];if(v!==undefined&&v!==""&&P[v]!=null)return P[v];if((sl==="body"||sl==="face"||sl.startsWith("hair"))&&P["0"])return P["0"];return P["default"]||null}
+function tmArtTinted(f,col){const key=f+col;if(TART.tint[key])return TART.tint[key];const im=TART.img[f];const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const q=c.getContext("2d");q.drawImage(im,0,0);q.globalCompositeOperation="multiply";q.fillStyle=col;q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation="destination-in";q.drawImage(im,0,0);return TART.tint[key]=c}
+function tmArtDraw(x,L,P){if(!TART.ok)return false;const m=TART.m,sz=m.size||[512,640],ft=m.foot||[sz[0]/2,sz[1]],sc=62/(m.height||sz[1]);let any=false;
+ x.save();x.scale(sc,sc);x.translate(-ft[0],-ft[1]+(P.br||0)*.6/sc);x.imageSmoothingEnabled=true;
+ for(const sl of (m.order||["back","hair_back","body","face","bot","shoe","top","hair_front","hat","hand"])){const f=tmArtPick(sl,L),im=f&&TART.img[f];if(!im)continue;any=true;
+  const tinted=(m.tint||[]).includes(sl)&&sl.startsWith("hair")?tmArtTinted(f,THAIRC[L.hc]):null;x.drawImage(tinted||im,0,0)}
+ x.restore();return any}
+tmArtLoad();
 function drawTamer(x,L,X0,Y0,s,o){L=cleanTr(L);o=o||{};const t=o.t??T,still=RM.matches||o.still,O="#3b2b4f",sk=TSKIN[L.sk],skd=mix(sk,"#8a4a3a",.25),hc=THAIRC[L.hc],hcd=mix(hc,"#000000",.25),hcl=mix(hc,"#ffffff",.3),iris=TEYE[L.ec||0];
  x.save();x.translate(X0,Y0);x.scale(s*(o.flip?-1:1),s);x.lineJoin="round";x.lineCap="round";x.lineWidth=1.1;
  const el=(cx,cy,rx,ry,f,st=O,rot=0)=>{x.beginPath();x.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot,0,6.283);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.stroke()}};
@@ -1636,6 +1648,7 @@ function drawTamer(x,L,X0,Y0,s,o){L=cleanTr(L);o=o||{};const t=o.t??T,still=RM.m
  x.save();x.translate(0,bob);el(0,0,11,2.6,"rgba(40,20,60,.22)",null);x.restore();
  /* 발밑 오라 */
  if(L.aura)tmAura(P,L.aura);
+ if(tmArtDraw(x,L,P)){if(L.orbit)tmOrbit(P,L.orbit);x.restore();return}
  /* 등 */
  if(L.back)tmBack(P,L.back);
  /* 뒷머리 */
