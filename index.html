@@ -1078,6 +1078,9 @@ function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("titl
  <div class="sb"><button class="btn lm" type="submit" data-auth="in">로그인</button><button class="btn" type="submit" data-auth="up">가입하기</button></div></form>
  ${C.status==="confirm"?'<p class="msg">가입은 됐지만 이메일 확인이 켜져 있어요. 관리자가 Supabase에서 Confirm email을 꺼야 바로 들어올 수 있어요.</p>':C.status==="err"?`<p class="msg">${esc(C.err||"잘 안 됐어요.")}</p>`:""}`}
 let AUTHMODE="in";
+document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-tsp]");if(!b)return;const C=window.BYTLING_CLOUD,sp=b.dataset.tsp;
+ S=fresh(sp);S.owner=C&&C.user?C.user.id:undefined;B=null;X=null;TR.on=false;mode="care";msgText=`${SPECIES[sp].name}의 알을 받았어요! 품어주면 깨어나요.`;diary(`${SPECIES[sp].name}의 알을 받았다`);save();if(C&&C.pushNow)C.pushNow(JSON.parse(JSON.stringify(S)));
+ const el=document.getElementById("title");el.classList.add("out");setTimeout(()=>{el.classList.remove("out");document.getElementById("titleBody").dataset.v="";titleUI();render()},450)});
 document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(b)AUTHMODE=b.dataset.auth},true);
 document.getElementById("titleBody").addEventListener("submit",e=>{e.preventDefault();const C=window.BYTLING_CLOUD,em=document.getElementById("titleEmail").value.trim(),pw=document.getElementById("titlePw").value;if(!C||!C.signIn||!em||!pw)return;
  const btns=document.querySelectorAll("#titleF button");btns.forEach(x=>x.disabled=true);document.activeElement&&document.activeElement.blur();
