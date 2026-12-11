@@ -15,6 +15,27 @@
       if (r.error) throw r.error; api.status = "sent"; emit();
     });
   };
+  function errKo(e) {
+    var m = (e && e.message) || "";
+    if (/Invalid login credentials/i.test(m)) return "이메일이나 비밀번호가 맞지 않아요.";
+    if (/already registered|already been registered|exists/i.test(m)) return "이미 가입된 이메일이에요. 로그인을 눌러 주세요.";
+    if (/Email not confirmed/i.test(m)) return "이메일 확인이 켜져 있어요. 관리자가 Supabase에서 Confirm email을 꺼야 해요.";
+    if (/Password should be|at least/i.test(m)) return "비밀번호는 6자 이상으로 해 주세요.";
+    if (/rate|seconds|too many/i.test(m)) return "너무 자주 시도했어요. 잠시 뒤 다시 해 주세요.";
+    if (/signups not allowed|Signups not allowed/i.test(m)) return "지금은 새 가입이 막혀 있어요. 관리자에게 알려 주세요.";
+    return "잘 안 됐어요: " + m;
+  }
+  api.signUp = function (email, pw) {
+    return db.auth.signUp({ email: email, password: pw }).then(function (r) {
+      if (r.error) throw new Error(errKo(r.error));
+      if (!r.data.session) { api.status = "confirm"; emit(); }
+    });
+  };
+  api.signIn = function (email, pw) {
+    return db.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+      if (r.error) throw new Error(errKo(r.error));
+    });
+  };
   api.logout = function () { return db.auth.signOut().then(function () { api.user = null; pulled = false; api.synced = false; api.status = ""; emit(); }); };
   api.pull = function () {
     if (!api.user) return Promise.resolve(null);
