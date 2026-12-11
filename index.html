@@ -1113,7 +1113,7 @@ function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("titl
   body.innerHTML=C.nickErr&&!/^PGRST116/.test(C.nickErr)&&/42P01|PGRST205|relation|schema cache|permission/i.test(C.nickErr)?`<p><b>닉네임 저장소가 아직 준비되지 않았어요.</b> 관리자가 Supabase에서 profiles 테이블을 만들어야 해요.</p><p class="msg"><small>오류: ${esc(C.nickErr)}</small></p>`:
   `<p><b>처음 오셨네요!</b> 게임에서 쓸 닉네임을 정해 주세요. 다른 사람과 겹칠 수 없고, 나중에 바꿀 수 없어요.</p>
   <form id="nickF" class="authf"><input id="nickIn" required minlength="2" maxlength="10" placeholder="닉네임 (한글·영문·숫자 2~10자)" autocomplete="nickname" aria-label="닉네임"><div class="sb"><button class="btn lm" type="submit">이걸로 할게요</button></div></form>
-  ${C.nickMsg?`<p class="msg">${esc(C.nickMsg)}</p>`:""}`;const ni=document.getElementById("nickIn");if(ni){ni.value=C.nickTry||"";ni.focus()}return}
+  ${C.nickMsg?`<p class="msg">${esc(C.nickMsg)}</p>`:""}<p class="sub" style="margin-top:8px"><small>${esc(C.user.email||"")} 계정</small> <button class="btn" type="button" id="titleOut">로그아웃</button></p>`;const ni=document.getElementById("nickIn");if(ni){ni.value=C.nickTry||"";ni.focus()}return}
  if(C.user&&C.synced&&S&&S.blank){if(body.dataset.v==="pick")return;body.dataset.v="pick";
   body.innerHTML=`<p><b>${esc(C.nick||"")}</b>님, 환영해요! 처음 함께할 바이트링의 알을 골라 주세요.</p><div class="tpick">${Object.entries(SPECIES).map(([k,v])=>`<button class="tp" data-tsp="${k}"><canvas width="16" height="16" data-k="${k}"></canvas><b>${v.name}</b><span class="ty" style="--t:${TYPE_C[v.type]}">${v.type}</span><small>${v.desc}</small></button>`).join("")}</div>`;
   body.querySelectorAll("canvas[data-k]").forEach(c=>{const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(sprite(c.dataset.k),0,0)});return}
@@ -1128,6 +1128,7 @@ let AUTHMODE="in";
 document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-tsp]");if(!b)return;const C=window.BYTLING_CLOUD,sp=b.dataset.tsp;
  S=fresh(sp);S.owner=C&&C.user?C.user.id:undefined;B=null;X=null;TR.on=false;mode="care";msgText=`${SPECIES[sp].name}의 알을 받았어요! 품어주면 깨어나요.`;diary(`${SPECIES[sp].name}의 알을 받았다`);save();if(C&&C.pushNow)C.pushNow(JSON.parse(JSON.stringify(S)));
  const el=document.getElementById("title");el.classList.add("out");setTimeout(()=>{el.classList.remove("out");document.getElementById("titleBody").dataset.v="";titleUI();render()},450)});
+document.getElementById("titleBody").addEventListener("click",e=>{if(e.target.id==="titleOut"){const C=window.BYTLING_CLOUD;C.nickMsg="";C.nickTry="";document.getElementById("titleBody").dataset.v="";C.logout()}});
 document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(b)AUTHMODE=b.dataset.auth},true);
 document.getElementById("titleBody").addEventListener("submit",e=>{if(e.target.id!=="nickF")return;e.preventDefault();e.stopImmediatePropagation();const C=window.BYTLING_CLOUD,v=document.getElementById("nickIn").value.trim();if(!C||!C.setNick)return;
  C.nickTry=v;e.target.querySelectorAll("button").forEach(x=>x.disabled=true);
