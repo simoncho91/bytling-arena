@@ -131,7 +131,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 @media(prefers-reduced-motion:reduce){.dmg{animation:none}}
 .bar.gg{height:7px;margin-top:4px}.bar.gg i{background:#ffb000}.bar.gg.full i{background:linear-gradient(90deg,#ffb000,#ffe14d,#ffb000)}
 @media(prefers-reduced-motion:reduce){.rc,.rr{animation:none}}
-.title{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(120% 80% at 50% 0%,#3a5cff 0,var(--case) 45%,#14227a 100%);overflow:auto}
+.title>*{margin-block:auto}.title{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;padding:16px;background:radial-gradient(120% 80% at 50% 0%,#3a5cff 0,var(--case) 45%,#14227a 100%);overflow:auto}
 .title.on{display:flex}
 .tbox{width:min(560px,100%);text-align:center;color:#fff;display:grid;gap:14px}
 .tbox h1{font-size:clamp(44px,9vw,72px);text-shadow:0 6px 0 rgba(0,0,0,.25)}
@@ -312,6 +312,12 @@ const SPR={
  supsae:H(["....pp..","...pcpkk","...ppkbb","..kbbkbb",".kbbbkkk","..kkkaaa",".kaaaaaa","kaaaaaaa","kaaweaaa","kaaeeaaa","kapaaaak","kaaaaaaa",".kbbbbbb","kbbkbbbb","kbk.kbbb","kk...kkk"]),
  gitto:H(["........","........",".....kk.","....kak.","...kkkkk","..kaaaaa",".kaaaaaa",".kacaaaa","kaaweaaa","kaaeeaap","kbaaaaap","kbbaaaaa","kbbbcccc",".kbbcccc","..kkkkkk","....p..."]),
  haneul:H(["...k....","..kak...","..kaak..","...kaak.","...kkkkk","..kaaaaa",".kaaaaaa","kakkkaaa","kaaweaaa","kaaeeaap","kbaaaapp","kbbaaaaa","kbbbcccc","kbbbcccc",".kbbkkkk","...pp..."]),
+ lumi:H(["........",".......p","......kp",".......k","....kkkk","...kaaaa",".kkkaaaa","kcckaaaa","kcckweaa","kcckeeaa",".kkkpaaa","...kaaaa","...kbaaa","....kbbb",".....kkk","........"]),
+ lumiel:H(["......pp","....kpcp",".kk..kkk","kcck.kaa","kccckaaa","kcccaaaa",".kccaaaa","kcckaaaa","kcckweaa",".kkkeeaa","...kapaa","...kaaaa","..kbaaaa","..kbbaab","...kbbbb","....kkkk"]),
+ kkam:H(["........","..k.....","..kk....","..kpk...","..kaakkk","..kaaaaa",".kaaaaaa",".kaaaaaa",".kawcaaa",".kaccaaa",".kpaaaak","..kaaaaa","..kbaaaa","..kbbbbb","..kbkbbb","..kk.kkk"]),
+ heukmyo:H([".k......",".kk.....",".kpk....",".kppk...",".kaaakkk","kaaaaaaa","kaaaaaaa","kakkaaaa","kawcaaaa","kaccaaaa","kapaaaak","kaaaaaaa","kbaaaaaa","kbbbcbbb",".kbbkkbb",".kk..kkk"]),
+ mong:H(["........","........",".....kkk","....kccc","...kcaaa","..kcaaaa","..kaaaaa",".kaaaaaa",".kaweaaa",".kaeeaaa",".kpaaaak",".kaaaaaa",".kaaaaaa",".kbaaaaa",".kak.kak",".k...k.."]),
+ mongryeong:H(["......pp",".....pcp","....kkkk","...kcccc","..kcaaaa",".kcaaaaa",".kaaaaaa","kaakkaaa","kaaweaaa","kaaeeaaa","kapaaakk",".kaaaaaa","kbaaaaaa","kbbaaaaa",".kbaakaa","..kk.k.k"]),
  nimura:H([".....p.p",".....ppp","....kkkk","...kcccc","..kccaaa",".kcaaaaa",".kaaaaaa","kaaaaaaa","kaaweaaa","kaaeeaaa","kapaaaak","kaaaaaaa",".kbbbbbb",".kbkbkbk",".kbkbkbk",".k.k.k.k"])
 };
 const PAL={
@@ -326,7 +332,13 @@ const PAL={
  ipsae:{k:"#1b3a12",a:"#bde67a",b:"#5fa83a",c:"#eaffc0",p:"#ff9fb2"},
  supsae:{k:"#12300c",a:"#9fd65a",b:"#3f8a2a",c:"#fff3a6",p:"#ff6fa8"},
  gitto:{k:"#1e2450",a:"#a8d8ff",b:"#4f86d9",c:"#ffffff",p:"#ffb000"},
- haneul:{k:"#141a40",a:"#7ec0ff",b:"#2f5fc0",c:"#ffffff",p:"#ffb000"}
+ haneul:{k:"#141a40",a:"#7ec0ff",b:"#2f5fc0",c:"#ffffff",p:"#ffb000"},
+ lumi:{k:"#5a1a4a",a:"#ffc6e6",b:"#ff8fc7",c:"#d8f6ff",p:"#ffe14d"},
+ lumiel:{k:"#4a1040",a:"#ffb0dc",b:"#e86aae",c:"#e8faff",p:"#ffe14d"},
+ kkam:{k:"#0d0a1a",a:"#4a3d72",b:"#2a2148",c:"#ffe14d",p:"#ff6fa8"},
+ heukmyo:{k:"#08060f",a:"#3a2f5e",b:"#1e1838",c:"#ffd23a",p:"#c06aff"},
+ mong:{k:"#2a2450",a:"#ece8ff",b:"#bab2ec",c:"#ffffff",p:"#ff9fd0"},
+ mongryeong:{k:"#221c48",a:"#ddd6ff",b:"#a69ce0",c:"#ffffff",p:"#8af0ff"}
 };
 const SPECIES={
  volti:{name:"볼티",evo:"voltrex",evoName:"볼트렉스",type:"번개",desc:"빠르게 뛰어드는 근접형",base:{hp:36,atk:9,rng:1,mov:3,rec:2},grow:{hp:16,atk:5,rng:0,mov:1,rec:1}},
@@ -334,20 +346,25 @@ const SPECIES={
  nimu:{name:"니무",evo:"nimura",evoName:"니무라",type:"물",desc:"멀리서 쏘는 원거리형",base:{hp:40,atk:8,rng:2,mov:2,rec:3},grow:{hp:18,atk:4,rng:1,mov:0,rec:1}},
  modak:{name:"모닥이",evo:"hwarogon",evoName:"화로곤",type:"불",desc:"한 방이 센 공격형",base:{hp:38,atk:10,rng:1,mov:2,rec:2},grow:{hp:18,atk:6,rng:0,mov:0,rec:1}},
  ipsae:{name:"잎새롱",evo:"supsae",evoName:"숲새롱",type:"풀",desc:"버티며 쏘는 회복 원거리형",base:{hp:44,atk:7,rng:2,mov:1,rec:5},grow:{hp:20,atk:3,rng:0,mov:1,rec:2}},
+ lumi:{name:"루미",evo:"lumiel",evoName:"루미엘",type:"요정",desc:"회복하며 버티는 지원형",base:{hp:40,atk:8,rng:2,mov:2,rec:4},grow:{hp:18,atk:4,rng:0,mov:0,rec:2}},
+ kkam:{name:"깜냥",evo:"heukmyo",evoName:"흑묘랑",type:"어둠",desc:"파고들어 크게 치는 급소형",base:{hp:34,atk:11,rng:1,mov:3,rec:1},grow:{hp:15,atk:6,rng:0,mov:0,rec:1}},
+ mong:{name:"몽이",evo:"mongryeong",evoName:"몽령",type:"유령",desc:"멀리서 노리는 신출귀몰형",base:{hp:36,atk:9,rng:2,mov:3,rec:2},grow:{hp:16,atk:5,rng:0,mov:0,rec:1}},
  gitto:{name:"깃토",evo:"haneul",evoName:"하늘깃",type:"바람",desc:"넓게 움직이는 기동형",base:{hp:34,atk:8,rng:2,mov:4,rec:2},grow:{hp:16,atk:4,rng:0,mov:0,rec:1}}
 };
 const FOES=[
  {id:"f1",name:"떠돌이 토로",sp:"toro",lv:3,hp:44,atk:6,rng:1,mov:1,rec:2,vig:40,exp:15,bits:15,note:"느리지만 단단함"},
  {id:"f2",name:"안개 니무",sp:"nimu",lv:6,hp:52,atk:9,rng:2,mov:2,rec:3,vig:50,exp:25,bits:27,note:"2칸 밖에서 공격"},
+ {id:"f4",name:"밤그림자 흑묘랑",sp:"heukmyo",lv:13,hp:82,atk:15,rng:1,mov:3,rec:2,vig:75,exp:50,bits:55,note:"3칸 돌진, 급소를 노림"},
  {id:"f3",name:"폭주 볼트렉스",sp:"voltrex",lv:10,hp:74,atk:13,rng:1,mov:4,rec:3,vig:70,exp:40,bits:45,note:"4칸 돌진, 강함"}
 ];
 const LINE={volti:{baby:"찌릿",s5:"볼트가디언",s6:"썬더리온"},toro:{baby:"돌콩",s5:"가이아토르",s6:"타이탄토르"},nimu:{baby:"방울",s5:"니무세라",s6:"리바이니무"},
- modak:{baby:"불콩",s5:"볼카곤",s6:"인페르곤"},ipsae:{baby:"새싹콩",s5:"플로라롱",s6:"세계수롱"},gitto:{baby:"솜털",s5:"스톰깃",s6:"제트윙"}};
+ modak:{baby:"불콩",s5:"볼카곤",s6:"인페르곤"},ipsae:{baby:"새싹콩",s5:"플로라롱",s6:"세계수롱"},gitto:{baby:"솜털",s5:"스톰깃",s6:"제트윙"},
+ lumi:{baby:"반짝콩",s5:"루미스타",s6:"셀레스루미"},kkam:{baby:"깜콩",s5:"섀도냥",s6:"녹턴냥"},mong:{baby:"안개콩",s5:"팬텀몽",s6:"미라주몽"}};
 const STAGES=["알","유아기","유년기","성장기","성숙기","완전체"];
 const BRANCH={"":"",holy:"빛의 ",glitch:"글리치 ",chubby:"통통 "};
-const TYPES=["불","물","풀","번개","바람","바위"];
-const TYPE_C={"불":"#ff6a1f","물":"#2f8fd6","풀":"#4f9a2a","번개":"#c99a00","바람":"#5a9ad9","바위":"#8a6a4a"};
-const BEATS={"물":["불","바위"],"불":["풀","바람"],"풀":["물","바위"],"번개":["물","바람"],"바람":["풀","번개"],"바위":["불","번개"]};
+const TYPES=["불","물","풀","번개","바람","바위","요정","어둠","유령"];
+const TYPE_C={"불":"#ff6a1f","물":"#2f8fd6","풀":"#4f9a2a","번개":"#c99a00","바람":"#5a9ad9","바위":"#8a6a4a","요정":"#e0559e","어둠":"#4a3a7a","유령":"#7a6ad0"};
+const BEATS={"요정":["어둠","바위"],"어둠":["유령","바람"],"유령":["요정","번개"],"물":["불","바위"],"불":["풀","바람","요정"],"풀":["물","바위","유령"],"번개":["물","바람","어둠"],"바람":["풀","번개"],"바위":["불","번개"]};
 const typeMult=(a,d)=>a&&d&&BEATS[a]&&BEATS[a].includes(d)?1.3:a&&d&&BEATS[d]&&BEATS[d].includes(a)?.75:1;
 const REQ={2:{lv:3},3:{lv:8,bond:40},4:{lv:15},5:{lv:25,wins:10}};
 const DAILY_TRAIN=8,MAX_LV=50;
@@ -643,7 +660,7 @@ function careUI(){const m=S.mon,sp=SPECIES[m.sp],busy=T<anim.until,egg=m.stage==
  <div class="btns${m.sick?" four":""}">${egg?`<button class="btn lm" data-a="pet" ${busy?"disabled":""}>품어주기<small>따뜻하게</small></button><button class="btn" disabled>밥 주기<small>알은 못 먹어요</small></button><button class="btn" disabled>재우기<small>알은 이미 자요</small></button>`
  :S.walk?`<button class="btn" disabled>밥 주기<small>산책 중</small></button><button class="btn" disabled>쓰다듬기<small>산책 중</small></button><button class="btn" disabled>재우기<small>산책 중</small></button>`:`<button class="btn${FOODMENU?" lm":""}" data-a="food" ${busy?"disabled":""}>밥 주기<small>음식 고르기</small></button><button class="btn" data-a="pet" ${busy?"disabled":""}>쓰다듬기<small>친밀도 +4</small></button><button class="btn" data-a="sleep" ${busy?"disabled":""}>재우기<small>포만감 -15</small></button>${m.sick?`<button class="btn pk" data-a="med" ${busy?"disabled":""}>약 주기<small>보유 ${S.inv.med||0}</small></button>`:""}`}</div>
  ${!egg&&!S.walk&&FOODMENU?`<div class="foods">${Object.entries(FOODS).map(([k,f])=>`<button class="btn" data-food="${k}" ${busy?"disabled":""}>${m.pers&&PERS[m.pers].fav===k?'<span class="fav">♥</span> ':""}${f.n}<small>${k==="rice"?"무료":"보유 "+(S.inv[k]||0)} · ${f.fat?"피로 "+f.fat:"포만 +"+f.full}</small></button>`).join("")}</div>`:""}
- ${egg?"":`<div class="btns sub2" style="grid-template-columns:repeat(${3+(isOld(m)?1:0)},minmax(0,1fr))"><button class="btn ${S.poop?"pk":""} sm" data-a="clean" ${busy||S.walk||!S.poop?"disabled":""}>똥 치우기<small>${S.poop?S.poop+"개 있어요":"지금은 깨끗해요"}</small></button><button class="btn sm" data-walk="3" ${busy||S.walk?"disabled":""}>산책 3분<small>비트·음식</small></button><button class="btn sm" data-walk="10" ${busy||S.walk?"disabled":""}>긴 산책 10분<small>가구를 주울 수도</small></button>${isOld(m)?`<button class="btn lm sm" id="legacy" ${busy||S.walk?"disabled":""}>알 남기기<small>다음 세대로</small></button>`:""}</div>`}
+ ${egg?"":`<div class="btns sub2" style="grid-template-columns:repeat(${3+(isOld(m)?1:0)},minmax(0,1fr))"><button class="btn ${S.poop?"pk":""} sm" data-a="clean" ${(busy&&!S.walk)||T<anim.until||!S.poop?"disabled":""}>똥 치우기<small>${S.poop?S.poop+"개 있어요":"지금은 깨끗해요"}</small></button><button class="btn sm" data-walk="3" ${busy||S.walk?"disabled":""}>산책 3분<small>비트·음식</small></button><button class="btn sm" data-walk="10" ${busy||S.walk?"disabled":""}>긴 산책 10분<small>가구를 주울 수도</small></button>${isOld(m)?`<button class="btn lm sm" id="legacy" ${busy||S.walk?"disabled":""}>알 남기기<small>다음 세대로</small></button>`:""}</div>`}
  ${LEGACY?`<div class="confirm"><b>${esc(mname())}이(가) 알을 남기고 떠나요. 다음 세대는 HP와 공격력 일부, 친밀도 절반을 물려받아요.</b><div class="sb"><button class="btn lm" id="legOk">알 남기기</button><button class="btn" id="legNo">조금 더 함께</button></div></div>`:""}
  ${S.ancestors.length?`<p class="ancest">조상: ${S.ancestors.slice(0,4).map(a=>esc(`${a.gen}세대 ${a.name} Lv.${a.lv}`)).join(" · ")}</p>`:""}
  <p class="msg" id="msg">${esc(msgText||(egg?"알이 살짝 움직였어요. 품어주면 빨리 깨어나요.":"오늘은 뭘 해볼까?"))}</p>`;
@@ -652,7 +669,7 @@ const walkLeft=()=>{if(!S.walk)return"";const l=Math.max(0,Math.ceil((S.walk.unt
 let msgText="";
 const bondUp=n=>{if(n>0&&S.mon.pers==="sweet")n=Math.ceil(n*1.5);S.care.bond=clamp(S.care.bond+n,0,100)};
 function sicken(why){const m=S.mon;if(m.stage<2||m.sick)return;m.sick=1;msgText=`${why} 아파요! 약을 주세요.`}
-function careAct(a,food){const m=S.mon,c=S.care;if(T<anim.until||S.walk)return;let dur=0;
+function careAct(a,food){const m=S.mon,c=S.care;if(T<anim.until||(S.walk&&a!=="clean"))return;let dur=0;
  if(a==="food"){FOODMENU=!FOODMENU;return render()}
  if(m.stage===1){if(a!=="pet")return;const left=Math.ceil(((S.lastPet||0)+4000-Date.now())/1000);if(left>0){msgText=`알이 쉬고 있어요. ${left}초 뒤에 다시 품어주세요.`;return render()}
   S.lastPet=Date.now();dur=1600;msgText="따뜻하게 품는 중…";setTimeout(()=>{anim.until=0;m.warm++;bondUp(3);const ev=tryEvo();msgText=ev||`따뜻해졌어요. (${Math.min(m.warm,3)}/3)`;save();render()},dur);anim={type:"pet",t0:T,until:T+dur};return render()}
@@ -843,7 +860,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function floatNum(u,txt,cls){const el=document.createElement("div");el.className="dmg "+(cls||"");el.textContent=txt;
  el.style.left=((OX+u.x*CS+8)/128*100)+"%";el.style.top=((OY+u.y*CS)/88*100)+"%";stage.appendChild(el);setTimeout(()=>el.remove(),1400)}
 function say(t){B.log.unshift(t);const c=document.getElementById("bcap");if(c)c.textContent=t;const l=panel.querySelector(".log");if(l){const li=document.createElement("li");li.textContent=t;l.prepend(li)}}
-const TPART={"불":{c:["#ff6a1f","#ffb000","#ffe14d"],g:-40},"물":{c:["#2f8fd6","#8fd8ff","#ffffff"],g:90},"풀":{c:["#4f9a2a","#7cc61a","#c6f04a"],g:25},"번개":{c:["#ffe14d","#ffffff","#c99a00"],g:0},"바람":{c:["#bfe9ff","#ffffff","#5a9ad9"],g:-10},"바위":{c:["#8a6a4a","#b0906a","#5a4a3a"],g:140}};
+const TPART={"요정":{c:["#ff8fc7","#ffffff","#ffe14d"],g:-20},"어둠":{c:["#4a3a7a","#c06aff","#1e1838"],g:10},"유령":{c:["#ddd6ff","#8af0ff","#ffffff"],g:-35},"불":{c:["#ff6a1f","#ffb000","#ffe14d"],g:-40},"물":{c:["#2f8fd6","#8fd8ff","#ffffff"],g:90},"풀":{c:["#4f9a2a","#7cc61a","#c6f04a"],g:25},"번개":{c:["#ffe14d","#ffffff","#c99a00"],g:0},"바람":{c:["#bfe9ff","#ffffff","#5a9ad9"],g:-10},"바위":{c:["#8a6a4a","#b0906a","#5a4a3a"],g:140}};
 const ucx=u=>OX+u.x*CS+8,ucy=u=>OY+u.y*CS+8;
 function spawn(x,y,n,type,spd,big){const P=TPART[type]||{c:["#ffffff","#ffe14d"],g:40};B.parts=B.parts||[];
  for(let i=0;i<n;i++){const an=Math.random()*6.28,v=(spd||40)*(.4+Math.random()*.8);B.parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v-(type==="불"?20:0),g:P.g,c:P.c[i%P.c.length],life:.5+Math.random()*.5,age:0,s:big&&i%3===0?3:2,leaf:type==="풀"})}}
@@ -854,6 +871,7 @@ function impact(u,from,type,h){const x=ucx(u),y=ucy(u);B.fx.push({k:"knock",u,fr
  if(type==="번개")B.fx.push({k:"bolt",x,y,t0:T,t:T+300});
  if(type==="바람")B.fx.push({k:"ring",x,y,c:"#ffffff",t0:T,t:T+400});
  if(type==="바위")B.fx.push({k:"rock",x,y,t0:T-200,t:T+250});
+ if(type==="요정"||type==="유령"||type==="어둠")B.fx.push({k:"ring",x,y,c:type==="요정"?"#ff8fc7":type==="유령"?"#8af0ff":"#c06aff",t0:T,t:T+450});
  if(!(TPART[type]))B.fx.push({k:"ring",x,y,c:"#ffe14d",t0:T,t:T+300})}
 async function doStep(a,ak,d,dk){
  if(a.cur<=0)return;
@@ -1059,7 +1077,7 @@ cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=(e.cl
  if(mode==="battle"&&B)boardClick(Math.floor((x-OX)/CS),Math.floor((y-OY)/CS));
  if(mode==="train"&&TR.on)trainHit();
  if((mode==="care"||mode==="shop")&&PLACE)placeAt(x,y);
- else if((mode==="care"||mode==="shop")&&S.poop&&!S.walk&&T>=anim.until){for(let i=S.poop-1;i>=0;i--){const[px0,py0]=POOP_AT[i];if(Math.abs(x-px0)<=9&&y>=py0-14&&y<=py0+2){S.poop--;if(!S.poop)S.care.clean=Math.max(S.care.clean,90);S.care.mood=clamp(S.care.mood+1,0,100);floatAt(px0/128*100,(py0-14)/88*100,"쓱싹!","xp");msgText=S.poop?`똥을 치웠어요! (${S.poop}개 남음)`:"깨끗해졌어요!";if(!S.poop)bondUp(1);save();render();break}}}
+ else if((mode==="care"||mode==="shop")&&S.poop&&T>=anim.until){for(let i=S.poop-1;i>=0;i--){const[px0,py0]=POOP_AT[i];if(Math.abs(x-px0)<=9&&y>=py0-14&&y<=py0+2){S.poop--;if(!S.poop)S.care.clean=Math.max(S.care.clean,90);S.care.mood=clamp(S.care.mood+1,0,100);floatAt(px0/128*100,(py0-14)/88*100,"쓱싹!","xp");msgText=S.poop?`똥을 치웠어요! (${S.poop}개 남음)`:"깨끗해졌어요!";if(!S.poop)bondUp(1);save();render();break}}}
 });
 addEventListener("keydown",e=>{if(document.getElementById("title").classList.contains("on"))return;if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
  if(mode==="explore"&&e.target.tagName!=="INPUT"&&!e.repeat||mode==="explore"&&/^Arrow/.test(e.key)&&e.target.tagName!=="INPUT"){
@@ -1159,10 +1177,10 @@ document.getElementById("titleBody").addEventListener("submit",e=>{e.preventDefa
  const btns=document.querySelectorAll("#titleF button");btns.forEach(x=>x.disabled=true);document.activeElement&&document.activeElement.blur();
  (AUTHMODE==="up"?C.signUp(em,pw):C.signIn(em,pw)).then(()=>{C.status=C.status==="confirm"?"confirm":"";titleUI()}).catch(err=>{C.status="err";C.err=err.message;titleUI()})});
 function drawTitle(){const c=document.getElementById("tcv");if(!c||!document.getElementById("title").classList.contains("on"))return;const old=g;g=c.getContext("2d");g.imageSmoothingEnabled=false;
- drawBg("meadow");const ks=Object.keys(SPECIES);ks.forEach((k,i)=>{const x=6+i*20,ph=T/300+i*.9,y=44-Math.round(Math.abs(Math.sin(ph))*(RM.matches?0:8));g.save();if(Math.sin(ph/3)<0){g.translate(x+18,y);g.scale(-1,1);g.drawImage(sprite(k),0,0,18,18)}else g.drawImage(sprite(k),x,y,18,18);g.restore();px(x+3,62,12,2,"rgba(40,20,10,.2)")});
+ drawBg("meadow");const ks=Object.keys(SPECIES);ks.forEach((k,i)=>{const x=2+i*(106/(ks.length-1))|0,ph=T/300+i*.9,y=44-Math.round(Math.abs(Math.sin(ph))*(RM.matches?0:8));g.save();if(Math.sin(ph/3)<0){g.translate(x+18,y);g.scale(-1,1);g.drawImage(sprite(k),0,0,18,18)}else g.drawImage(sprite(k),x,y,18,18);g.restore();px(x+3,62,12,2,"rgba(40,20,10,.2)")});
  for(let i=0;i<10;i++){const q=((T/2600)+i/10)%1;px((i*37)%124,70-q*70,2,2,i%2?"#ffe14d":"#ffffff")}g=old}
 function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;
- top.textContent=C.user?"☁ 저장 중":"로그인";
+ top.textContent=C.user?(C.nick?"👤 "+C.nick+" · ☁":"☁ 저장 중"):"로그인";
  if(C.status==="off"){el.innerHTML=`<p class="sub">지금은 서버에 연결할 수 없어서 이 브라우저에만 저장돼요.</p>`;return}
  if(C.user){el.innerHTML=`<p class="sub"><b>${esc(C.nick||"")}</b>님으로 로그인했어요 <small>(${esc(C.user.email||"")})</small>. 바이트링이 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 이메일로 로그인하면 이어서 할 수 있어요.</p>
   ${C.status==="table"?`<p class="msg">클라우드에 저장하지 못했어요. Supabase의 saves 테이블 설정을 확인해 주세요.<br><small>오류: ${esc(C.dbErr||"알 수 없음")}</small></p>`:C.savedAt?`<p class="sub">마지막 저장: ${new Date(C.savedAt).toLocaleTimeString()}</p>`:""}
@@ -1204,7 +1222,7 @@ function reply(txt){const m=S.mon,c=S.care,md=moodOf().k,t=String(txt),tone=TONE
  return pick(tone)}
 function playUI(){const el=document.getElementById("play");if(!el)return;const on=!(mode==="battle"&&B);el.hidden=!on;if(!on)return;
  const m=S.mon,busy=T<anim.until||!!S.walk||!!EV||TR.on||(X&&X.phase!=="done"),egg=m.stage===1,cd=Date.now()<PLAYCD;
- el.innerHTML=`${S.poop&&!egg?`<button class="btn pk" data-play="clean" style="width:100%;margin-bottom:10px" ${T<anim.until||S.walk?"disabled":""}>똥 치우기 · ${S.poop}개 (화면의 똥을 눌러도 치워져요)</button>`:""}<h3>${esc(mname())}와(과) 교감하기</h3>
+ el.innerHTML=`${S.poop&&!egg?`<button class="btn pk" data-play="clean" style="width:100%;margin-bottom:10px" ${T<anim.until?"disabled":""}>똥 치우기 · ${S.poop}개 (화면의 똥을 눌러도 치워져요)</button>`:""}<h3>${esc(mname())}와(과) 교감하기</h3>
  <div class="row2"><button class="btn" data-play="ball" ${busy||egg||cd?"disabled":""}>공 던지기<small>기분 +8</small></button><button class="btn" data-play="tickle" ${busy||egg||cd?"disabled":""}>간지럽히기<small>기분 +5</small></button><button class="btn" data-play="sing" ${busy||cd?"disabled":""}>노래 불러주기<small>${egg?"알에게 태교":"피로도 -5"}</small></button><button class="btn" data-play="photo" ${busy?"disabled":""}>사진 찍기<small>이미지 저장</small></button></div>
  <form class="talk" id="talkF"><input id="talkIn" maxlength="30" placeholder="${egg?"알에게 말 걸어 보기":"말 걸기 (예: 놀자, 배고파?, 사랑해)"}" autocomplete="off" aria-label="바이트링에게 말 걸기" ${S.walk?"disabled":""}><button class="btn lm" type="submit" ${S.walk?"disabled":""}>말하기</button></form>
  <ul class="diary">${(S.diary||[]).slice(0,4).map(d=>`<li><b>${esc(d.d)}</b>${esc(d.t)}</li>`).join("")||"<li>함께한 추억이 여기에 쌓여요.</li>"}</ul>`}
@@ -1325,7 +1343,7 @@ function drawExIcon(k,x,y,res){
  if(k==="spring"){px(x-7,y-3,15,3,"#2f8fd6");px(x-5,y-4,11,1,"#8fd8ff");for(let i=0;i<3;i++){const q=(T/300+i/3)%1;px(x-1+i,y-6-Math.round(q*8),1,2,"#bfe9ff")}}
  if(k==="stranger"){px(x-4,y-16,8,16,"#5a3a8a");px(x-3,y-14,6,4,"#1b1b2f");px(x-2,y-13,1,1,"#ffe14d");px(x+1,y-13,1,1,"#ffe14d")}
  if(k==="orb"){const b=Math.round(Math.sin(T/250)*2);px(x-3,y-18+b,7,7,"#c58fff");px(x-2,y-17+b,3,3,"#ffffff");px(x-5,y-2,11,2,"rgba(197,143,255,.4)")}
- if(k==="wild"){g.save();g.translate(x+8,y-16);g.scale(-1,1);g.drawImage(sprite(["toro","nimu","volti","modak","ipsae","gitto"][(X.i||0)%6],true),0,0,16,16);g.restore()}}
+ if(k==="wild"){g.save();g.translate(x+8,y-16);g.scale(-1,1);g.drawImage(sprite(["toro","nimu","volti","modak","ipsae","gitto","lumi","kkam","mong"][(X.i||0)%9],true),0,0,16,16);g.restore()}}
 function drawExplore(){if(!X){const M=MAPS.find(q=>q.id===XSEL)||MAPS[0];drawExBg(M,(T/40)%1e5);
   for(let i=0;i<6;i++){const x=20+i*18;px(x,70,3,3,"#ffffff")}px(8,4,112,9,"rgba(11,16,48,.55)");g.fillStyle="#fff";g.font="7px sans-serif";g.fillText(M.n+" · Lv."+M.lv+"+",12,11);
   const im=sprite(sk());g.drawImage(im,20,50,24,24);return}
