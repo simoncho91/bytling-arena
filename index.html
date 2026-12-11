@@ -350,7 +350,7 @@ const wtName=w=>w>=75?"뚱뚱":w>=60?"통통":w<=8?"홀쭉":"보통";
 const isOld=m=>m.stage===6&&m.s6at&&Date.now()-m.s6at>=OLD_DAYS*DAY;
 const KEY="bytling-arena-v1";
 const sample=()=>({v:1,mon:{sp:"volti",evo:0,lv:4,exp:170,hp:48,atk:11,rng:1,mov:3,rec:3,agi:18,vig:70},care:{full:62,mood:78},rec:{w:3,l:1,log:["떠돌이 토로에게 승리 (5턴)","안개 니무에게 패배 (9턴)","떠돌이 토로에게 승리 (4턴)"]},t:Date.now(),sample:true});
-const fresh=sp=>{const b=SPECIES[sp].base;return{v:1,v2:1,v3:1,mon:{sp,stage:1,br:"",lv:1,exp:0,hp:Math.round(b.hp*.6),atk:Math.round(b.atk*.6),rng:b.rng,mov:b.mov,rec:b.rec,agi:0,vig:50,fat:0,nick:"",sick:0,warm:0,born:Date.now(),acc:"",pers:"",wt:20,s6at:0},care:{full:80,mood:70,bond:30,clean:100},bits:100,bg:"room",bgs:["room"],accs:[],xlog:[],daily:{d:"",n:0},rec:{w:0,l:0,log:[]},frame:"lime",frames:["lime"],furn:[],room:[],inv:{},poop:0,poopDue:0,walk:null,gen:1,ancestors:[],t:Date.now()}};
+const fresh=sp=>{const b=SPECIES[sp].base;return{v:1,v2:1,v3:1,epoch:EPOCH,mon:{sp,stage:1,br:"",lv:1,exp:0,hp:Math.round(b.hp*.6),atk:Math.round(b.atk*.6),rng:b.rng,mov:b.mov,rec:b.rec,agi:0,vig:50,fat:0,nick:"",sick:0,warm:0,born:Date.now(),acc:"",pers:"",wt:20,s6at:0},care:{full:80,mood:70,bond:30,clean:100},bits:100,bg:"room",bgs:["room"],accs:[],xlog:[],daily:{d:"",n:0},rec:{w:0,l:0,log:[]},frame:"lime",frames:["lime"],furn:[],room:[],inv:{},poop:0,poopDue:0,walk:null,gen:1,ancestors:[],t:Date.now()}};
 const needFor=lv=>Math.round(15*lv**1.5);
 const migrate=S=>{const m=S.mon;if(!S.v2){m.vig=clamp(m.vig||50,40,100);S.v2=1}
  if(!S.v3){m.stage=m.evo?4:3;m.br="";S.v3=1;if(m.exp>=needFor(m.lv))m.exp=needFor(m.lv)-1}
@@ -363,7 +363,8 @@ const fightBlock=()=>S.walk?"산책 중이에요":S.mon.stage<3?"유년기부터
 const canTrain=()=>!trainBlock(),canFight=()=>!fightBlock();
 const EVO_BOND=40;
 let S;
-const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&j.mon&&SPECIES[j.mon.sp])return j}catch(e){}return null};
+const EPOCH=2;
+const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&j.mon&&SPECIES[j.mon.sp]){if(j.epoch===EPOCH)return j;localStorage.removeItem(KEY)}}catch(e){}return null};
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.BYTLING_CLOUD&&BYTLING_CLOUD.queue)BYTLING_CLOUD.queue(S)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keyFor=m=>{const sp=m.sp;switch(m.stage){case 1:return"egg:"+sp;case 2:return"baby:"+sp;case 3:return sp;case 4:return SPECIES[sp].evo;case 5:return"s5:"+sp+":"+(m.br||"");default:return"s6:"+sp+":"+(m.br||"")}};
@@ -968,7 +969,7 @@ document.getElementById("typeTop").onclick=()=>{const t=document.getElementById(
 document.getElementById("typeClose").onclick=()=>document.getElementById("types").classList.remove("on");
 /* ---------- 로그인 · 클라우드 저장 ---------- */
 window.__bytlingSync=cloud=>{const C=window.BYTLING_CLOUD;
- if(cloud&&cloud.v===1&&cloud.mon&&SPECIES[cloud.mon.sp]&&(!S||(cloud.t||0)>(S.t||0))){if(B&&!B.over||TR.on||X||EV){C.pushNow(JSON.parse(JSON.stringify(S)));return}
+ if(cloud&&cloud.v===1&&cloud.epoch===EPOCH&&cloud.mon&&SPECIES[cloud.mon.sp]&&(!S||(cloud.t||0)>(S.t||0))){if(B&&!B.over||TR.on||X||EV){C.pushNow(JSON.parse(JSON.stringify(S)));return}
   S=migrate(cloud);B=null;X=null;mode="care";msgText="클라우드에 저장된 바이트링을 불러왔어요.";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
  else C.pushNow(JSON.parse(JSON.stringify(S)))};
 function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;
