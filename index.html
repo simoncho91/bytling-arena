@@ -646,7 +646,7 @@ function careAct(a,food){const m=S.mon,c=S.care;if(T<anim.until||S.walk)return;l
   if(c.full>=95&&fk!=="vita")msgText="배가 불러서 고개를 돌려요.";else if(fk!=="rice"&&!have)msgText=`가방에 ${F.n}이(가) 없어요. 상점의 음식·약에서 사 오세요.`;
   else{if(fk!=="rice")S.inv[fk]--;dur=2600;msgText=`${F.n}을(를) 먹는 중…`;FOODMENU=false;
    setTimeout(()=>{anim.until=0;c.full=clamp(c.full+F.full,0,100);c.mood=clamp(c.mood+F.mood+(fav?10:0),0,100);bondUp(fav?4:2);m.wt=clamp(m.wt+F.wt,0,99);if(F.fat)m.fat=clamp(m.fat+F.fat,0,100);
-    if(fk!=="vita"&&!S.poopDue)S.poopDue=Date.now()+60000+Math.floor(Math.random()*90000);
+    if(fk!=="vita"&&!S.poopDue&&Math.random()<.5)S.poopDue=Math.max(Date.now()+20*60000+Math.floor(Math.random()*20*60000),(S.lastPoop||0)+40*60000);
     setTimeout(()=>reactAnim(fav?"heart":c.full>85?"yawn":pick(["nod","jump"]),pick(fav?LINES.feedFav:c.full>85?LINES.feedFull:LINES.feed)+tail()),30);msgText=`냠냠! ${F.n}: 포만감 +${F.full}${F.mood?", 기분 +"+(F.mood+(fav?10:0)):""}${F.fat?", 피로도 "+F.fat:""}${fav?" · 좋아하는 음식이에요!":""}${m.wt>=75?" · 너무 뚱뚱해졌어요":""}${fk!=="rice"?` (가방에 ${S.inv[fk]||0}개 남음)`:""}`;save();render()},dur)}}
  if(a==="clean"){if(!S.poop)return;dur=1500;msgText="쓱싹쓱싹…";setTimeout(()=>{anim.until=0;const n=S.poop;S.poop=0;c.clean=100;c.mood=clamp(c.mood+3,0,100);bondUp(1);msgText=`깨끗해졌어요! 똥 ${n}개 치움, 청결도 100`;save();render();setTimeout(()=>reactAnim("sparkle",pick(LINES.clean)+tail()),30)},dur)}
  if(a==="pet"){const left=Math.ceil(((S.lastPet||0)+20000-Date.now())/1000);
@@ -1023,7 +1023,7 @@ document.getElementById("starters").addEventListener("click",e=>{const b=e.targe
 
 /* 시간 흐름: 1분마다 활기 +1, 3분마다 포만감 -1, 배고프면 기분 -1 */
 function tick(min){for(let i=0;i<min;i++){S.mon.fat=clamp(S.mon.fat-1,0,100);S._m=(S._m||0)+1;if(S._m%(S.mon.pers==="glutton"?2:3)===0)S.care.full=clamp(S.care.full-1,0,100);
- if(S.mon.stage>=2&&!S.walk){if(S.poopDue&&Date.now()>=S.poopDue){S.poop=Math.min(4,S.poop+1);S.poopDue=0}else if(S.care.full>50&&S.poop<4&&Math.random()<.015)S.poop++;
+ if(S.mon.stage>=2&&!S.walk){if(S.poopDue&&Date.now()>=S.poopDue){S.poop=Math.min(4,S.poop+1);S.poopDue=0;S.lastPoop=Date.now()}else if(S.care.full>50&&S.poop<4&&Date.now()-(S.lastPoop||0)>90*60000&&Math.random()<.004){S.poop++;S.lastPoop=Date.now()}
   if(S.poop)S.care.clean=clamp(S.care.clean-2*S.poop,0,100);if(S.poop>=2&&S._m%2===0)S.care.mood=clamp(S.care.mood-1,0,100);if(S.care.clean<20&&Math.random()<.03)sicken("방이 너무 더러워서")}if(S.care.full<30)S.care.mood=clamp(S.care.mood-1,0,100);if(S.care.full<20&&S._m%10===0)bondUp(-1);
  if(S.care.full===0&&Math.random()<.05)sicken("배가 너무 고파서");if(S.care.mood<15&&Math.random()<.02)sicken("기분이 너무 안 좋아서");if(S.mon.sick&&S._m%5===0)bondUp(-1)}
  if(S.mon.stage===1){const ev=tryEvo();if(ev)msgText=ev}}
@@ -1065,13 +1065,18 @@ window.__bytlingSync=(cloud,user)=>{const C=window.BYTLING_CLOUD,uid=user&&user.
   S=migrate(cloud);S.owner=uid;B=null;X=null;mode="care";msgText="계정에 저장된 바이트링을 불러왔어요.";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
  else C.pushNow(JSON.parse(JSON.stringify(S)));titleUI()};
 function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("title"),body=document.getElementById("titleBody");if(!el)return;
- const need=!C||!C.user||!C.synced||!!(S&&S.blank);el.classList.toggle("on",need);if(!need)return;
+ const noNick=!!(C&&C.user&&C.synced&&!C.nick),need=!C||!C.user||!C.synced||noNick||!!(S&&S.blank);el.classList.toggle("on",need);if(!need)return;
  if(!C||C.status==="off"){body.innerHTML=`<p><b>서버에 연결할 수 없어요.</b> 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.</p>`;return}
+ if(noNick){if(body.dataset.v==="nick"&&!C.nickMsgNew)return;C.nickMsgNew=false;body.dataset.v="nick";
+  body.innerHTML=C.nickErr&&!/^PGRST116/.test(C.nickErr)&&/42P01|PGRST205|relation|schema cache|permission/i.test(C.nickErr)?`<p><b>닉네임 저장소가 아직 준비되지 않았어요.</b> 관리자가 Supabase에서 profiles 테이블을 만들어야 해요.</p><p class="msg"><small>오류: ${esc(C.nickErr)}</small></p>`:
+  `<p><b>처음 오셨네요!</b> 게임에서 쓸 닉네임을 정해 주세요. 다른 사람과 겹칠 수 없고, 나중에 바꿀 수 없어요.</p>
+  <form id="nickF" class="authf"><input id="nickIn" required minlength="2" maxlength="10" placeholder="닉네임 (한글·영문·숫자 2~10자)" autocomplete="nickname" aria-label="닉네임"><div class="sb"><button class="btn lm" type="submit">이걸로 할게요</button></div></form>
+  ${C.nickMsg?`<p class="msg">${esc(C.nickMsg)}</p>`:""}`;const ni=document.getElementById("nickIn");if(ni){ni.value=C.nickTry||"";ni.focus()}return}
  if(C.user&&C.synced&&S&&S.blank){if(body.dataset.v==="pick")return;body.dataset.v="pick";
-  body.innerHTML=`<p><b>${esc(C.user.email||"")}</b>님, 환영해요! 처음 함께할 바이트링의 알을 골라 주세요.</p><div class="tpick">${Object.entries(SPECIES).map(([k,v])=>`<button class="tp" data-tsp="${k}"><canvas width="16" height="16" data-k="${k}"></canvas><b>${v.name}</b><span class="ty" style="--t:${TYPE_C[v.type]}">${v.type}</span><small>${v.desc}</small></button>`).join("")}</div>`;
+  body.innerHTML=`<p><b>${esc(C.nick||"")}</b>님, 환영해요! 처음 함께할 바이트링의 알을 골라 주세요.</p><div class="tpick">${Object.entries(SPECIES).map(([k,v])=>`<button class="tp" data-tsp="${k}"><canvas width="16" height="16" data-k="${k}"></canvas><b>${v.name}</b><span class="ty" style="--t:${TYPE_C[v.type]}">${v.type}</span><small>${v.desc}</small></button>`).join("")}</div>`;
   body.querySelectorAll("canvas[data-k]").forEach(c=>{const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(sprite(c.dataset.k),0,0)});return}
  body.dataset.v="";
- if(C.user){body.innerHTML=`<p><b>${esc(C.user.email||"")}</b> 계정의 바이트링을 불러오는 중…</p>`;return}
+ if(C.user){body.innerHTML=`<p>계정의 바이트링을 불러오는 중…</p>`;return}
  if(document.activeElement&&document.activeElement.id==="titleEmail")return;
  body.innerHTML=`<p><b>이메일로 시작하기</b> · 처음이면 "가입하기", 이미 가입했다면 "로그인"을 눌러요.</p>
  <form id="titleF" class="authf"><input id="titleEmail" type="email" required placeholder="이메일 주소" autocomplete="email" aria-label="이메일 주소"><input id="titlePw" type="password" required minlength="6" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" aria-label="비밀번호">
@@ -1082,6 +1087,9 @@ document.getElementById("titleBody").addEventListener("click",e=>{const b=e.targ
  S=fresh(sp);S.owner=C&&C.user?C.user.id:undefined;B=null;X=null;TR.on=false;mode="care";msgText=`${SPECIES[sp].name}의 알을 받았어요! 품어주면 깨어나요.`;diary(`${SPECIES[sp].name}의 알을 받았다`);save();if(C&&C.pushNow)C.pushNow(JSON.parse(JSON.stringify(S)));
  const el=document.getElementById("title");el.classList.add("out");setTimeout(()=>{el.classList.remove("out");document.getElementById("titleBody").dataset.v="";titleUI();render()},450)});
 document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(b)AUTHMODE=b.dataset.auth},true);
+document.getElementById("titleBody").addEventListener("submit",e=>{if(e.target.id!=="nickF")return;e.preventDefault();e.stopImmediatePropagation();const C=window.BYTLING_CLOUD,v=document.getElementById("nickIn").value.trim();if(!C||!C.setNick)return;
+ C.nickTry=v;e.target.querySelectorAll("button").forEach(x=>x.disabled=true);
+ C.setNick(v).then(()=>{C.nickMsg="";C.nickTry="";document.getElementById("titleBody").dataset.v="";titleUI()}).catch(err=>{C.nickMsg=err.message;C.nickMsgNew=true;titleUI()})});
 document.getElementById("titleBody").addEventListener("submit",e=>{e.preventDefault();const C=window.BYTLING_CLOUD,em=document.getElementById("titleEmail").value.trim(),pw=document.getElementById("titlePw").value;if(!C||!C.signIn||!em||!pw)return;
  const btns=document.querySelectorAll("#titleF button");btns.forEach(x=>x.disabled=true);document.activeElement&&document.activeElement.blur();
  (AUTHMODE==="up"?C.signUp(em,pw):C.signIn(em,pw)).then(()=>{C.status=C.status==="confirm"?"confirm":"";titleUI()}).catch(err=>{C.status="err";C.err=err.message;titleUI()})});
@@ -1091,7 +1099,7 @@ function drawTitle(){const c=document.getElementById("tcv");if(!c||!document.get
 function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;
  top.textContent=C.user?"☁ 저장 중":"로그인";
  if(C.status==="off"){el.innerHTML=`<p class="sub">지금은 서버에 연결할 수 없어서 이 브라우저에만 저장돼요.</p>`;return}
- if(C.user){el.innerHTML=`<p class="sub"><b>${esc(C.user.email||"")}</b>(으)로 로그인했어요. 바이트링이 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 이메일로 로그인하면 이어서 할 수 있어요.</p>
+ if(C.user){el.innerHTML=`<p class="sub"><b>${esc(C.nick||"")}</b>님으로 로그인했어요 <small>(${esc(C.user.email||"")})</small>. 바이트링이 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 이메일로 로그인하면 이어서 할 수 있어요.</p>
   ${C.status==="table"?`<p class="msg">클라우드에 저장하지 못했어요. Supabase의 saves 테이블 설정을 확인해 주세요.<br><small>오류: ${esc(C.dbErr||"알 수 없음")}</small></p>`:C.savedAt?`<p class="sub">마지막 저장: ${new Date(C.savedAt).toLocaleTimeString()}</p>`:""}
   <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn lm" id="cloudNow">지금 저장</button><button class="btn" id="logout">로그아웃</button></div>`;return}
  el.innerHTML=`<p class="sub">이메일을 넣으면 로그인 링크를 보내 드려요. 비밀번호는 필요 없어요. 링크를 누르면 이 화면으로 돌아오고, 그때부터 바이트링이 클라우드에 저장돼요.</p>
@@ -1320,7 +1328,7 @@ async function roomBoot(){try{const r=await window.claude.use("room");if(!r){ROO
  updateLobby()}catch(e){ROOMSTATE="off";updateLobby()}}
 setInterval(()=>{if(B&&B.pvp)pvpCheck();if(!S)return;idleReact();if(PLAYCD&&Date.now()>=PLAYCD){PLAYCD=0;if(!(document.activeElement&&document.activeElement.id==="talkIn"))playUI()}
  if(S.walk&&Date.now()>=S.walk.until)walkEnd();else if(S.walk){const w=document.getElementById("walkT");if(w)w.textContent=walkLeft()}
- if(S.poopDue&&Date.now()>=S.poopDue&&!S.walk&&S.mon.stage>=2&&!B){S.poop=Math.min(4,S.poop+1);S.poopDue=0;msgText="앗, 똥을 쌌어요! 치워 주세요.";save();if(mode==="care")render()}},1000);
+ if(S.poopDue&&Date.now()>=S.poopDue&&!S.walk&&S.mon.stage>=2&&!B){S.poop=Math.min(4,S.poop+1);S.poopDue=0;S.lastPoop=Date.now();msgText="앗, 똥을 쌌어요! 치워 주세요.";save();if(mode==="care")render()}},1000);
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 if(window.claude?.use)roomBoot();else ROOMSTATE="off";

@@ -17,7 +17,7 @@
   };
   function errKo(e) {
     var m = (e && e.message) || "";
-    if (/Invalid login credentials/i.test(m)) return "이메일이나 비밀번호가 맞지 않아요.";
+    if (/Invalid login credentials/i.test(m)) return "이메일이나 비밀번호가 맞지 않아요. 예전 메일 링크 방식 때 만들어진 계정이면 비밀번호가 없어서 로그인되지 않아요. 관리자에게 알려 주세요.";
     if (/already registered|already been registered|exists/i.test(m)) return "이미 가입된 이메일이에요. 로그인을 눌러 주세요.";
     if (/Email not confirmed/i.test(m)) return "이메일 확인이 켜져 있어요. 관리자가 Supabase에서 Confirm email을 꺼야 해요.";
     if (/Password should be|at least/i.test(m)) return "비밀번호는 6자 이상으로 해 주세요.";
@@ -28,6 +28,8 @@
   api.signUp = function (email, pw) {
     return db.auth.signUp({ email: email, password: pw }).then(function (r) {
       if (r.error) throw new Error(errKo(r.error));
+      var u = r.data && r.data.user;
+      if (u && u.identities && u.identities.length === 0) throw new Error("이미 있는 이메일이에요. 비밀번호를 정했다면 로그인을 눌러 주세요. 예전 메일 링크 방식 때 만들어진 계정이면 비밀번호가 없으니 관리자에게 알려 주세요.");
       if (!r.data.session) { api.status = "confirm"; emit(); }
     });
   };
@@ -36,7 +38,7 @@
       if (r.error) throw new Error(errKo(r.error));
     });
   };
-  api.logout = function () { return db.auth.signOut().then(function () { api.user = null; pulled = false; api.synced = false; api.status = ""; emit(); }); };
+  api.logout = function () { return db.auth.signOut().then(function () { api.user = null; pulled = false; api.synced = false; api.nick = null; api.nickErr = ""; api.status = ""; emit(); }); };
   api.pull = function () {
     if (!api.user) return Promise.resolve(null);
     return db.from("saves").select("data,updated_at").eq("user_id", api.user.id).maybeSingle().then(function (r) {
@@ -50,6 +52,27 @@
       if (r.error) { api.status = "table"; api.dbErr = (r.error.code || "") + " " + (r.error.message || ""); console.warn("saves upsert", r.error); } else { api.status = "saved"; api.savedAt = Date.now(); } emit();
     });
   };
+  api.loadNick = function () {
+    if (!api.user) return Promise.resolve(null);
+    return db.from("profiles").select("nickname").eq("user_id", api.user.id).maybeSingle().then(function (r) {
+      if (r.error) { api.nickErr = (r.error.code || "") + " " + (r.error.message || ""); console.warn("profiles select", r.error); api.nick = null; return null; }
+      api.nickErr = ""; api.nick = r.data ? r.data.nickname : null; return api.nick;
+    });
+  };
+  api.setNick = function (n) {
+    n = (n || "").trim();
+    if (!/^[가-힣A-Za-z0-9_]{2,10}$/.test(n)) return Promise.reject(new Error("닉네임은 한글, 영문, 숫자, _ 로 2~10자예요."));
+    return db.from("profiles").insert({ user_id: api.user.id, nickname: n }).then(function (r) {
+      if (r.error) {
+        if (r.error.code === "23505") {
+          return api.loadNick().then(function (have) { if (have) { emit(); return; } throw new Error("이미 누가 쓰고 있는 닉네임이에요. 다른 걸로 해 주세요."); });
+        }
+        if (r.error.code === "23514") throw new Error("닉네임은 한글, 영문, 숫자, _ 로 2~10자예요.");
+        throw new Error("닉네임을 저장하지 못했어요: " + (r.error.message || r.error.code));
+      }
+      api.nick = n; api.nickErr = ""; emit();
+    });
+  };
   api.queue = function (data) {
     if (!api.user || !pulled) return; last = data;
     clearTimeout(timer); timer = setTimeout(function () { api.pushNow(JSON.parse(JSON.stringify(last))); }, 4000);
@@ -58,7 +81,7 @@
     api.user = u; api.ready = true; emit();
     if (!u) { api.synced = false; emit(); return; }
     if (pulled || api.syncing) return; api.syncing = true;
-    api.pull().then(function (cloud) { api.syncing = false;
+    Promise.all([api.pull(), api.loadNick()]).then(function (res) { var cloud = res[0]; api.syncing = false;
       pulled = api.status !== "table";
       api.synced = true;
       if (typeof window.__bytlingSync === "function") window.__bytlingSync(cloud, u);
