@@ -906,6 +906,7 @@ cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=(e.cl
  if(mode==="battle"&&B)boardClick(Math.floor((x-OX)/CS),Math.floor((y-OY)/CS));
  if(mode==="train"&&TR.on)trainHit();
  if((mode==="care"||mode==="shop")&&PLACE)placeAt(x,y);
+ else if((mode==="care"||mode==="shop")&&S.poop&&!S.walk&&T>=anim.until){for(let i=S.poop-1;i>=0;i--){const[px0,py0]=POOP_AT[i];if(Math.abs(x-px0)<=9&&y>=py0-14&&y<=py0+2){S.poop--;if(!S.poop)S.care.clean=Math.max(S.care.clean,90);S.care.mood=clamp(S.care.mood+1,0,100);floatAt(px0/128*100,(py0-14)/88*100,"쓱싹!","xp");msgText=S.poop?`똥을 치웠어요! (${S.poop}개 남음)`:"깨끗해졌어요!";if(!S.poop)bondUp(1);save();render();break}}}
 });
 addEventListener("keydown",e=>{if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
  if(mode==="explore"&&e.target.tagName!=="INPUT"&&!e.repeat||mode==="explore"&&/^Arrow/.test(e.key)&&e.target.tagName!=="INPUT"){
@@ -1007,11 +1008,12 @@ function reply(txt){const m=S.mon,c=S.care,md=moodOf().k,t=String(txt),tone=TONE
  return pick(tone)}
 function playUI(){const el=document.getElementById("play");if(!el)return;const on=!(mode==="battle"&&B);el.hidden=!on;if(!on)return;
  const m=S.mon,busy=T<anim.until||!!S.walk||!!EV||TR.on||(X&&X.phase!=="done"),egg=m.stage===1,cd=Date.now()<PLAYCD;
- el.innerHTML=`<h3>${esc(mname())}와(과) 교감하기</h3>
+ el.innerHTML=`${S.poop&&!egg?`<button class="btn pk" data-play="clean" style="width:100%;margin-bottom:10px" ${T<anim.until||S.walk?"disabled":""}>똥 치우기 · ${S.poop}개 (화면의 똥을 눌러도 치워져요)</button>`:""}<h3>${esc(mname())}와(과) 교감하기</h3>
  <div class="row2"><button class="btn" data-play="ball" ${busy||egg||cd?"disabled":""}>공 던지기<small>기분 +8</small></button><button class="btn" data-play="tickle" ${busy||egg||cd?"disabled":""}>간지럽히기<small>기분 +5</small></button><button class="btn" data-play="sing" ${busy||cd?"disabled":""}>노래 불러주기<small>${egg?"알에게 태교":"피로도 -5"}</small></button><button class="btn" data-play="photo" ${busy?"disabled":""}>사진 찍기<small>이미지 저장</small></button></div>
  <form class="talk" id="talkF"><input id="talkIn" maxlength="30" placeholder="${egg?"알에게 말 걸어 보기":"말 걸기 (예: 놀자, 배고파?, 사랑해)"}" autocomplete="off" aria-label="바이트링에게 말 걸기" ${S.walk?"disabled":""}><button class="btn lm" type="submit" ${S.walk?"disabled":""}>말하기</button></form>
  <ul class="diary">${(S.diary||[]).slice(0,4).map(d=>`<li><b>${esc(d.d)}</b>${esc(d.t)}</li>`).join("")||"<li>함께한 추억이 여기에 쌓여요.</li>"}</ul>`}
 function playAct(k){const m=S.mon,c=S.care;if(T<anim.until||S.walk)return;
+ if(k==="clean"){if(mode!=="care"&&mode!=="shop")mode="care";return careAct("clean")}
  if(k==="photo"){anim={type:"photo",t0:T,until:T+500};setTimeout(()=>{const o=document.createElement("canvas");o.width=512;o.height=352;const x=o.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,512,352);const a=document.createElement("a");a.download=`${mname()}.png`;a.href=o.toDataURL("image/png");a.click();anim.until=0;sayBubble("찰칵! 예쁘게 나왔어?");render()},350);if(mode!=="care"&&mode!=="shop"){mode="care"}return render()}
  if(Date.now()<PLAYCD)return;PLAYCD=Date.now()+8000;if(mode!=="care"&&mode!=="shop")mode="care";
  const dur=k==="ball"?3000:k==="tickle"?2000:2800;anim={type:k,t0:T,until:T+dur};
