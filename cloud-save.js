@@ -49,6 +49,7 @@
   api.pushNow = function (data) {
     if (!api.user || !data) return Promise.resolve();
     return db.from("saves").upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() }).then(function (r) {
+      if (r.error && r.error.code === "23503") { return api.logout().then(function () { api.status = "err"; api.err = "이 계정은 서버에서 지워졌어요. 가입하기로 다시 만들어 주세요."; emit(); }); }
       if (r.error) { api.status = "table"; api.dbErr = (r.error.code || "") + " " + (r.error.message || ""); console.warn("saves upsert", r.error); } else { api.status = "saved"; api.savedAt = Date.now(); } emit();
     });
   };
@@ -67,6 +68,7 @@
         if (r.error.code === "23505") {
           return api.loadNick().then(function (have) { if (have) { emit(); return; } throw new Error("이미 누가 쓰고 있는 닉네임이에요. 다른 걸로 해 주세요."); });
         }
+        if (r.error.code === "23503") { return api.logout().then(function () { api.status = "err"; api.err = "이 계정은 서버에서 지워졌어요. 가입하기로 다시 만들어 주세요."; emit(); }); }
         if (r.error.code === "23514") throw new Error("닉네임은 한글, 영문, 숫자, _ 로 2~10자예요.");
         throw new Error("닉네임을 저장하지 못했어요: " + (r.error.message || r.error.code));
       }
