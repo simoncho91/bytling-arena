@@ -1,0 +1,47 @@
+// 이메일 링크 로그인 + 클라우드 세이브 (Supabase Auth + public.saves 테이블)
+(function () {
+  var cfg = window.BYTLING_SUPABASE || {};
+  var api = { ready: false, user: null, status: "", subs: [] };
+  window.BYTLING_CLOUD = api;
+  function emit() { api.subs.forEach(function (f) { try { f(api); } catch (e) { console.error(e); } }); }
+  api.on = function (f) { api.subs.push(f); f(api); };
+  if (!cfg.url || !cfg.key || !window.supabase) { api.status = "off"; return; }
+  var db = window.BYTLING_DB || window.supabase.createClient(cfg.url, cfg.key);
+  window.BYTLING_DB = db;
+  var timer = null, last = null, pulled = false;
+  api.login = function (email) {
+    var to = location.origin + location.pathname;
+    return db.auth.signInWithOtp({ email: email, options: { emailRedirectTo: to } }).then(function (r) {
+      if (r.error) throw r.error; api.status = "sent"; emit();
+    });
+  };
+  api.logout = function () { return db.auth.signOut().then(function () { api.user = null; pulled = false; api.status = ""; emit(); }); };
+  api.pull = function () {
+    if (!api.user) return Promise.resolve(null);
+    return db.from("saves").select("data,updated_at").eq("user_id", api.user.id).maybeSingle().then(function (r) {
+      if (r.error) { api.status = "table"; emit(); return null; }
+      return r.data ? r.data.data : null;
+    });
+  };
+  api.pushNow = function (data) {
+    if (!api.user || !data) return Promise.resolve();
+    return db.from("saves").upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() }).then(function (r) {
+      if (r.error) { api.status = "table"; } else { api.status = "saved"; api.savedAt = Date.now(); } emit();
+    });
+  };
+  api.queue = function (data) {
+    if (!api.user || !pulled) return; last = data;
+    clearTimeout(timer); timer = setTimeout(function () { api.pushNow(JSON.parse(JSON.stringify(last))); }, 4000);
+  };
+  function onUser(u) {
+    api.user = u; api.ready = true; emit();
+    if (!u || pulled) return;
+    api.pull().then(function (cloud) {
+      pulled = true;
+      if (typeof window.__bytlingSync === "function") window.__bytlingSync(cloud);
+      emit();
+    });
+  }
+  db.auth.getSession().then(function (r) { onUser(r.data && r.data.session ? r.data.session.user : null); });
+  db.auth.onAuthStateChange(function (_e, session) { onUser(session ? session.user : null); });
+})();

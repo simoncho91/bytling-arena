@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="supa-room.js"></script>
+<script src="cloud-save.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: 2000년대 초 웹 육성게임의 들뜬 기분, 아이 같은 밝음
@@ -203,7 +204,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
   <header>
     <h1>바이트링 <b>아레나</b></h1>
     <div class="rec" id="rec">전적 <span>0승</span> 0패</div>
-    <div class="hbtns"><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop">상성표</button><button class="ghost" id="reset">새로 시작</button></div>
+    <div class="hbtns"><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop">상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-m="care" aria-selected="true">육성</button>
@@ -255,6 +256,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
     </ul>
   </details>
 </div>
+<div class="modal" id="login" role="dialog" aria-modal="true" aria-labelledby="loginH"><div class="panel"><h2 id="loginH">로그인과 클라우드 저장</h2><div id="loginBody"></div><div class="btns" style="grid-template-columns:1fr"><button class="btn" id="loginClose">닫기</button></div></div></div>
 <div class="modal" id="dex"><div class="panel">
   <h2>진화표</h2>
   <div id="dexList"></div>
@@ -374,7 +376,7 @@ const canTrain=()=>!trainBlock(),canFight=()=>!fightBlock();
 const EVO_BOND=40;
 let S;
 const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&j.mon&&SPECIES[j.mon.sp])return j}catch(e){}return null};
-const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.BYTLING_CLOUD&&BYTLING_CLOUD.queue)BYTLING_CLOUD.queue(S)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keyFor=m=>{const sp=m.sp;switch(m.stage){case 1:return"egg:"+sp;case 2:return"baby:"+sp;case 3:return sp;case 4:return SPECIES[sp].evo;case 5:return"s5:"+sp+":"+(m.br||"");default:return"s6:"+sp+":"+(m.br||"")}};
 const nameFor=(sp,st,br)=>{const s=SPECIES[sp],L=LINE[sp];return st===1?s.name+"의 알":st===2?L.baby:st===3?s.name:st===4?s.evoName:(BRANCH[br||""]||"")+(st===5?L.s5:L.s6)};
@@ -943,6 +945,26 @@ document.getElementById("typeTop").onclick=()=>{const t=document.getElementById(
  document.getElementById("typeList").innerHTML=TYPES.map(a=>`<li><span class="ty" style="--t:${TYPE_C[a]}">${a}</span> → ${BEATS[a].join(", ")}에 강함</li>`).join("");
  document.getElementById("types").classList.add("on")};
 document.getElementById("typeClose").onclick=()=>document.getElementById("types").classList.remove("on");
+/* ---------- 로그인 · 클라우드 저장 ---------- */
+window.__bytlingSync=cloud=>{const C=window.BYTLING_CLOUD;
+ if(cloud&&cloud.v===1&&cloud.mon&&SPECIES[cloud.mon.sp]&&(!S||(cloud.t||0)>(S.t||0))){if(B&&!B.over||TR.on||X||EV){C.pushNow(JSON.parse(JSON.stringify(S)));return}
+  S=migrate(cloud);B=null;X=null;mode="care";msgText="클라우드에 저장된 바이트링을 불러왔어요.";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+ else C.pushNow(JSON.parse(JSON.stringify(S)))};
+function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;
+ top.textContent=C.user?"☁ 저장 중":"로그인";
+ if(C.status==="off"){el.innerHTML=`<p class="sub">지금은 서버에 연결할 수 없어서 이 브라우저에만 저장돼요.</p>`;return}
+ if(C.user){el.innerHTML=`<p class="sub"><b>${esc(C.user.email||"")}</b>(으)로 로그인했어요. 바이트링이 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 이메일로 로그인하면 이어서 할 수 있어요.</p>
+  ${C.status==="table"?'<p class="msg">클라우드 저장 테이블이 아직 없어요. 관리자가 Supabase에 saves 테이블을 만들어야 해요.</p>':C.savedAt?`<p class="sub">마지막 저장: ${new Date(C.savedAt).toLocaleTimeString()}</p>`:""}
+  <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn lm" id="cloudNow">지금 저장</button><button class="btn" id="logout">로그아웃</button></div>`;return}
+ el.innerHTML=`<p class="sub">이메일을 넣으면 로그인 링크를 보내 드려요. 비밀번호는 필요 없어요. 링크를 누르면 이 화면으로 돌아오고, 그때부터 바이트링이 클라우드에 저장돼요.</p>
+ <form id="loginF" class="talk"><input id="loginEmail" type="email" required placeholder="이메일 주소" autocomplete="email" aria-label="이메일 주소"><button class="btn lm" type="submit">링크 받기</button></form>
+ ${C.status==="sent"?'<p class="msg">메일을 보냈어요! 받은편지함(스팸함도)에서 링크를 눌러 주세요.</p>':C.status==="err"?`<p class="msg">${esc(C.err||"보내지 못했어요. 잠시 뒤 다시 해 주세요.")}</p>`:""}`}
+document.getElementById("loginTop").onclick=()=>{loginUI();document.getElementById("login").classList.add("on")};
+document.getElementById("loginClose").onclick=()=>document.getElementById("login").classList.remove("on");
+document.getElementById("loginBody").addEventListener("submit",e=>{e.preventDefault();const C=window.BYTLING_CLOUD,v=document.getElementById("loginEmail").value.trim();if(!C||!C.login||!v)return;
+ C.login(v).catch(err=>{C.status="err";C.err=err&&err.message&&/rate|seconds/i.test(err.message)?"너무 자주 요청했어요. 1분 뒤 다시 해 주세요.":"보내지 못했어요. 이메일을 확인해 주세요.";loginUI()})});
+document.getElementById("loginBody").addEventListener("click",e=>{const C=window.BYTLING_CLOUD;if(e.target.id==="logout")C.logout();if(e.target.id==="cloudNow")C.pushNow(JSON.parse(JSON.stringify(S)))});
+if(window.BYTLING_CLOUD)BYTLING_CLOUD.on(()=>{if(document.getElementById("loginBody"))loginUI()});
 /* ---------- 교감 공간 ---------- */
 let PLAYCD=0,SAYT=0;
 const diary=t=>{S.diary=S.diary||[];const d=new Date();S.diary.unshift({d:`${d.getMonth()+1}/${d.getDate()}`,t});S.diary=S.diary.slice(0,20)};

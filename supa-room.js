@@ -5,7 +5,8 @@
   if (!cfg.url || !cfg.key || !window.supabase) return;
   var id = Math.random().toString(36).slice(2, 12);
   var mine = {}, state = {}, subs = [], snap = Object.freeze([]);
-  var client = window.supabase.createClient(cfg.url, cfg.key);
+  var client = window.BYTLING_DB || window.supabase.createClient(cfg.url, cfg.key);
+  window.BYTLING_DB = client;
   var ch = client.channel("bytling-lobby", { config: { presence: { key: id } } });
   function rebuild() {
     var list = Object.keys(state).map(function (k) {
