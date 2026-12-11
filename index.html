@@ -422,7 +422,7 @@ const FOODS={rice:{n:"밥",cost:10,full:30,mood:5,wt:1,col:["#ffffff","#f2ead0"]
  bento:{n:"도시락",cost:60,full:60,mood:12,wt:3,col:["#ffffff","#ff4f8b"]},candybar:{n:"별사탕",cost:20,full:3,mood:15,wt:2,col:["#ffe14d","#5ec8ff"]}};
 const PERS={brave:{n:"용감",d:"근력 훈련 1.5배",train:"atk",fav:"meat"},timid:{n:"겁쟁이",d:"민첩 훈련 1.5배",train:"agi",fav:"snack"},glutton:{n:"먹보",d:"체력 훈련 1.5배, 배가 빨리 꺼짐",train:"hp",fav:"rice"},calm:{n:"느긋",d:"재생 훈련 1.5배, 훈련 피로 덜 쌓임",train:"rec",fav:"vita"},smart:{n:"똑똑",d:"모든 경험치 +20%",fav:"snack"},sweet:{n:"다정",d:"친밀도 1.5배로 오름",fav:"rice"}};
 const SETS=[{id:"royal",n:"왕실 세트",acc:"crown",bg:"castle",col:"#ffd23f"},{id:"vacance",n:"바캉스 세트",acc:"hat",bg:"beach",col:"#ff9f6a"},{id:"star",n:"별밤 세트",acc:"glasses",bg:"night",col:"#c6f04a"},{id:"picnic",n:"소풍 세트",acc:"ribbon",bg:"meadow",col:"#ff8fc7"},{id:"hero",n:"영웅 세트",acc:"scarf",bg:"room",col:"#ff4f4f"},{id:"magic",n:"마법학교 세트",acc:"wand",bg:"academy",col:"#a77bff"}];
-const activeSet=()=>SETS.find(t=>S.mon.acc===t.acc&&S.bg===t.bg)||null;
+const activeSet=()=>SETS.find(t=>accList(S.mon.acc).includes(t.acc)&&S.bg===t.bg)||null;
 const OLD_DAYS=3,DAY=864e5;
 const wtName=w=>w>=75?"뚱뚱":w>=60?"통통":w<=8?"홀쭉":"보통";
 const isOld=m=>m.stage===6&&m.s6at&&Date.now()-m.s6at>=OLD_DAYS*DAY;
@@ -531,7 +531,12 @@ function drawBg(id){
   px(92,16,26,3,"#8a5a2a");px(96,10,6,6,"#ff4f8b");px(106,8,7,8,"#c6f04a")}}
 const sizeFor=st=>st>=6?72:st===5?62:st<=2?36:48;
 const ACC_OFF={2:[0,5,16],3:[0,0,16],4:[0,0,16],5:[2,4,20],6:[4,6,24]};
-function drawAcc(id,x,y,w,stage){const A=ACC[id],O=ACC_OFF[stage];if(!A||!O)return;const u=w/O[2];
+const ACC_SL={ribbon:"pin",starpin:"pin",hat:"head",crown:"head",halo:"head",wizhat:"head",flowerc:"head",headphone:"head",catears:"head",bunnyears:"head",horns:"head",cloudhat:"head",leafhat:"head",glasses:"face",sunglasses:"face",monocle:"face",scarf:"neck",bowtie:"neck",muffler:"neck",bell:"neck",cloak:"back",herocape:"back",wand:"hand"};
+const SLN={head:"머리",face:"얼굴",neck:"목",back:"등",hand:"손",pin:"핀"},SLO=["back","neck","face","head","pin","hand"];
+const accList=a=>[...new Set(String(a||"").split(",").filter(k=>ACC[k]))];
+const accWear=(a,k)=>{const sl=ACC_SL[k]||"head";return accList(a).filter(q=>(ACC_SL[q]||"head")!==sl).concat(k).join(",")};
+function drawAcc(ids,x,y,w,stage){accList(ids).sort((a,b)=>SLO.indexOf(ACC_SL[a]||"head")-SLO.indexOf(ACC_SL[b]||"head")).forEach(id=>drawAcc1(id,x,y,w,stage))}
+function drawAcc1(id,x,y,w,stage){const A=ACC[id],O=ACC_OFF[stage];if(!A||!O)return;const u=w/O[2];
  A.map.forEach((r,j)=>[...r].forEach((ch,i)=>{const c=A.c[ch];if(c){g.fillStyle=c;g.fillRect(Math.round(x+(O[0]+A.at[0]+i)*u),Math.round(y+(O[1]+A.at[1]+j)*u),Math.ceil(u),Math.ceil(u))}}))}
 let PREV=null,PLACE=null,FOODMENU=false,LEGACY=false;
 function drawFurn(id,x,y){
@@ -615,7 +620,7 @@ function drawWalk(){const w=S.walk,left=Math.max(0,Math.ceil((w.until-Date.now()
  const bx=50,by=18,fr=1-left/(w.len*60);px(bx+12,by+18,2,12,"#8a5a2a");px(bx,by,26,18,"#ffffff");px(bx,by+18,26,1,"#d9a560");
  for(const[a,b2]of[[7,6],[15,10]]){px(bx+a,by+b2,4,3,"#8a5a2a");px(bx+a-1,by+b2-2,1,1,"#8a5a2a");px(bx+a+1,by+b2-3,1,1,"#8a5a2a");px(bx+a+3,by+b2-2,1,1,"#8a5a2a")}
  px(bx+2,by+15,22,2,"#e0e4f8");px(bx+2,by+15,Math.round(22*fr),2,"#c6f04a");left;}
-function drawRoom(){const m=S.mon,bg=PREV&&PREV.bg||S.bg,acc=PREV&&PREV.acc!==undefined?PREV.acc:m.acc;drawBg(bg);
+function drawRoom(){const m=S.mon,bg=PREV&&PREV.bg||S.bg,acc=PREV&&PREV.acc!==undefined?accWear(m.acc,PREV.acc):m.acc;drawBg(bg);
  S.room.filter(f=>!FURN[f.id]||!FURN[f.id].floor||f.y<=74).forEach(f=>furnAt(f.id,f.x,f.y));
  if(S.walk){drawWalk();drawPoop();S.room.filter(f=>FURN[f.id]&&FURN[f.id].floor&&f.y>74).forEach(f=>furnAt(f.id,f.x,f.y));return}
  drawTrainer(PREV&&PREV.tr?{...S.tr,...PREV.tr}:S.tr,4,52-(TEMO&&T<TEMO.until&&!RM.matches?Math.round(Math.abs(Math.sin((T-TEMO.t0)/150))*2):0));
@@ -1685,7 +1690,7 @@ const SHOPSEC={
 };
 const own=k=>S.bgs.includes(k),ownA=k=>S.accs.includes(k);
 const bgCard=([k,v])=>`<div class="shopc${S.bg===k?" on":""}"><canvas width="128" height="88" data-bg="${k}"></canvas><b>${v.n}</b><div class="sb">${own(k)?(S.bg===k?'<span class="tag">사용 중</span>':`<button class="btn lm" data-kind="bg" data-buy="${k}">사용</button>`):`<button class="btn" data-kind="bg" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="bg" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`;
-const accCard=([k,v])=>`<div class="shopc${S.mon.acc===k?" on":""}"><canvas width="32" height="32" data-acc="${k}"></canvas><b>${v.n}${v.until&&!ownA(k)?` <small class="lim">크리스마스 한정 · D-${Math.max(0,Math.ceil((Date.parse(v.until)-Date.now())/864e5)-1)}</small>`:""}</b><div class="sb">${ownA(k)?(S.mon.acc===k?`<button class="btn" data-kind="acc" data-buy="">벗기</button>`:`<button class="btn lm" data-kind="acc" data-buy="${k}">착용</button>`):`<button class="btn" data-kind="acc" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="acc" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`;
+const accCard=([k,v])=>`<div class="shopc${accList(S.mon.acc).includes(k)?" on":""}"><canvas width="32" height="32" data-acc="${k}"></canvas><b>${v.n} <small style="font-size:12px;color:var(--soft)">${SLN[ACC_SL[k]||"head"]}</small>${v.until&&!ownA(k)?` <small class="lim">크리스마스 한정 · D-${Math.max(0,Math.ceil((Date.parse(v.until)-Date.now())/864e5)-1)}</small>`:""}</b><div class="sb">${ownA(k)?(accList(S.mon.acc).includes(k)?`<button class="btn" data-kind="acc" data-buy="-${k}">벗기</button>`:`<button class="btn lm" data-kind="acc" data-buy="${k}">착용</button>`):`<button class="btn" data-kind="acc" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="acc" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`;
 function shopUI(){
  panel.innerHTML=``+SHOPHEAD()+SHOPSEC[SHOPTAB]()+`
  <p class="msg">${esc(msgText||"알 단계에서는 장식이 보이지 않아요. 세트를 맞추면 배틀 입장 연출이 바뀌어요.")}</p>`;
@@ -1699,7 +1704,7 @@ function shopAct(kind,k){msgText="";if(kind==="tr"){if(k[0]==="-"){S.tr[k.slice(
  if(kind==="bg"){const v=BGS[k];if(!v)return;if(!S.bgs.includes(k)){if(S.bits<v.cost)return;S.bits-=v.cost;S.bgs.push(k);msgText=`${v.n} 배경을 샀어요!`}S.bg=k}
  else if(kind==="fr"){const v=FRAMES[k];if(!v)return;if(!S.frames.includes(k)){if(S.bits<v.cost)return;S.bits-=v.cost;S.frames.push(k);msgText=`${v.n} 테두리를 샀어요!`}S.frame=k}
  else if(kind==="fu"){const v=FURN[k];if(!v||S.furn.includes(k)||S.bits<v.cost)return;S.bits-=v.cost;S.furn.push(k);PLACE=k;msgText=`${v.n}을(를) 샀어요! 왼쪽 화면에서 놓을 곳을 누르세요.`;save();return render()}
- else{if(!k){S.mon.acc="";msgText="꾸미기를 벗었어요."}else{const v=ACC[k];if(!v)return;if(!S.accs.includes(k)){if(S.bits<v.cost||v.secret||(v.until&&Date.now()>=Date.parse(v.until)))return;S.bits-=v.cost;S.accs.push(k);msgText=`${v.n}을(를) 샀어요!`}S.mon.acc=k;bondUp(1)}}
+ else{if(!k||k[0]==="-"){S.mon.acc=k?accList(S.mon.acc).filter(q=>q!==k.slice(1)).join(","):"";msgText="꾸미기를 벗었어요."}else{const v=ACC[k];if(!v)return;if(!S.accs.includes(k)){if(S.bits<v.cost||v.secret||(v.until&&Date.now()>=Date.parse(v.until)))return;S.bits-=v.cost;S.accs.push(k);msgText=`${v.n}을(를) 샀어요!`}S.mon.acc=accWear(S.mon.acc,k);bondUp(1)}}
  PREV=null;save();render()}
 function knobs(){}
 document.querySelectorAll(".knob").forEach(k=>k.onclick=()=>{const ts=tabs.filter(t=>!t.disabled),i=ts.findIndex(t=>t.dataset.m===mode);let t=null;
