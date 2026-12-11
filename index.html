@@ -1633,7 +1633,12 @@ function tmArtDraw(x,L,P){if(!TART.ok)return false;const m=TART.m,sz=m.size||[51
   const tinted=(m.tint||[]).includes(sl)&&sl.startsWith("hair")?tmArtTinted(f,THAIRC[L.hc]):null;x.drawImage(tinted||im,0,0)}
  x.restore();return any}
 tmArtLoad();
-function drawTamer(x,L,X0,Y0,s,o){L=cleanTr(L);o=o||{};const t=o.t??T,still=RM.matches||o.still,O="#3b2b4f",sk=TSKIN[L.sk],skd=mix(sk,"#8a4a3a",.25),hc=THAIRC[L.hc],hcd=mix(hc,"#000000",.25),hcl=mix(hc,"#ffffff",.3),iris=TEYE[L.ec||0];
+/* 사용자 요청으로 테이머는 도트 그림(drawTrainer)으로 롤백. 그림 파일이 들어오면 그걸 우선 */
+const TPIX=document.createElement("canvas");TPIX.width=40;TPIX.height=40;
+function drawTamerPix(x,L,X0,Y0,s,o){const q=TPIX.getContext("2d");q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,40,40);const old=g;g=q;try{drawTrainer(o.fc!=null?{...L,fc:o.fc}:L,13,14,{still:o.still})}finally{g=old}
+ const ps=s*62/24;x.save();x.imageSmoothingEnabled=false;x.translate(X0,Y0-(o.hop||0)*s);if(o.rot)x.rotate(o.rot);x.scale(ps*(o.flip?-1:1),ps);
+ x.fillStyle="rgba(40,20,60,.22)";x.beginPath();x.ellipse(0,0,7,1.6,0,0,6.283);x.fill();x.drawImage(TPIX,-20,-36);x.restore()}
+function drawTamer(x,L,X0,Y0,s,o){L=cleanTr(L);o=o||{};if(!TART.ok){drawTamerPix(x,L,X0,Y0,s,o);return}const t=o.t??T,still=RM.matches||o.still,O="#3b2b4f",sk=TSKIN[L.sk],skd=mix(sk,"#8a4a3a",.25),hc=THAIRC[L.hc],hcd=mix(hc,"#000000",.25),hcl=mix(hc,"#ffffff",.3),iris=TEYE[L.ec||0];
  x.save();x.translate(X0,Y0);x.scale(s*(o.flip?-1:1),s);x.lineJoin="round";x.lineCap="round";x.lineWidth=1.1;
  const el=(cx,cy,rx,ry,f,st=O,rot=0)=>{x.beginPath();x.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot,0,6.283);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.stroke()}};
  const rr=(X,Y,w,h,r,f,st=O)=>{x.beginPath();x.roundRect(X,Y,w,h,r);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.stroke()}};
