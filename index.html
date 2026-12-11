@@ -123,6 +123,16 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 @media(prefers-reduced-motion:reduce){.dmg{animation:none}}
 .bar.gg{height:7px;margin-top:4px}.bar.gg i{background:#ffb000}.bar.gg.full i{background:linear-gradient(90deg,#ffb000,#ffe14d,#ffb000)}
 @media(prefers-reduced-motion:reduce){.rc,.rr{animation:none}}
+.title{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(120% 80% at 50% 0%,#3a5cff 0,var(--case) 45%,#14227a 100%);overflow:auto}
+.title.on{display:flex}
+.tbox{width:min(560px,100%);text-align:center;color:#fff;display:grid;gap:14px}
+.tbox h1{font-size:clamp(44px,9vw,72px);text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.tsub{margin:0;color:#cfd6ff;font-size:16px}
+#tcv{width:100%;aspect-ratio:128/72;image-rendering:pixelated;border-radius:18px;box-shadow:inset 0 0 0 4px var(--lime),0 10px 0 rgba(0,0,0,.25);background:#0b1030}
+#titleBody{background:var(--panel);color:var(--ink);border-radius:20px;padding:16px;text-align:left;box-shadow:0 6px 0 var(--case2)}
+#titleBody .talk{margin-top:8px}#titleBody p{margin:0}
+.tfoot{margin:0;font-size:13px;color:#aeb8f0}
+@media(prefers-reduced-motion:no-preference){.tbox h1{animation:tbob 2.4s ease-in-out infinite}}@keyframes tbob{50%{transform:translateY(-4px)}}
 .modal{position:fixed;inset:0;background:rgba(8,12,40,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}
 .modal .panel{max-width:560px;width:100%;max-height:92vh;overflow:auto}
@@ -190,6 +200,15 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 </style>
 </head>
 <body>
+<div class="title" id="title" role="dialog" aria-modal="true" aria-labelledby="titleH">
+  <div class="tbox">
+    <h1 id="titleH">바이트링 <b>아레나</b></h1>
+    <p class="tsub">데이터에서 태어난 작은 몬스터를 키우고, 단련하고, 겨루는 곳</p>
+    <canvas id="tcv" width="128" height="72" aria-label="바이트링들이 뛰노는 타이틀 화면"></canvas>
+    <div id="titleBody"></div>
+    <p class="tfoot">로그인하면 내 바이트링이 계정에 저장돼서 어느 기기에서든 이어서 키울 수 있어요.</p>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <h1>바이트링 <b>아레나</b></h1>
@@ -365,7 +384,7 @@ const EVO_BOND=40;
 let S;
 const EPOCH=2;
 const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&j.mon&&SPECIES[j.mon.sp]){if(j.epoch===EPOCH)return j;localStorage.removeItem(KEY)}}catch(e){}return null};
-const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.BYTLING_CLOUD&&BYTLING_CLOUD.queue)BYTLING_CLOUD.queue(S)};
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.BYTLING_CLOUD&&BYTLING_CLOUD.queue&&!S.blank)BYTLING_CLOUD.queue(S)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keyFor=m=>{const sp=m.sp;switch(m.stage){case 1:return"egg:"+sp;case 2:return"baby:"+sp;case 3:return sp;case 4:return SPECIES[sp].evo;case 5:return"s5:"+sp+":"+(m.br||"");default:return"s6:"+sp+":"+(m.br||"")}};
 const nameFor=(sp,st,br)=>{const s=SPECIES[sp],L=LINE[sp];return st===1?s.name+"의 알":st===2?L.baby:st===3?s.name:st===4?s.evoName:(BRANCH[br||""]||"")+(st===5?L.s5:L.s6)};
@@ -909,7 +928,7 @@ cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=(e.cl
  if((mode==="care"||mode==="shop")&&PLACE)placeAt(x,y);
  else if((mode==="care"||mode==="shop")&&S.poop&&!S.walk&&T>=anim.until){for(let i=S.poop-1;i>=0;i--){const[px0,py0]=POOP_AT[i];if(Math.abs(x-px0)<=9&&y>=py0-14&&y<=py0+2){S.poop--;if(!S.poop)S.care.clean=Math.max(S.care.clean,90);S.care.mood=clamp(S.care.mood+1,0,100);floatAt(px0/128*100,(py0-14)/88*100,"쓱싹!","xp");msgText=S.poop?`똥을 치웠어요! (${S.poop}개 남음)`:"깨끗해졌어요!";if(!S.poop)bondUp(1);save();render();break}}}
 });
-addEventListener("keydown",e=>{if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
+addEventListener("keydown",e=>{if(document.getElementById("title").classList.contains("on"))return;if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
  if(mode==="explore"&&e.target.tagName!=="INPUT"&&!e.repeat||mode==="explore"&&/^Arrow/.test(e.key)&&e.target.tagName!=="INPUT"){
   if(X&&X.phase==="event"&&!X.res){const i="1234".indexOf(e.key);if(i>=0){e.preventDefault();exChoose(i);return}
    const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];if(mv){e.preventDefault();X.sel=((X.sel||0)+mv+4)%4;render();return}
@@ -929,7 +948,7 @@ document.getElementById("reset").onclick=()=>{if(EV||TR.on||(B&&!B.over)||X){msg
  const box=document.getElementById("starters");box.innerHTML=Object.entries(SPECIES).map(([k,s])=>`<button class="card" data-sp="${k}"><canvas width="16" height="16" data-k="${k}"></canvas><span><b>${s.name} <span class="ty" style="--t:${TYPE_C[s.type]}">${s.type}</span></b><small>알에서 시작 · ${s.desc} · HP ${s.base.hp} 공격 ${s.base.atk} 범위 ${s.base.rng} 이동 ${s.base.mov}</small></span><em>선택</em></button>`).join("");
  box.querySelectorAll("canvas").forEach(c=>{const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(sprite(c.dataset.k),0,0)})};
 document.getElementById("mclose").onclick=()=>modal.classList.remove("on");
-document.getElementById("starters").addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(!b)return;S=fresh(b.dataset.sp);B=null;TR.on=false;TR.last="";mode="care";msgText=`${SPECIES[b.dataset.sp].name}의 알을 받았어요! 품어주면 깨어나요.`;save();modal.classList.remove("on");render()});
+document.getElementById("starters").addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(!b)return;S=fresh(b.dataset.sp);S.owner=window.BYTLING_CLOUD&&BYTLING_CLOUD.user?BYTLING_CLOUD.user.id:undefined;B=null;TR.on=false;TR.last="";mode="care";msgText=`${SPECIES[b.dataset.sp].name}의 알을 받았어요! 품어주면 깨어나요.`;save();modal.classList.remove("on");render()});
 
 /* 시간 흐름: 1분마다 활기 +1, 3분마다 포만감 -1, 배고프면 기분 -1 */
 function tick(min){for(let i=0;i<min;i++){S.mon.fat=clamp(S.mon.fat-1,0,100);S._m=(S._m||0)+1;if(S._m%(S.mon.pers==="glutton"?2:3)===0)S.care.full=clamp(S.care.full-1,0,100);
@@ -944,8 +963,8 @@ function loop(ts){dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;T=ts;
   if(left<=0){if(!B.pick){B.pick="wait";B.log.unshift("시간 초과: 대기")}B.deadline=0;timerEl.className="timer";endTurn()}
   else{timerEl.className="timer on"+(left<1000?" hot":"");timerEl.textContent=(left/1000).toFixed(1);timerEl.style.setProperty("--w",(left/PLAN_MS*100)+"%")}}
  else if(timerEl.className!=="timer")timerEl.className="timer";
- if(EV)drawEvo();else{if(mode==="care"||mode==="shop")drawRoom();if(mode==="train")drawTrain();if(mode==="battle")drawBattle();if(mode==="explore")drawExplore();if(LV)drawLvFx()}requestAnimationFrame(loop)}
-function start(data){const saved=(data&&data.mon&&SPECIES[data.mon.sp])?data:load();S=migrate(saved||fresh("volti"));if(!saved)setTimeout(()=>{document.getElementById("reset").click();document.querySelector("#modal .sub").textContent="처음 함께할 바이트링을 골라 주세요."},0);
+ if(EV)drawEvo();else{if(mode==="care"||mode==="shop")drawRoom();if(mode==="train")drawTrain();if(mode==="battle")drawBattle();if(mode==="explore")drawExplore();if(LV)drawLvFx()}drawTitle();requestAnimationFrame(loop)}
+function start(data){const saved=(data&&data.mon&&SPECIES[data.mon.sp])?data:load();S=migrate(saved||fresh("volti"));if(!saved)S.blank=1;if(!saved&&window.BYTLING_CLOUD&&BYTLING_CLOUD.user&&BYTLING_CLOUD.synced)setTimeout(()=>{document.getElementById("reset").click();document.querySelector("#modal .sub").textContent="처음 함께할 바이트링을 골라 주세요."},0);
  const away=Math.min(600,Math.floor((Date.now()-(S.t||Date.now()))/60000));if(away>0){tick(away);msgText=`${away}분 동안 기다리고 있었어요.`}
  save();render();requestAnimationFrame(loop);
  setInterval(()=>{tick(1);save();if(mode==="care"||(!TR.on&&!B))render()},60000)}
@@ -968,10 +987,25 @@ document.getElementById("typeTop").onclick=()=>{const t=document.getElementById(
  document.getElementById("types").classList.add("on")};
 document.getElementById("typeClose").onclick=()=>document.getElementById("types").classList.remove("on");
 /* ---------- 로그인 · 클라우드 저장 ---------- */
-window.__bytlingSync=cloud=>{const C=window.BYTLING_CLOUD;
- if(cloud&&cloud.v===1&&cloud.epoch===EPOCH&&cloud.mon&&SPECIES[cloud.mon.sp]&&(!S||(cloud.t||0)>(S.t||0))){if(B&&!B.over||TR.on||X||EV){C.pushNow(JSON.parse(JSON.stringify(S)));return}
-  S=migrate(cloud);B=null;X=null;mode="care";msgText="클라우드에 저장된 바이트링을 불러왔어요.";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
- else C.pushNow(JSON.parse(JSON.stringify(S)))};
+window.__bytlingSync=(cloud,user)=>{const C=window.BYTLING_CLOUD,uid=user&&user.id,ok=cloud&&cloud.v===1&&cloud.epoch===EPOCH&&cloud.mon&&SPECIES[cloud.mon.sp],mine=S&&S.epoch===EPOCH&&(!S.owner||S.owner===uid)&&!S.blank;
+ if(!ok&&!mine){S=fresh("volti");S.blank=1;S.owner=uid;B=null;X=null;mode="care";render();titleUI();setTimeout(()=>{document.getElementById("reset").click();document.querySelector("#modal .sub").textContent="처음 함께할 바이트링을 골라 주세요."},50);return}
+ if(S&&!S.owner)S.owner=uid;
+ if(ok&&(!mine||(cloud.t||0)>(S.t||0))){if(B&&!B.over||TR.on||X||EV){C.pushNow(JSON.parse(JSON.stringify(S)));return}
+  S=migrate(cloud);S.owner=uid;B=null;X=null;mode="care";msgText="계정에 저장된 바이트링을 불러왔어요.";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+ else C.pushNow(JSON.parse(JSON.stringify(S)));titleUI()};
+function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("title"),body=document.getElementById("titleBody");if(!el)return;
+ const need=!C||!C.user||!C.synced;el.classList.toggle("on",need);if(!need)return;
+ if(!C||C.status==="off"){body.innerHTML=`<p><b>서버에 연결할 수 없어요.</b> 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.</p>`;return}
+ if(C.user){body.innerHTML=`<p><b>${esc(C.user.email||"")}</b> 계정의 바이트링을 불러오는 중…</p>`;return}
+ if(document.activeElement&&document.activeElement.id==="titleEmail")return;
+ body.innerHTML=`<p><b>이메일로 시작하기</b> · 비밀번호 없이, 메일로 온 링크를 누르면 바로 들어와요.</p>
+ <form id="titleF" class="talk"><input id="titleEmail" type="email" required placeholder="이메일 주소" autocomplete="email" aria-label="이메일 주소"><button class="btn lm" type="submit">로그인 링크 받기</button></form>
+ ${C.status==="sent"?'<p class="msg">메일을 보냈어요! 받은편지함(스팸함도)에서 링크를 눌러 주세요. 이 창은 닫아도 돼요.</p>':C.status==="err"?`<p class="msg">${esc(C.err||"보내지 못했어요.")}</p>`:""}`}
+document.getElementById("titleBody").addEventListener("submit",e=>{e.preventDefault();const C=window.BYTLING_CLOUD,i=document.getElementById("titleEmail"),v=i.value.trim();if(!C||!C.login||!v)return;i.blur();
+ C.login(v).catch(err=>{C.status="err";C.err=err&&err.message&&/rate|seconds/i.test(err.message)?"너무 자주 요청했어요. 1분 뒤 다시 해 주세요.":"보내지 못했어요. 이메일을 확인해 주세요.";titleUI()})});
+function drawTitle(){const c=document.getElementById("tcv");if(!c||!document.getElementById("title").classList.contains("on"))return;const old=g;g=c.getContext("2d");g.imageSmoothingEnabled=false;
+ drawBg("meadow");const ks=Object.keys(SPECIES);ks.forEach((k,i)=>{const x=6+i*20,ph=T/300+i*.9,y=44-Math.round(Math.abs(Math.sin(ph))*(RM.matches?0:8));g.save();if(Math.sin(ph/3)<0){g.translate(x+18,y);g.scale(-1,1);g.drawImage(sprite(k),0,0,18,18)}else g.drawImage(sprite(k),x,y,18,18);g.restore();px(x+3,62,12,2,"rgba(40,20,10,.2)")});
+ for(let i=0;i<10;i++){const q=((T/2600)+i/10)%1;px((i*37)%124,70-q*70,2,2,i%2?"#ffe14d":"#ffffff")}g=old}
 function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;
  top.textContent=C.user?"☁ 저장 중":"로그인";
  if(C.status==="off"){el.innerHTML=`<p class="sub">지금은 서버에 연결할 수 없어서 이 브라우저에만 저장돼요.</p>`;return}
@@ -986,7 +1020,7 @@ document.getElementById("loginClose").onclick=()=>document.getElementById("login
 document.getElementById("loginBody").addEventListener("submit",e=>{e.preventDefault();const C=window.BYTLING_CLOUD,v=document.getElementById("loginEmail").value.trim();if(!C||!C.login||!v)return;
  C.login(v).catch(err=>{C.status="err";C.err=err&&err.message&&/rate|seconds/i.test(err.message)?"너무 자주 요청했어요. 1분 뒤 다시 해 주세요.":"보내지 못했어요. 이메일을 확인해 주세요.";loginUI()})});
 document.getElementById("loginBody").addEventListener("click",e=>{const C=window.BYTLING_CLOUD;if(e.target.id==="logout")C.logout();if(e.target.id==="cloudNow")C.pushNow(JSON.parse(JSON.stringify(S)))});
-if(window.BYTLING_CLOUD)BYTLING_CLOUD.on(()=>{if(document.getElementById("loginBody"))loginUI()});
+if(window.BYTLING_CLOUD)BYTLING_CLOUD.on(()=>{if(document.getElementById("loginBody"))loginUI();titleUI()});else titleUI();
 const KEYS={};addEventListener("keydown",e=>{if(/^Arrow/.test(e.key))KEYS[e.key]=1});addEventListener("keyup",e=>{delete KEYS[e.key]});addEventListener("blur",()=>{for(const k in KEYS)delete KEYS[k]});
 /* ---------- 교감 공간 ---------- */
 let PLAYCD=0,SAYT=0;

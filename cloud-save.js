@@ -15,7 +15,7 @@
       if (r.error) throw r.error; api.status = "sent"; emit();
     });
   };
-  api.logout = function () { return db.auth.signOut().then(function () { api.user = null; pulled = false; api.status = ""; emit(); }); };
+  api.logout = function () { return db.auth.signOut().then(function () { api.user = null; pulled = false; api.synced = false; api.status = ""; emit(); }); };
   api.pull = function () {
     if (!api.user) return Promise.resolve(null);
     return db.from("saves").select("data,updated_at").eq("user_id", api.user.id).maybeSingle().then(function (r) {
@@ -35,10 +35,12 @@
   };
   function onUser(u) {
     api.user = u; api.ready = true; emit();
-    if (!u || pulled) return;
-    api.pull().then(function (cloud) {
+    if (!u) { api.synced = false; emit(); return; }
+    if (pulled || api.syncing) return; api.syncing = true;
+    api.pull().then(function (cloud) { api.syncing = false;
       pulled = api.status !== "table";
-      if (typeof window.__bytlingSync === "function") window.__bytlingSync(cloud);
+      api.synced = true;
+      if (typeof window.__bytlingSync === "function") window.__bytlingSync(cloud, u);
       emit();
     });
   }
