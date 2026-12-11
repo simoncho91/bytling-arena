@@ -909,13 +909,37 @@ function checkEnd(){const P=B.p,E=B.e;let r=null;
 function boardClick(cx,cy){if(!B||B.phase!=="plan")return;const P=B.p,E=B.e,c={x:cx,y:cy};
  if(cx<0||cy<0||cx>=COLS||cy>=ROWS||(cx===E.x&&cy===E.y)||dist(c,B.home)>P.mov)return;
  P.x=cx;P.y=cy;B.moved=!(cx===B.home.x&&cy===B.home.y);render()}
+function drawArena(){const t=RM.matches?0:T,FW=COLS*CS,FH=ROWS*CS;
+ /* 관중석 배경 */
+ px(-2,-2,132,92,"#0b0f33");
+ const cheer=B&&B.fx.some(f=>(f.k==="hit"||f.k==="beam"||f.k==="win")&&T<f.t);
+ const CR=["#ff4f8b","#ffb000","#c6f04a","#5ec8ff","#a77bff","#ffffff"];
+ for(const sx of[0,121])for(let i=0;i<14;i++){const y=2+i*6+(sx?3:0),j=(i*7+sx)%6,hop=RM.matches?0:cheer?Math.abs(Math.sin(t/90+i))*2:Math.sin(t/600+i)>.8?1:0;px(sx+1+(i%2)*2,y-hop,3,3,"#1f2760");px(sx+2+(i%2)*2,y+1-hop,1,1,CR[j]);if(cheer&&i%3===0&&!RM.matches)px(sx+1+(i%2)*2,y-3-hop,1,2,CR[(j+2)%6])}
+ /* 바닥 타일 */
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const X=OX+x*CS,Y=OY+y*CS,alt=(x+y)%2,c=x<3?(alt?"#24337a":"#2b3d8c"):x>3?(alt?"#3b2470":"#452b80"):(alt?"#302c78":"#383486");px(X,Y,CS,CS,c);px(X+1,Y+1,CS-2,1,"rgba(255,255,255,.07)");px(X+1,Y+CS-2,CS-2,1,"rgba(0,0,0,.18)")}
+ g.save();g.beginPath();g.rect(OX,OY,FW,FH);g.clip();
+ /* 가운데 문장 */
+ const cx=OX+3*CS+8,cy=OY+2*CS+8;for(let k=0;k<24;k++){const an=k/24*6.283+t/1800;if(k%3===2)continue;px(cx+Math.cos(an)*13,cy+Math.sin(an)*13,1,1,"rgba(198,240,74,.55)")}
+ for(let k=0;k<6;k++){const an=k/6*6.283-t/1200;px(cx+Math.cos(an)*7,cy+Math.sin(an)*7,2,2,"rgba(255,255,255,.22)")}
+ /* 지나가는 빛줄기 */
+ if(!RM.matches){const x0=((t/9)%300)-90;for(let y=OY;y<OY+FH;y+=2)px(x0+(y-OY)*.6,y,9,2,"rgba(255,255,255,.07)")}
+ /* 위에서 비추는 조명 */
+ if(!RM.matches)for(const [ox,ph,col] of[[20,0,"rgba(255,240,180,.08)"],[108,2,"rgba(160,210,255,.08)"]]){const sw=Math.sin(t/1700+ph)*34;g.fillStyle=col;g.beginPath();g.moveTo(ox,-4);g.lineTo(ox+sw-16,92);g.lineTo(ox+sw+16,92);g.closePath();g.fill()}
+ /* 떠다니는 빛 알갱이 */
+ const tp=[B&&B.p&&TYPE_C[B.p.type]||"#5ec8ff",B&&B.e&&TYPE_C[B.e.type]||"#ff4f8b"];for(let i=0;i<14;i++){const q=RM.matches?.5:((t/5000)+i/14)%1,x=OX+((i*37)%FW),y=OY+FH-q*FH;px(x+Math.sin(t/700+i)*3,y,1,1,i%2?tp[0]:tp[1])}
+ g.restore();
+ /* 네온 격자선 */
+ const gl=.18+(RM.matches?0:.08*Math.sin(t/500));for(let x=1;x<COLS;x++)px(OX+x*CS,OY,1,FH,`rgba(120,190,255,${gl})`);for(let y=1;y<ROWS;y++)px(OX,OY+y*CS,FW,1,`rgba(120,190,255,${gl})`);
+ px(OX+3*CS+7,OY,2,FH,"rgba(255,255,255,.08)");
+ /* 네온 테두리 */
+ const fa=.65+(RM.matches?0:.3*Math.sin(t/300));px(OX-1,OY-1,FW+2,1,`rgba(94,200,255,${fa})`);px(OX-1,OY+FH,FW+2,1,`rgba(255,79,139,${fa})`);px(OX-1,OY-1,1,FH+2,`rgba(94,200,255,${fa})`);px(OX+FW,OY-1,1,FH+2,`rgba(255,79,139,${fa})`);
+ for(const[a,b2] of[[OX-1,OY-1],[OX+FW-3,OY-1],[OX-1,OY+FH-2],[OX+FW-3,OY+FH-2]]){px(a,b2,4,1,"#ffe14d");px(a+(a>64?3:0),b2,1,3,"#ffe14d")}}
 function drawBattle(){
  let sx=0,sy=0;const bm=B&&B.fx.find(f=>f.k==="beam"&&T<f.t);if(bm&&!RM.matches)sx=((T/40)|0)%2?1:-1;
  if(B&&!RM.matches)for(const f of B.fx)if(f.k==="shake"&&T<f.t){const a=f.amp*(1-(T-f.t0)/(f.t-f.t0));sx+=(Math.random()*2-1)*a;sy+=(Math.random()*2-1)*a}
  const frozen=B&&B.stop&&T<B.stop;
  g.save();g.translate(Math.round(sx),Math.round(sy));
- px(-2,-2,132,92,"#1c2f7a");
- for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)px(OX+x*CS,OY+y*CS,CS,CS,(x+y)%2?"#8fd16a":"#9ade7a");
+ drawArena();
  if(B){const P=B.p,E=B.e,my=B.phase==="plan";
   if(my)for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=dist({x,y},B.home);if(d<=P.mov&&!(x===E.x&&y===E.y)&&!(x===P.x&&y===P.y))px(OX+x*CS+1,OY+y*CS+1,CS-2,CS-2,"rgba(94,200,255,.5)")}
   if(my){const R=reach(P,B.pick==="sp"?"sp":"atk");for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=dist({x,y},P);if(d&&d<=R){const X=OX+x*CS,Y=OY+y*CS,c=B.pick==="sp"?"#ffb000":"#ff4f8b";px(X,Y,CS,1,c);px(X,Y+CS-1,CS,1,c);px(X,Y,1,CS,c);px(X+CS-1,Y,1,CS,c)}}}
@@ -927,7 +951,7 @@ function drawBattle(){
    const lg=B.fx.find(f=>f.k==="lunge"&&f.u===u&&T<f.t);let lx=0,ly=0;const kn=B.fx.find(f=>f.k==="knock"&&f.u===u&&T<f.t);if(kn&&!RM.matches){const q=1-(T-kn.t0)/(kn.t-kn.t0),vx=u.x-kn.from.x,vy=u.y-kn.from.y,L=Math.hypot(vx,vy)||1;lx+=vx/L*q*5;ly+=vy/L*q*5}
    if(lg){const q=Math.sin(Math.PI*(T-lg.t0)/(lg.t-lg.t0)),vx=lg.to.x-u.x,vy=lg.to.y-u.y,L=Math.hypot(vx,vy)||1;lx+=vx/L*q*7;ly+=vy/L*q*7}
    const X=OX+u.dx*CS+lx,Y=OY+u.dy*CS+ly,hit=B.fx.some(f=>(f.k==="hit"||f.k==="beam")&&f.u===u&&T<f.t),blk=B.fx.some(f=>f.k==="block"&&f.u===u&&T<f.t);
-   px(X+3,Y+13,10,2,"rgba(0,0,0,.25)");
+   {const tc=TYPE_C[u.type]||"#ffffff",pu=RM.matches?0:Math.sin(T/260+(u.foe?2:0));g.save();g.globalAlpha=.45+.2*pu;g.fillStyle=tc;g.beginPath();g.ellipse(X+8,Y+14.5,7+pu,2.6,0,0,6.283);g.fill();g.globalAlpha=.9;g.strokeStyle="#ffffff";g.lineWidth=.6;g.beginPath();g.ellipse(X+8,Y+14.5,7.5+pu,2.9,0,0,6.283);g.stroke();g.restore()}
    const ot=u===P?E:P,flip=u.dx>ot.dx;
    {const ko=B.fx.find(f=>f.k==="ko"&&f.u===u),wn=B.fx.find(f=>f.k==="win"&&f.u===u&&T<f.t),fl=B.fx.find(f=>f.k==="flash"&&f.u===u&&T<f.t),ch=B.fx.find(f=>f.k==="charge"&&f.u===u&&T<f.t);
     const wh=fl&&((T/50)|0)%2===0,im=sprite(u.key,u.foe&&!B.pvp,wh);let yy=Y+(!u.foe&&my?bob():0),rot=0,al=1,sq=RM.matches?1:1+Math.sin(T/320+(u.foe?1.5:0))*.04;
