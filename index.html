@@ -440,7 +440,7 @@ const randPers=()=>{const k=Object.keys(PERS);return k[Math.floor(Math.random()*
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const trainsToday=()=>S.daily.d===today()?S.daily.n:0;
 const trainBlock=()=>S.walk?"산책 중이에요":S.mon.stage<2?"알에서 깨어나야 훈련할 수 있어요":S.mon.sick?"아파서 훈련할 수 없어요 (약 주기)":trainsToday()>=DAILY_TRAIN?`오늘 훈련은 끝 (${DAILY_TRAIN}/${DAILY_TRAIN}) · 내일 다시`:S.mon.fat>75?"너무 지쳤어요 (재우기)":"";
-const fightBlock=()=>S.walk?"산책 중이에요":S.mon.stage<3?"유년기부터 대전할 수 있어요":S.mon.fat>85?"너무 지쳤어요 (재우기)":"";
+const fightBlock=()=>S.walk?"산책 중이에요":S.mon.stage<2?"알에서 깨어나야 대전할 수 있어요":S.mon.fat>85?"너무 지쳤어요 (재우기)":"";
 const canTrain=()=>!trainBlock(),canFight=()=>!fightBlock();
 const EVO_BOND=40;
 let S;
@@ -1880,7 +1880,7 @@ const MREW=40,MALL=120;
 const ymd=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 function bookInit(){if(!S||S.blank)return;S.att??={last:"",streak:0,total:0};S.dex??={};S.dexClaim??=[];
  const td=today();
- if(!S.dm||S.dm.d!==td){const ks=Object.keys(MPOOL).filter(k=>!(k==="win"&&S.mon.stage<3)&&!(k==="explore"&&S.mon.lv<3)&&!(k==="train"&&S.mon.stage<3));const pickd=[];while(pickd.length<3&&ks.length)pickd.push(ks.splice(Math.floor(Math.random()*ks.length),1)[0]);S.dm={d:td,list:pickd.map(id=>({id,p:0,c:0})),all:0}}}
+ if(!S.dm||S.dm.d!==td){const ks=Object.keys(MPOOL).filter(k=>!(k==="win"&&S.mon.stage<2)&&!(k==="explore"&&S.mon.lv<3)&&!(k==="train"&&S.mon.stage<3));const pickd=[];while(pickd.length<3&&ks.length)pickd.push(ks.splice(Math.floor(Math.random()*ks.length),1)[0]);S.dm={d:td,list:pickd.map(id=>({id,p:0,c:0})),all:0}}}
 function attCheck(){if(!S||S.blank||!window.BYTLING_CLOUD||!BYTLING_CLOUD.synced)return;bookInit();const td=today();if(S.att.last===td)return;
  const y=new Date();y.setDate(y.getDate()-1);S.att.streak=S.att.last===ymd(y)?S.att.streak+1:1;S.att.last=td;S.att.total++;
  const day=((S.att.streak-1)%7)+1;let bits=20+day*10,gift="";
