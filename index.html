@@ -768,7 +768,7 @@ addEventListener("keydown",e=>{if(e.code==="Space"&&mode==="train"&&TR.on){e.pre
  if(e.key==="Enter"&&B.pick){e.preventDefault();endTurn()}});
 
 const modal=document.getElementById("modal");
-document.getElementById("reset").onclick=()=>{if(EV||TR.on||(B&&!B.over))return;modal.classList.add("on");
+document.getElementById("reset").onclick=()=>{if(EV||TR.on||(B&&!B.over)){msgText=EV?"진화 연출이 끝나면 다시 눌러 주세요.":TR.on?"훈련이 끝나면 새로 시작할 수 있어요.":"배틀이 끝나면 새로 시작할 수 있어요.";if(B&&!B.over&&B.log)B.log.unshift(msgText);render();return}modal.classList.add("on");
  const box=document.getElementById("starters");box.innerHTML=Object.entries(SPECIES).map(([k,s])=>`<button class="card" data-sp="${k}"><canvas width="16" height="16" data-k="${k}"></canvas><span><b>${s.name} <span class="ty" style="--t:${TYPE_C[s.type]}">${s.type}</span></b><small>알에서 시작 · ${s.desc} · HP ${s.base.hp} 공격 ${s.base.atk} 범위 ${s.base.rng} 이동 ${s.base.mov}</small></span><em>선택</em></button>`).join("");
  box.querySelectorAll("canvas").forEach(c=>{const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(sprite(c.dataset.k),0,0)})};
 document.getElementById("mclose").onclick=()=>modal.classList.remove("on");
