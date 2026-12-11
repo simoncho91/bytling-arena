@@ -172,6 +172,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}@keyframes pick{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.evc,.ch.res{animation:none}}
 .rare{color:#b06a00;font-weight:800}
+.lim{display:inline-block;font:800 11px "Nanum Gothic",sans-serif;color:#fff;background:#d62f4a;border-radius:99px;padding:1px 7px;vertical-align:middle}
 .dmg.xp{color:#c6f04a;font-size:clamp(18px,2.8vw,26px)}.dmg.say{color:#14227a;-webkit-text-stroke:0;background:#fff;border-radius:12px;padding:4px 10px;font-size:clamp(14px,2vw,18px);animation-duration:2.4s;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .lvup{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:4px}.lvup.on{display:flex}
 .lvup b{font:400 clamp(30px,6vw,54px)/1 Jua,sans-serif;color:#ffe14d;-webkit-text-stroke:3px #14227a;paint-order:stroke;animation:pop .4s ease-out both}.lvup span{font:400 clamp(18px,3vw,26px) Jua,sans-serif;color:#fff;-webkit-text-stroke:2px #14227a;paint-order:stroke}
@@ -334,6 +335,8 @@ const ACC={ribbon:{n:"분홍 리본",cost:40,map:["pp.pp","ppkpp","pp.pp"],at:[1
  glasses:{n:"동그란 안경",cost:50,map:["kkkk....kkkk","kwwkkkkkkwwk","kkkk....kkkk"],at:[2,7],c:{k:"#14227a",w:"rgba(190,230,255,.55)"}},
  halo:{n:"전설의 별 후광",cost:0,secret:1,map:["..yyyyyy..",".y......y.","y..w..w..y"],at:[3,0],c:{y:"#ffe14d",w:"#ffffff"}},
  wand:{n:"마법 지팡이",cost:90,map:["...s.","..sys","...y.","..b..",".b...","b...."],at:[12,6],c:{s:"#fff6a0",y:"#ffe14d",b:"#6a3a1a"}},
+ wizhat:{n:"마법사 모자",cost:80,until:"2026-12-26T00:00:00+09:00",map:[".....pp.....","....pppp....","....ppyp....","...pppppp...","..pppppppp..","yyyyyyyyyyyy"],at:[2,-3],c:{p:"#3a2a8a",y:"#ffe14d"}},
+ cloak:{n:"마법사 망토",cost:100,until:"2026-12-26T00:00:00+09:00",map:["yy........yy","py........yp","pp........pp","pp........pp","ppp......ppp","pppp....pppp"],at:[2,8],c:{p:"#5a2a8a",y:"#ffd23f"}},
  scarf:{n:"빨간 스카프",cost:70,map:["rrrrrrrrrr","rrrrrrrrrr","......rr..","......rr.."],at:[3,11],c:{r:"#e0302a"}}};
 const COURSES=[
  {id:"hp",name:"체력 훈련",stat:"HP",gain:p=>Math.ceil(p/3),hint:"점수 3점마다 HP +1"},
@@ -1099,10 +1102,10 @@ function drawExplore(){if(!X){const M=MAPS.find(q=>q.id===XSEL)||MAPS[0];drawExB
 /* ---------- 상점 ---------- */
 function shopUI(){const own=k=>S.bgs.includes(k),ownA=k=>S.accs.includes(k);
  const bgCard=([k,v])=>`<div class="shopc${S.bg===k?" on":""}"><canvas width="128" height="88" data-bg="${k}"></canvas><b>${v.n}</b><div class="sb">${own(k)?(S.bg===k?'<span class="tag">사용 중</span>':`<button class="btn lm" data-kind="bg" data-buy="${k}">사용</button>`):`<button class="btn" data-kind="bg" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="bg" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`;
- const accCard=([k,v])=>`<div class="shopc${S.mon.acc===k?" on":""}"><canvas width="32" height="32" data-acc="${k}"></canvas><b>${v.n}</b><div class="sb">${ownA(k)?(S.mon.acc===k?`<button class="btn" data-kind="acc" data-buy="">벗기</button>`:`<button class="btn lm" data-kind="acc" data-buy="${k}">착용</button>`):`<button class="btn" data-kind="acc" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="acc" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`;
+ const accCard=([k,v])=>`<div class="shopc${S.mon.acc===k?" on":""}"><canvas width="32" height="32" data-acc="${k}"></canvas><b>${v.n}${v.until&&!ownA(k)?` <small class="lim">크리스마스 한정 · D-${Math.max(0,Math.ceil((Date.parse(v.until)-Date.now())/864e5)-1)}</small>`:""}</b><div class="sb">${ownA(k)?(S.mon.acc===k?`<button class="btn" data-kind="acc" data-buy="">벗기</button>`:`<button class="btn lm" data-kind="acc" data-buy="${k}">착용</button>`):`<button class="btn" data-kind="acc" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="acc" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`;
  panel.innerHTML=`<h2>상점</h2><p class="sub">비트로 배경과 꾸미기 아이템을 사요. 미리보기를 누르면 왼쪽 화면에 바로 보여요. <span class="coin">${S.bits} 비트</span></p>
  <h3>배경</h3><div class="shopg">${Object.entries(BGS).map(bgCard).join("")}</div>
- <h3>꾸미기</h3><div class="shopg">${Object.entries(ACC).filter(([k,v])=>!v.secret||S.accs.includes(k)).map(accCard).join("")}</div>
+ <h3>꾸미기</h3><div class="shopg">${Object.entries(ACC).filter(([k,v])=>S.accs.includes(k)||(!v.secret&&(!v.until||Date.now()<Date.parse(v.until)))).map(accCard).join("")}</div>
  <h3>화면 테두리</h3><div class="shopg">${Object.entries(FRAMES).map(([k,v])=>`<div class="shopc${S.frame===k?" on":""}"><canvas width="64" height="24" data-fr="${k}"></canvas><b>${v.n}</b><div class="sb">${S.frames.includes(k)?(S.frame===k?'<span class="tag">사용 중</span>':`<button class="btn lm" data-kind="fr" data-buy="${k}">사용</button>`):`<button class="btn" data-kind="fr" data-prev="${k}">미리보기</button><button class="btn pk" data-kind="fr" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`).join("")}</div>
  <h3>가구</h3><p class="sub">산 가구는 "놓기"를 누른 뒤 왼쪽 화면에서 놓을 곳을 눌러요. 바닥 가구는 바닥에, 벽 가구는 벽에 붙어요.</p><div class="shopg">${Object.entries(FURN).map(([k,v])=>{const own=S.furn.includes(k),placed=S.room.some(f=>f.id===k);return`<div class="shopc${placed?" on":""}"><canvas width="40" height="24" data-fu="${k}"></canvas><b>${v.n} <small style="font-size:12px;color:var(--soft)">${v.floor?"바닥":"벽"}</small></b><div class="sb">${own?`<button class="btn ${PLACE===k?"pk":"lm"}" data-place="${k}">${PLACE===k?"놓는 중…":placed?"옮기기":"놓기"}</button>${placed?`<button class="btn" data-unplace="${k}">치우기</button>`:""}`:`<button class="btn pk" data-kind="fu" data-buy="${k}" ${S.bits<v.cost?"disabled":""}>${v.cost} 비트</button>`}</div></div>`}).join("")}</div>
  <h3>세트 효과</h3><p class="sub">장식과 배경을 맞추면 세트가 완성되고, 배틀에 들어갈 때 세트 색으로 화려하게 입장해요. 통신 대전 상대에게도 보여요.</p>
@@ -1117,7 +1120,7 @@ function shopAct(kind,k){msgText="";if(kind==="fu"&&FURN[k]&&!S.furn.includes(k)
  if(kind==="bg"){const v=BGS[k];if(!v)return;if(!S.bgs.includes(k)){if(S.bits<v.cost)return;S.bits-=v.cost;S.bgs.push(k);msgText=`${v.n} 배경을 샀어요!`}S.bg=k}
  else if(kind==="fr"){const v=FRAMES[k];if(!v)return;if(!S.frames.includes(k)){if(S.bits<v.cost)return;S.bits-=v.cost;S.frames.push(k);msgText=`${v.n} 테두리를 샀어요!`}S.frame=k}
  else if(kind==="fu"){const v=FURN[k];if(!v||S.furn.includes(k)||S.bits<v.cost)return;S.bits-=v.cost;S.furn.push(k);PLACE=k;msgText=`${v.n}을(를) 샀어요! 왼쪽 화면에서 놓을 곳을 누르세요.`;save();return render()}
- else{if(!k){S.mon.acc="";msgText="꾸미기를 벗었어요."}else{const v=ACC[k];if(!v)return;if(!S.accs.includes(k)){if(S.bits<v.cost)return;S.bits-=v.cost;S.accs.push(k);msgText=`${v.n}을(를) 샀어요!`}S.mon.acc=k;bondUp(1)}}
+ else{if(!k){S.mon.acc="";msgText="꾸미기를 벗었어요."}else{const v=ACC[k];if(!v)return;if(!S.accs.includes(k)){if(S.bits<v.cost||v.secret||(v.until&&Date.now()>=Date.parse(v.until)))return;S.bits-=v.cost;S.accs.push(k);msgText=`${v.n}을(를) 샀어요!`}S.mon.acc=k;bondUp(1)}}
  PREV=null;save();render()}
 function knobs(){}
 document.querySelectorAll(".knob").forEach(k=>k.onclick=()=>{const ts=tabs.filter(t=>!t.disabled),i=ts.findIndex(t=>t.dataset.m===mode);let t=null;
