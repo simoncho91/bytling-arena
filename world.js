@@ -152,7 +152,8 @@
     var s = SP[m.id], k = 1 + .22 * s.st, b = s.base;
     return { hp: Math.floor((b[0] * k * 2) * m.lv / 50) + m.lv + 10, atk: Math.floor((b[1] * k * 2) * m.lv / 50) + 5, def: Math.floor((b[2] * k * 2) * m.lv / 50) + 5, spd: Math.floor((b[3] * k * 2) * m.lv / 50) + 5 };
   }
-  function needExp(lv) { return Math.round(1.5 * lv * lv + 10); }
+  var MAXLV = 99;
+  function needExp(lv) { return Math.round(0.9 * Math.pow(lv, 2.2) + 15); }
   function mk(id, lv) { var m = { id: id, lv: lv, exp: 0, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }; m.hp = stats(m).hp; return m; }
   function nm(m) { return m.nick || SP[m.id].n; }
 
@@ -657,7 +658,8 @@
   }
   function gainExp(m, n, after) {
     m.exp += n; var L = [nm(m) + josa(nm(m), "은", "는") + " 경험치 " + n + "을 얻었다!"];
-    while (m.exp >= needExp(m.lv) && m.lv < 60) { var before = stats(m); m.exp -= needExp(m.lv); m.lv++; var aft = stats(m); m.hp += aft.hp - before.hp; L.push(nm(m) + josa(nm(m), "은", "는") + " 레벨 " + m.lv + josa(String(m.lv), "이", "가") + " 되었다!"); if (m.lv === 8) L.push("기합 넣기를 배웠다!"); if (m.lv === 18) L.push(TMV[SP[m.id].t][1] + josa(TMV[SP[m.id].t][1], "을", "를") + " 배웠다!"); }
+    if (m.lv >= MAXLV) { m.exp = 0; boxes(); say(nm(m) + josa(nm(m), "은", "는") + " 이미 최고 레벨이다!", after); return; }
+    while (m.exp >= needExp(m.lv) && m.lv < MAXLV) { var before = stats(m); m.exp -= needExp(m.lv); m.lv++; var aft = stats(m); m.hp += aft.hp - before.hp; L.push(nm(m) + josa(nm(m), "은", "는") + " 레벨 " + m.lv + josa(String(m.lv), "이", "가") + " 되었다!"); if (m.lv === 8) L.push("기합 넣기를 배웠다!"); if (m.lv === 18) L.push(TMV[SP[m.id].t][1] + josa(TMV[SP[m.id].t][1], "을", "를") + " 배웠다!"); }
     var s = SP[m.id]; if (s.next && m.lv >= s.evoLv) { var oldN = nm(m), was = !m.nick; L.push("어라…? " + oldN + "의 모습이…!"); m.id = s.next; m.hp = Math.min(stats(m).hp, m.hp + 10); seeDex(m.id); catchDex(m.id); L.push(oldN + josa(oldN, "은", "는") + " " + SP[m.id].n + josa(SP[m.id].n, "으로", "로") + " 진화했다!"); BT && (BT.fx = { k: "evo", t: T }); }
     boxes(); say(L, after);
   }
