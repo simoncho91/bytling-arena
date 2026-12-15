@@ -14,12 +14,12 @@
   function josa(w, a, b) { var c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; }
 
   /* ---------- 월드 바이트링 50종 ---------- */
-  var TYC = { "불": "#ff7a3d", "물": "#3fa9ff", "풀": "#5cc84a", "번개": "#ffd23a", "바람": "#7fe0d0", "바위": "#b08a5a", "요정": "#ff9ad5", "어둠": "#6a5aa8", "유령": "#9b8cff" };
+  var TYC = { "불": "#ff7a3d", "물": "#3fa9ff", "풀": "#5cc84a", "번개": "#ffd23a", "비행": "#7fe0d0", "바위": "#b08a5a", "요정": "#ff9ad5", "어둠": "#6a5aa8", "유령": "#9b8cff" };
   /* [속성, 이름들, 몸 모양, 머리 장식, 색, 기본 능력치 hp/atk/def/spd, 진화 레벨들] */
   var LINES = [
     ["불", ["콩불이", "불똘이", "염화돌"], "round", "flame", "#ff6a3a", [45, 55, 40, 50], [14, 30]],
     ["물", ["퐁당이", "물방곰", "해일곰"], "round", "roundear", "#3f8fff", [50, 45, 50, 40], [14, 30]],
-    ["바람", ["솔솔이", "바람깃", "폭풍깃"], "drop", "wing", "#5fd3c0", [40, 48, 38, 62], [14, 30]],
+    ["비행", ["솔솔이", "바람깃", "폭풍깃"], "drop", "wing", "#5fd3c0", [40, 48, 38, 62], [14, 30]],
     ["풀", ["새싹콩", "덩굴리", "숲거인"], "wide", "sprout", "#4cb84a", [55, 42, 52, 34], [14, 30]],
     ["번개", ["찌르봇", "스파크봇", "썬더봇"], "square", "antenna", "#ffc93a", [40, 52, 40, 58], [16, 32]],
     ["바위", ["자갈이", "돌무지", "바위산"], "square", "horn", "#a07a52", [55, 50, 62, 22], [14, 32]],
@@ -28,7 +28,7 @@
     ["유령", ["으스리", "유령등", "망령등불"], "ghost", "flame", "#9a8cff", [38, 54, 40, 52], [18, 34]],
     ["물", ["꼬마게", "집게군", "대왕집게"], "wide", "claw", "#ff5a5a", [48, 54, 58, 30], [15, 30]],
     ["풀", ["버섯콩", "버섯왕"], "round", "cap", "#e04a6a", [58, 40, 50, 30], [22]],
-    ["바람", ["깃털공", "구름새"], "round", "wing", "#f2f2ff", [42, 42, 40, 58], [20]],
+    ["비행", ["깃털공", "구름새"], "round", "wing", "#f2f2ff", [42, 42, 40, 58], [20]],
     ["불", ["촛불이", "횃불이"], "tall", "flame", "#ffe0a0", [40, 56, 36, 48], [22]],
     ["번개", ["꼬마구름", "번개구름"], "wide", "spark", "#9ab0d0", [46, 50, 44, 50], [22]],
     ["바위", ["단단이", "철갑단단"], "round", "horn", "#8a96a8", [50, 46, 66, 24], [24]],
@@ -45,7 +45,17 @@
     ["어둠", ["심연의 노아"], "art", "none", "#3a2a6a", [110, 100, 95, 80], [], { legend: 1, pal: { o: "#140c24", m: "#3a2a6a", l: "#6a4ab0", a: "#c6a0ff", c: "#ff4fd8", e: "#ffe14d", w: "#ffffff" },
       art: ["........", "..a.....", "..oa....", "...oa...", "...ooooo", "..ommmmm", ".ommmmmm", ".ommewmm", "ommmeemm", "omcmmmmm", "omcmmlll", "ommmllll", ".ommmlll", "..oommmm", "..om.om.", "........"] }],
     ["번개", ["천공룡 아스트라"], "art", "none", "#4a7aff", [100, 115, 90, 105], [], { legend: 1, pal: { o: "#1a2050", m: "#4a7aff", l: "#bfe0ff", a: "#ffd23a", c: "#7ad8ff", e: "#1a1030", w: "#ffffff" },
-      art: ["..a.....", "..oa....", "...oa.oo", "....oomm", "...ommmm", "c..omewm", "cc.ommmm", "ccoommaa", "ccomllll", ".ccomlll", "..comlll", "...ommll", "...omoml", "..oa.omm", "........", "........"] }]
+      art: ["..a.....", "..oa....", "...oa.oo", "....oomm", "...ommmm", "c..omewm", "cc.ommmm", "ccoommaa", "ccomllll", ".ccomlll", "..comlll", "...ommll", "...omoml", "..oa.omm", "........", "........"] }],
+    /* 길을 막는 나무인 척 바이트링 (물뿌리개 이벤트) */
+    ["풀", ["나무척이"], "art", "none", "#8a6a3a", [75, 82, 80, 34], [], { pal: { o: "#2a1a0a", m: "#8a6a3a", l: "#b08a5a", a: "#3f9a3a", c: "#6fd86a", e: "#1a1030", w: "#ffffff" },
+      art: ["....aaaa", "..aacaaa", ".aacaaca", ".acaaaaa", "..aaaaao", "....oomm", "....omew", "....omee", ".a..ommm", ".aa.omml", "..aaommm", "....omml", "....ommm", "...ooomm", "..om.oom", "........"] }],
+    /* 동굴 바이트링 */
+    ["바위", ["땅콩두더", "굴삭두더"], "wide", "claw", "#9a7a5a", [52, 58, 56, 34], [24], { cave: 1 }],
+    ["번개", ["반딧돌", "반딧수정"], "egg", "crystal", "#7ad8ff", [44, 52, 50, 46], [26], { cave: 1 }],
+    ["어둠", ["이끼그늘", "동굴군주"], "ghost", "horn", "#4a6a5a", [56, 60, 52, 44], [30], { cave: 1 }],
+    /* 길을 막고 자는 거인 (깨움 피리 이벤트) */
+    ["바위", ["쿨쿨거인"], "art", "none", "#5a7a8a", [120, 85, 70, 20], [], { pal: { o: "#1a2a30", m: "#5a7a8a", l: "#f0e0c0", a: "#3a5a6a", c: "#ffffff", e: "#1a1030", w: "#ffffff" },
+      art: ["........", "...oo...", "..oamo..", "..ommmoo", ".ommmmmm", ".ommommm", ".omoooom", "ommmmmmm", "ommmmmoo", "ommllllc", "omllllll", "omllllll", "omllllll", ".omlllll", "..oooooo", "...oo..."] }]
   ];
   var SP = {}, DEXO = [];
   LINES.forEach(function (L, li) {
@@ -131,7 +141,7 @@
   }
 
   /* ---------- 기술 ---------- */
-  var TMV = { "불": ["불꽃 콩콩", "화르르 돌진"], "물": ["물방울 톡", "소용돌이 물대포"], "풀": ["새싹 화살", "숲의 회오리"], "번개": ["찌릿 스파크", "번개 낙하"], "바람": ["산들 날개", "돌풍 강타"], "바위": ["조약돌 튕기기", "바위 굴리기"], "요정": ["반짝 가루", "별빛 폭발"], "어둠": ["그림자 할퀴기", "어둠 덮치기"], "유령": ["으스스 장난", "유령 행진"] };
+  var TMV = { "불": ["불꽃 콩콩", "화르르 돌진"], "물": ["물방울 톡", "소용돌이 물대포"], "풀": ["새싹 화살", "숲의 회오리"], "번개": ["찌릿 스파크", "번개 낙하"], "비행": ["산들 날개", "돌풍 강타"], "바위": ["조약돌 튕기기", "바위 굴리기"], "요정": ["반짝 가루", "별빛 폭발"], "어둠": ["그림자 할퀴기", "어둠 덮치기"], "유령": ["으스스 장난", "유령 행진"] };
   function movesOf(m) {
     var s = SP[m.id], t = TMV[s.t], out = [{ n: "들이받기", p: 40, t: null }, { n: t[0], p: 55, t: s.t }];
     if (m.lv >= 8) out.push({ n: "기합 넣기", p: 0, buff: 1 });
@@ -146,94 +156,203 @@
   function mk(id, lv) { var m = { id: id, lv: lv, exp: 0, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }; m.hp = stats(m).hp; return m; }
   function nm(m) { return m.nick || SP[m.id].n; }
 
-  /* ---------- 지도 ---------- */
-  var MW = 26, MH = 80;
-  var MAP = [], BLD = [], NPC = [], SIGN = {};
-  var AREAS = [
-    { y0: 0, y1: 15, n: "번개항" }, { y0: 16, y1: 31, n: "2번 길 · 바람언덕" }, { y0: 32, y1: 47, n: "물결마을" }, { y0: 48, y1: 63, n: "1번 길 · 새싹들판" }, { y0: 64, y1: 79, n: "새싹마을" }
+  /* ---------- 지도 (96×96, 마을 10곳·체육관 8곳·리그) ---------- */
+  var MW = 96, MH = 96;
+  var MAP = [], BIO = [], BLD = [], NPC = [], SIGN = {}, GATE = {}, ZONES = [], WOB = null, SNORE = null;
+  function W_(li) { return "w" + li + "_0"; }
+  function evolveFor(id, lv) { var s = SP[id]; while (s && s.next && lv >= s.evoLv) { id = s.next; s = SP[id]; } return id; }
+  function mkE(id, lv) { return mk(evolveFor(id, lv), lv); }
+  function pool(list) { return list.map(function (p) { return [W_(p[0]), p[1]]; }); }
+  var TOWNS = [
+    { id: "t0", n: "새싹마을", cx: 14, cy: 86, bio: "meadow", home: 1 },
+    { id: "t1", n: "물결마을", cx: 14, cy: 58, bio: "meadow", gym: "g1", pond: 1 },
+    { id: "t2", n: "번개항", cx: 46, cy: 72, bio: "beach", gym: "g2" },
+    { id: "t3", n: "초록숲마을", cx: 46, cy: 44, bio: "forest", gym: "g3" },
+    { id: "t4", n: "돌담도시", cx: 14, cy: 32, bio: "rock", gym: "g4", hq: 1 },
+    { id: "t5", n: "화산마을", cx: 82, cy: 86, bio: "volcano", gym: "g5" },
+    { id: "t6", n: "구름언덕마을", cx: 82, cy: 58, bio: "cloud", gym: "g6" },
+    { id: "t7", n: "달빛마을", cx: 82, cy: 30, bio: "night", gym: "g7", tower: 1 },
+    { id: "t8", n: "그림자성", cx: 50, cy: 12, bio: "night", gym: "g8" },
+    { id: "t9", n: "별빛고원", cx: 14, cy: 10, bio: "cloud", league: 1 }
   ];
-  var WILD = {
-    r1: { lv: [2, 5], pool: [["w3_0", 18], ["w2_0", 18], ["w5_0", 16], ["w11_0", 16], ["w10_0", 14], ["w9_0", 10], ["w15_0", 8]] },
-    r2: { lv: [8, 13], pool: [["w4_0", 12], ["w7_0", 12], ["w8_0", 10], ["w15_0", 10], ["w16_0", 10], ["w12_0", 10], ["w13_0", 10], ["w14_0", 8], ["w17_0", 8], ["w6_0", 6], ["w18_0", 4], ["w19_0", 4], ["w20_0", 1], ["w21_0", 1]] }
+  var ROUTES = [
+    { n: "1번 길 · 새싹들판", bio: "meadow", pts: [[14, 80], [14, 76], [8, 76], [8, 68], [14, 68], [14, 64]], lv: [2, 5], wild: [[3, 18], [2, 18], [5, 16], [11, 16], [10, 14], [9, 10], [15, 8]],
+      tr: [{ f: .35, n: "꼬마 준호", team: [[10, 4], [11, 5]], bits: 60, win: "으앙, 졌다! 너 진짜 세구나." }, { f: .75, n: "소풍객 하나", team: [[2, 5], [15, 6]], bits: 70, win: "우와, 멋진 승부였어!" }] },
+    { n: "2번 길 · 시냇물길", bio: "meadow", pts: [[21, 58], [30, 58], [30, 66], [24, 66], [24, 72], [39, 72]], lv: [6, 10], river: [26, 61, 34, 63], wild: [[11, 14], [10, 12], [15, 12], [9, 12], [13, 10], [5, 10], [2, 10], [3, 8], [1, 4]],
+      tr: [{ f: .3, n: "낚시꾼 바다", team: [[9, 8], [1, 9]], bits: 90, win: "오늘은 입질이 별로네…" }, { f: .7, n: "학생 도담", team: [[13, 9], [5, 9], [11, 10]], bits: 100, win: "공부를 더 해야겠어!" }] },
+    { n: "3번 길 · 초록미로숲", bio: "forest", pts: [[46, 66], [46, 62], [38, 62], [38, 56], [52, 56], [52, 52], [46, 52], [46, 50]], lv: [10, 15], gate: { f: .02, need: 2, who: "숲지기" }, wild: [[3, 16], [10, 16], [16, 12], [15, 12], [7, 12], [6, 10], [19, 3]],
+      tr: [{ f: .2, n: "검은버그단 조무래기", team: [[16, 12], [7, 13]], bits: 130, win: "쳇, 이 숲의 바이트링을 몽땅 잡아가려 했는데!", bug: 1 }, { f: .4, n: "벌레잡이 소리", team: [[10, 12], [16, 13]], bits: 120, win: "숲에서 지다니!" }, { f: .8, n: "캠핑족 누리", team: [[3, 13], [12, 13], [6, 14]], bits: 140, win: "모닥불이나 피워야지." }] },
+    { n: "4번 길 · 돌무지고개", bio: "rock", pts: [[39, 44], [32, 44], [32, 38], [26, 38], [26, 32], [21, 32]], lv: [14, 19], wild: [[5, 18], [14, 16], [4, 12], [13, 12], [9, 10], [21, 3]],
+      tr: [{ f: .3, n: "등산가 미르", team: [[5, 15], [5, 17]], bits: 160, win: "허허, 바위보다 단단하구먼." }, { f: .7, n: "광부 석진", team: [[14, 16], [21, 17]], bits: 180, win: "곡괭이보다 네가 세다!" }] },
+    { n: "달그림자 동굴", bio: "cave", cave: 1, narrow: 1, pts: [[14, 52], [14, 49], [6, 49], [6, 44], [11, 44], [11, 41], [14, 41], [14, 38]], lv: [12, 18], wild: [[25, 22], [26, 20], [27, 14], [16, 14], [5, 12], [14, 10]],
+      tr: [{ f: .5, n: "동굴탐험가 다온", team: [[25, 14], [26, 15]], bits: 150, win: "손전등이 꺼졌어…" }] },
+    { n: "5번 바닷길 · 물결해협", bio: "sea", sea: 1, pts: [[46, 78], [46, 84], [75, 84], [75, 86]], lv: [18, 24], wild: [[1, 20], [9, 20], [18, 8], [13, 10]],
+      tr: [{ f: .45, n: "수영선수 파랑", team: [[1, 19], [9, 20], [18, 21]], bits: 220, win: "물살이 너무 셌어!", water: 1 }] },
+    { n: "6번 길 · 불꽃산길", bio: "volcano", pts: [[82, 80], [82, 76], [88, 76], [88, 70], [78, 70], [78, 66], [82, 66], [82, 64]], lv: [22, 28], wild: [[0, 18], [12, 18], [5, 14], [14, 12], [4, 10]],
+      tr: [{ f: .3, n: "불쇼꾼 화랑", team: [[12, 23], [0, 24]], bits: 240, win: "불이 꺼졌어…" }, { f: .75, n: "용암탐험가 마루", team: [[5, 25], [14, 25], [12, 26]], bits: 260, win: "뜨거운 승부였다!" }] },
+    { n: "7번 길 · 구름다리언덕", bio: "cloud", pts: [[82, 52], [82, 48], [74, 48], [74, 42], [88, 42], [88, 38], [82, 38], [82, 36]], lv: [26, 32], wild: [[2, 16], [11, 16], [6, 14], [15, 14], [13, 12], [20, 3]],
+      tr: [{ f: .35, n: "새 관찰가 하늘", team: [[11, 27], [2, 28]], bits: 280, win: "구름 위로 날아가 버렸네." }, { f: .75, n: "기상캐스터 비", team: [[13, 28], [13, 29], [6, 29]], bits: 300, win: "오늘의 예보는… 패배였군." }] },
+    { n: "8번 길 · 그믐숲", bio: "night", pts: [[75, 30], [68, 30], [68, 22], [62, 22], [62, 12], [57, 12]], lv: [30, 36], wild: [[7, 16], [16, 16], [8, 14], [17, 14], [6, 10]],
+      tr: [{ f: .15, n: "검은버그단 조무래기", team: [[16, 31], [7, 32], [17, 32]], bits: 300, win: "보스가 그림자성 근처에 숨어 있다는 건 비밀이야!", bug: 1 }, { f: .3, n: "점술가 별님", team: [[8, 31], [17, 32]], bits: 320, win: "이 결과는 예언에 없었는데…" }, { f: .7, n: "밤산책꾼 어둠", team: [[7, 32], [16, 33], [16, 33]], bits: 340, win: "밤은 아직 길어." }] },
+    { n: "승리의 길", bio: "cave", cave: 1, pts: [[43, 12], [36, 12], [36, 20], [28, 20], [28, 10], [21, 10]], lv: [36, 42], gate: { f: .02, need: 8, who: "리그 경비원" }, wild: [[5, 12], [14, 12], [21, 6], [7, 10], [8, 10], [16, 10], [4, 10], [0, 8], [1, 8], [2, 8], [3, 8]],
+      tr: [{ f: .3, n: "베테랑 한결", team: [[0, 38], [3, 38], [1, 39]], bits: 400, win: "역시 리그에 갈 만하군." }, { f: .7, n: "에이스 트레이너 유나", team: [[6, 39], [4, 40], [17, 40]], bits: 420, win: "사천왕도 넘을 수 있겠어!" }] }
+  ];
+  var GYMS = {
+    g1: { n: "물결 체육관 관장 해솔", badge: "물결 배지", team: [[18, 9], [9, 10], [1, 12]], bits: 400, hi: "물결은 부드럽지만 바위도 깎아내지. 준비됐어?", win: "훌륭해! 물결 배지를 줄게. 동쪽 시냇물길을 따라 번개항으로 가 봐." },
+    g2: { n: "번쩍 체육관 관장 라온", badge: "번쩍 배지", team: [[13, 14], [4, 15], [12, 16], [4, 18]], bits: 600, hi: "내 번개를 피할 수 있겠어? 간다!", win: "졌다! 번쩍 배지는 네 거야. 북쪽 초록미로숲이 이제 열려." },
+    g3: { n: "새싹 체육관 관장 다솜", badge: "새싹 배지", team: [[10, 18], [19, 19], [3, 21]], bits: 800, hi: "숲은 천천히 자라지만 결코 지지 않아.", win: "너의 바이트링들, 쑥쑥 자랐구나! 새싹 배지와 함께 '하늘날기'를 알려 줄게. 비행 속성 바이트링이 있으면 가 본 마을로 날아갈 수 있어.", fly: 1 },
+    g4: { n: "바위 체육관 관장 우람", badge: "바위 배지", team: [[14, 22], [5, 23], [21, 24], [14, 25]], bits: 1000, hi: "단단함이라면 누구에게도 안 져!", win: "내가 부서지다니! 바위 배지와 함께 '물결타기'를 알려 줄게. 물 속성 바이트링이 있으면 바다를 건널 수 있어.", surf: 1 },
+    g5: { n: "불꽃 체육관 관장 이글", badge: "불꽃 배지", team: [[12, 28], [0, 29], [5, 29], [0, 31]], bits: 1200, hi: "화산처럼 끓어오르는 승부를 보여 주마!", win: "뜨겁게 졌다! 불꽃 배지를 가져가." },
+    g6: { n: "구름 체육관 관장 하늬", badge: "구름 배지", team: [[11, 31], [2, 32], [13, 33], [2, 35]], bits: 1400, hi: "바람을 타고 날아 볼래?", win: "바람이 네 편이었네. 구름 배지야!" },
+    g7: { n: "달빛 체육관 관장 새벽", badge: "달빛 배지", team: [[17, 35], [6, 36], [15, 37], [8, 39]], bits: 1600, hi: "달빛 아래에서는 유령도 춤을 춰…", win: "아침이 밝아 오네… 달빛 배지를 줄게." },
+    g8: { n: "그림자 체육관 관장 흑월", badge: "그림자 배지", team: [[16, 40], [7, 41], [8, 42], [7, 44]], bits: 2000, hi: "그림자 속에서 진짜 힘이 드러나지.", win: "…인정하지. 그림자 배지다. 서쪽 승리의 길 끝에 별빛고원이 있다." }
   };
+  var HQ = [
+    { n: "검은버그단 조무래기", team: [[16, 22], [7, 22]], hi: "뭐야, 꼬마? 여긴 검은버그단 아지트다! 썩 나가!", win: "으악, 보스한테 혼나겠다…" },
+    { n: "검은버그단 조무래기", team: [[17, 23], [12, 23], [16, 23]], hi: "침입자다! 막아라!", win: "이, 이럴 수가…" },
+    { n: "검은버그단 간부 독침", team: [[16, 24], [8, 25], [7, 26]], hi: "후후, 우리가 모은 바이트링 데이터를 돌려 달라고? 웃기지 마!", win: "칫… 보스, 죄송합니다!" },
+    { n: "검은버그단 보스 녹스", team: [[7, 26], [17, 27], [16, 27], [27, 28]], hi: "바이트링의 힘을 독점하면 이 섬은 우리 거다. 방해하는 녀석은 지워 주마!", win: "…오늘은 물러나지. 하지만 검은버그단은 사라지지 않는다!" }
+  ];
+  var LEAGUE = [
+    { n: "사천왕 미르내", team: [[1, 46], [9, 47], [18, 48]], hi: "별빛고원에 온 걸 환영해. 첫 관문은 나, 깊은 물의 미르내야!", win: "다음 방으로 가. 진짜 시험은 이제부터야." },
+    { n: "사천왕 바위솔", team: [[5, 47], [21, 48], [14, 49]], hi: "산처럼 버텨 주마!", win: "흔들림 없는 승부였다. 지나가라." },
+    { n: "사천왕 노을", team: [[0, 48], [4, 49], [13, 50]], hi: "불과 번개, 둘 다 막을 수 있어?", win: "후끈했어! 마지막 사천왕이 기다려." },
+    { n: "사천왕 그믐", team: [[7, 49], [8, 50], [17, 51]], hi: "어둠 속에서도 길을 찾을 수 있을까…", win: "빛나는구나. 챔피언에게 가라." },
+    { n: "별빛 챔피언 아린", team: [[2, 52], [3, 53], [6, 53], [9, 54], [20, 55], [19, 55]], hi: "여기까지 온 테이머는 오랜만이야. 최고의 승부를 하자!", win: "축하해! 오늘부터 네가 별빛고원의 새 챔피언이야!" }
+  ];
+  function biome(x, y) { return (BIO[y] && BIO[y][x]) || "meadow"; }
   function buildMap() {
-    MAP = []; for (var y = 0; y < MH; y++) { var row = []; for (var x = 0; x < MW; x++) row.push(x === 0 || x === MW - 1 || y === 0 || y === MH - 1 ? "T" : "."); MAP.push(row); }
-    function rect(x0, y0, w, h, v) { for (var y = y0; y < y0 + h; y++) for (var x = x0; x < x0 + w; x++) if (MAP[y] && MAP[y][x] !== undefined) MAP[y][x] = v; }
-    rect(1, 0, MW - 2, 1, "T");
-    /* 가운데 길 */
-    rect(12, 1, 2, MH - 2, "=");
-    /* 새싹마을 64~79 */
-    rect(1, 64, MW - 2, 1, "#"); rect(12, 64, 2, 1, "=");
-    rect(3, 72, 4, 1, "F"); rect(19, 74, 4, 1, "F"); rect(2, 77, 22, 1, "F");
-    /* 1번 길 48~63 */
-    rect(1, 48, 11, 16, "T"); rect(14, 48, 11, 16, "T");
-    rect(3, 50, 9, 5, ","); rect(14, 55, 9, 6, ","); rect(5, 57, 7, 5, ","); rect(14, 49, 9, 4, ".");rect(16, 50, 6, 3, ",");
-    rect(2, 56, 3, 6, "."); rect(22, 50, 2, 3, "T");
-    /* 물결마을 32~47 */
-    rect(1, 47, 11, 1, "#"); rect(14, 47, 11, 1, "#");
-    rect(17, 41, 6, 4, "W"); rect(2, 45, 8, 1, "F");
-    /* 2번 길 16~31: 관문(31)은 배지 1개가 있어야 통과 */
-    rect(1, 31, 11, 1, "T"); rect(14, 31, 11, 1, "T"); rect(13, 31, 1, 1, "T");
-    rect(1, 16, MW - 2, 15, "."); rect(12, 16, 2, 15, "=");
-    rect(2, 18, 9, 5, ","); rect(15, 17, 9, 6, ","); rect(2, 25, 9, 5, ","); rect(15, 25, 8, 5, ","); rect(5, 23, 2, 2, "T"); rect(19, 23, 2, 2, "T");
-    rect(1, 16, 1, 15, "T"); rect(24, 16, 1, 15, "T");
-    /* 번개항 0~15 */
-    rect(1, 15, 11, 1, "#"); rect(14, 15, 11, 1, "#");
-    rect(1, 1, MW - 2, 2, "W"); rect(12, 1, 2, 2, "B"); rect(16, 11, 7, 1, "F");
-    /* 건물 */
-    BLD = [
-      { x: 3, y: 67, w: 5, h: 3, k: "heal", door: [5, 69] }, { x: 17, y: 67, w: 5, h: 3, k: "shop", door: [19, 69] }, { x: 7, y: 74, w: 4, h: 3, k: "home", door: [9, 76] },
-      { x: 3, y: 35, w: 5, h: 3, k: "heal", door: [5, 37] }, { x: 16, y: 34, w: 6, h: 4, k: "gym", id: "g1", door: [18, 37] }, { x: 3, y: 41, w: 5, h: 3, k: "shop", door: [5, 43] },
-      { x: 3, y: 5, w: 5, h: 3, k: "heal", door: [5, 7] }, { x: 16, y: 4, w: 6, h: 4, k: "gym", id: "g2", door: [18, 7] }, { x: 3, y: 10, w: 5, h: 3, k: "shop", door: [5, 12] }
-    ];
+    var seed = 7; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    MAP = []; BIO = []; for (var y = 0; y < MH; y++) { MAP.push(new Array(MW).fill("T")); BIO.push(new Array(MW).fill("")); }
+    function set(x, y, v) { if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1) MAP[y][x] = v; }
+    function bio(x, y, b) { if (x >= 0 && y >= 0 && x < MW && y < MH) BIO[y][x] = b; }
+    function rect(x0, y0, w, h, v, b) { for (var y = y0; y < y0 + h; y++) for (var x = x0; x < x0 + w; x++) { if (v) set(x, y, v); if (b) bio(x, y, b); } }
+    /* 바다: 남동쪽, 그리고 동·서를 가르는 해협 */
+    rect(28, 82, 68, 14, "W", "sea"); rect(60, 46, 7, 40, "W", "sea");
+    ZONES = [];
+    /* 길 */
+    ROUTES.forEach(function (r, ri) {
+      var tiles = [], x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+      for (var i = 0; i < r.pts.length - 1; i++) {
+        var a = r.pts[i], b = r.pts[i + 1], x = a[0], y = a[1];
+        while (x !== b[0] || y !== b[1]) { tiles.push([x, y]); if (x !== b[0]) x += Math.sign(b[0] - x); else y += Math.sign(b[1] - y); }
+      }
+      tiles.push(r.pts[r.pts.length - 1]);
+      var M = r.sea ? 1 : r.narrow ? 1 : 3;
+      if (r.cave || r.bio === "cave") tiles.forEach(function (t) { for (var dy = -M - 4; dy <= M + 5; dy++) for (var dx = -M - 4; dx <= M + 5; dx++) bio(t[0] + dx, t[1] + dy, "cave"); });
+      tiles.forEach(function (t) { for (var dy = -M; dy <= M + 1; dy++) for (var dx = -M; dx <= M + 1; dx++) { var X = t[0] + dx, Y = t[1] + dy; if (MAP[Y] && MAP[Y][X] === "T") { set(X, Y, r.sea ? "W" : "."); } bio(X, Y, r.bio); x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y); } });
+      if (!r.sea) {
+        tiles.forEach(function (t) { set(t[0], t[1], "="); set(t[0] + 1, t[1], "="); set(t[0], t[1] + 1, "="); });
+        /* 풀숲 덩어리와 장식 */
+        for (var k = 4; k < tiles.length - 4; k += 5) {
+          var t = tiles[k], side = R() < .5 ? -1 : 1, prev = tiles[k - 1], vert = prev[0] === t[0];
+          var gx = vert ? t[0] + (side > 0 ? 2 : -3) : t[0] - 1, gy = vert ? t[1] - 1 : t[1] + (side > 0 ? 2 : -3);
+          for (var yy = gy; yy < gy + 3; yy++) for (var xx = gx; xx < gx + 3; xx++) if (MAP[yy] && MAP[yy][xx] === "." && !r.cave) set(xx, yy, R() < .85 ? "," : ".");
+          var dx2 = vert ? t[0] - side * 3 : t[0] + 1, dy2 = vert ? t[1] + 1 : t[1] - side * 3;
+          if (MAP[dy2] && MAP[dy2][dx2] === ".") { var deco = r.bio === "rock" || r.bio === "cave" ? "R" : r.bio === "volcano" ? (R() < .5 ? "L" : "R") : r.bio === "night" ? "P" : r.bio === "cloud" ? "F" : r.bio === "forest" ? "P" : "F"; set(dx2, dy2, deco); }
+        }
+      }
+      if (r.river) { var rv = r.river; for (var X = rv[0]; X <= rv[2]; X++) for (var Y = rv[1]; Y <= rv[3]; Y++) if (MAP[Y][X] !== "T") set(X, Y, MAP[Y][X] === "=" ? "B" : "W"); }
+      r.tiles = tiles; ZONES.push({ x0: x0, y0: y0, x1: x1, y1: y1, n: r.n, r: r, ri: ri }); if (r.cave) { var cx2 = Math.floor((x0 + x1) / 2), cy2 = Math.floor((y0 + y1) / 2); }
+    });
+    /* 마을 */
+    BLD = []; NPC = []; SIGN = {}; GATE = {};
+    TOWNS.forEach(function (t) {
+      var cx = t.cx, cy = t.cy; rect(cx - 7, cy - 6, 14, 12, ".", t.bio);
+      rect(cx - 7, cy, 14, 1, "="); rect(cx, cy - 6, 1, 12, "=");
+      BLD.push({ x: cx - 6, y: cy - 5, w: 5, h: 3, k: "heal", door: [cx - 4, cy - 3] }, { x: cx - 6, y: cy + 1, w: 5, h: 3, k: "shop", door: [cx - 4, cy + 3] });
+      if (t.gym) BLD.push({ x: cx + 1, y: cy - 5, w: 6, h: 4, k: "gym", id: t.gym, door: [cx + 3, cy - 2] });
+      if (t.league) BLD.push({ x: cx + 1, y: cy - 5, w: 6, h: 4, k: "league", door: [cx + 3, cy - 2] });
+      if (t.tower) BLD.push({ x: cx + 1, y: cy + 1, w: 4, h: 4, k: "tower", door: [cx + 3, cy + 4] });
+      if (t.hq) BLD.push({ x: cx + 1, y: cy + 2, w: 5, h: 3, k: "hq", door: [cx + 3, cy + 4] });
+      if (t.home) { BLD.push({ x: cx + 1, y: cy + 2, w: 4, h: 3, k: "home", door: [cx + 3, cy + 4] }); rect(cx - 6, cy + 5, 12, 1, "F"); }
+      if (t.pond) { rect(cx + 2, cy + 1, 4, 3, "W", "meadow"); }
+      SIGN[(cx + 1) + "," + (cy + 1)] = t.n + (t.gym ? " · " + GYMS[t.gym].n : t.league ? " · 바이트링 리그" : "");
+      ZONES.unshift({ x0: cx - 7, y0: cy - 6, x1: cx + 6, y1: cy + 5, n: t.n, town: t });
+    });
     BLD.forEach(function (b) { rect(b.x, b.y, b.w, b.h, "H"); MAP[b.door[1]][b.door[0]] = "D"; });
-    SIGN = { "11,66": "↑ 1번 길 · 새싹들판", "14,46": "물결마을 · 물결 체육관 관장 해솔", "11,33": "↑ 2번 길 · 바람언덕 (물결 배지가 있어야 지나갈 수 있어요)", "14,14": "번개항 · 번쩍 체육관 관장 라온", "11,78": "새싹마을 · 모든 모험이 시작되는 곳" };
-    Object.keys(SIGN).forEach(function (k) { var p = k.split(","); MAP[+p[1]][+p[0]] = "S"; });
-    NPC = [
-      { id: "mom", x: 15, y: 72, c: "#ff7aa8", hair: "#6b3d1f", talk: ["다녀오렴! 바이트링이 지치면 회복소(분홍 지붕)에 들러.", "풀숲에 들어가면 야생 바이트링이 튀어나와. 약하게 만든 다음 캡슐을 던져 봐!"] },
-      { id: "kid1", x: 9, y: 58, c: "#5ec8ff", hair: "#2a1d18", dir: "r", trainer: { n: "꼬마 준호", team: [["w10_0", 4], ["w11_0", 5]], bits: 60, win: "으앙, 졌다! 너 진짜 세구나." }, talk: ["내 바이트링이랑 붙어 보자!"] },
-      { id: "girl1", x: 15, y: 52, c: "#ffd23a", hair: "#e0a93a", dir: "l", trainer: { n: "소풍객 하나", team: [["w2_0", 5], ["w15_0", 6]], bits: 70, win: "우와, 멋진 승부였어!" }, talk: ["소풍 왔는데 심심했거든. 한판 하자!"] },
-      { id: "fish", x: 16, y: 45, c: "#3fa9ff", hair: "#2a3a8a", talk: ["해솔 관장은 물 바이트링을 써. 레벨을 10 가까이 올리고 가 봐.", "그리고 소문 들었어? 이 섬엔 전설의 바이트링이 셋 있대. 밤의 꽃밭, 깊은 연못, 하늘 끝 다리…"] },
-      { id: "guard", x: 12, y: 31, c: "#2a3a8a", hair: "#2a1d18", guard: 1, talk: ["여기부터는 바람언덕이야. 물결 배지를 보여 주면 지나가게 해 줄게."] },
-      { id: "hiker", x: 14, y: 24, c: "#a07a52", hair: "#3a2a1a", dir: "l", trainer: { n: "등산가 미르", team: [["w5_0", 10], ["w5_1", 14]], bits: 120, win: "허허, 바위보다 단단하구먼." }, talk: ["언덕을 오르려면 나부터 넘어야지!"] },
-      { id: "twin", x: 11, y: 20, c: "#ff9ad5", hair: "#ffd6e0", dir: "r", trainer: { n: "쌍둥이 별·달", team: [["w6_0", 11], ["w16_0", 12], ["w15_0", 12]], bits: 140, win: "둘이 해도 못 이겼어!" }, talk: ["우리 둘이 같이 덤빌 거야!"] },
-      { id: "sailor", x: 20, y: 13, c: "#ffffff", hair: "#2a1d18", talk: ["라온 관장은 번개처럼 빨라. 회복약을 넉넉히 챙겨!"] }
-    ];
+    Object.keys(SIGN).forEach(function (k) { var p = k.split(","); if (MAP[+p[1]][+p[0]] === "." ) MAP[+p[1]][+p[0]] = "S"; else delete SIGN[k]; });
+    /* 관문과 트레이너 */
+    ROUTES.forEach(function (r, ri) {
+      var tl = r.tiles;
+      if (r.gate) { var gi = Math.max(1, Math.floor(tl.length * r.gate.f)), gt = tl[gi], nx = tl[gi + 1], vert = nx[0] === gt[0];
+        for (var s = -4; s <= 5; s++) { var X = vert ? gt[0] + s : gt[0], Y = vert ? gt[1] : gt[1] + s; if (MAP[Y] && MAP[Y][X] !== "T" && MAP[Y][X] !== "W") { MAP[Y][X] = "G"; GATE[X + "," + Y] = r.gate.need; } }
+        var gx = vert ? gt[0] - 2 : gt[0] - 1, gy = vert ? gt[1] - 1 : gt[1] - 2; if (MAP[gy] && MAP[gy][gx] !== "T") MAP[gy][gx] = ".";
+        NPC.push({ id: "gate" + ri, x: gx, y: gy, c: "#2a3a8a", hair: "#2a1d18", gateNeed: r.gate.need, talk: [r.gate.who + ": 배지 " + r.gate.need + "개가 있어야 이 길을 지나갈 수 있어."] });
+      }
+      (r.tr || []).forEach(function (tr, k) {
+        var i = Math.floor(tl.length * tr.f), t = tl[i], nx = tl[Math.min(tl.length - 1, i + 1)], vert = nx[0] === t[0];
+        var X = vert ? t[0] + (k % 2 ? 3 : -2) : t[0], Y = vert ? t[1] : t[1] + (k % 2 ? 3 : -2);
+        if (r.sea) { X = t[0]; Y = t[1] - 1; }
+        if (!MAP[Y] || MAP[Y][X] === "T" || MAP[Y][X] === "H") return;
+        if (!r.sea) MAP[Y][X] = ".";
+        var dir = vert ? (X > t[0] ? "l" : "r") : (Y > t[1] ? "u" : "d"); if (r.sea) dir = "d";
+        var team = tr.team.map(function (p) { return [W_(p[0]), p[1]]; });
+        NPC.push({ id: "r" + ri + "t" + k, x: X, y: Y, c: tr.bug ? "#1a1a2a" : ["#5ec8ff", "#ffd23a", "#ff7aa8", "#7cd05a", "#a07a52"][(ri + k) % 5], hair: tr.bug ? "#ff4f5a" : ["#2a1d18", "#6b3d1f", "#e0a93a"][k % 3], dir: dir, swim: !!r.sea, trainer: { n: tr.n, team: team, bits: tr.bits, win: tr.win }, talk: [tr.bug ? "검은버그단의 일을 방해하지 마라!" : "눈이 마주쳤으니 승부다!"] });
+      });
+    });
+    (function () { var r = ROUTES.filter(function (q) { return q.n.indexOf("8번 길") === 0; })[0], tl = r.tiles, i = Math.floor(tl.length * .55), t = tl[i], nx = tl[i + 1], vert = nx[0] === t[0];
+      for (var s2 = -4; s2 <= 5; s2++) { var X = vert ? t[0] + s2 : t[0], Y = vert ? t[1] : t[1] + s2; if (MAP[Y] && MAP[Y][X] !== "T") MAP[Y][X] = "Z"; }
+      SNORE = { x: t[0], y: t[1] }; })();
+    (function () { var r = ROUTES[3], tl = r.tiles, i = Math.floor(tl.length * .45), t = tl[i], nx = tl[i + 1], vert = nx[0] === t[0];
+      for (var s2 = -4; s2 <= 5; s2++) { var X = vert ? t[0] + s2 : t[0], Y = vert ? t[1] : t[1] + s2; if (MAP[Y] && MAP[Y][X] !== "T") MAP[Y][X] = "Y"; }
+      WOB = { x: t[0], y: t[1] }; })();
+    /* 마을 사람들 */
+    function npc(tid, dx, dy, c, hair, talk) { var t = TOWNS.filter(function (q) { return q.id === tid; })[0]; var X = t.cx + dx, Y = t.cy + dy; if (MAP[Y][X] !== "." && MAP[Y][X] !== "=") MAP[Y][X] = "."; NPC.push({ id: "n" + tid + dx + dy, x: X, y: Y, c: c, hair: hair, talk: talk }); }
+    npc("t0", 3, -2, "#ff7aa8", "#6b3d1f", ["다녀오렴! 바이트링이 지치면 회복소(분홍 지붕)에 들러.", "풀숲에 들어가면 야생 바이트링이 튀어나와. 약하게 만든 다음 캡슐을 던져 봐!"]);
+    npc("t0", -3, 4, "#7cd05a", "#2a1d18", ["이 섬에는 체육관이 8곳 있어. 배지를 모두 모으면 별빛고원에서 사천왕과 챔피언에게 도전할 수 있대!"]);
+    npc("t1", -2, -1, "#3fa9ff", "#2a3a8a", ["해솔 관장은 물 바이트링을 써. 레벨을 10 가까이 올리고 가 봐.", "소문 들었어? 이 섬엔 전설의 바이트링이 셋 있대. 밤의 꽃밭, 깊은 연못, 구름 꼭대기…"]);
+    npc("t2", 2, 4, "#ffffff", "#2a1d18", ["남쪽 바다 건너엔 화산마을이 있어. 물결타기를 배우면 물 속성 바이트링을 타고 건널 수 있지."]);
+    npc("t3", -2, 4, "#5cc84a", "#3a2a1a", ["미로숲에서 길을 잃었다면 오던 길을 따라가 봐. 큰길(흙길)은 늘 마을로 이어져."]);
+    npc("t3", 2, 3, "#ff9ad5", "#b8bccc", ["꽃집 할머니: 서쪽 돌무지고개에 이상한 나무가 길을 막고 있다지 뭐냐."]); NPC[NPC.length - 1].give = "can";
+    npc("t4", 2, 3, "#a07a52", "#2a1d18", ["우람 관장을 이기면 물결타기를 알려 준대. 바다를 건너는 기술이야!"]);
+    npc("t5", 2, 3, "#ff7a3d", "#2a1d18", ["용암(빨간 땅)은 뜨거우니 밟지 마!"]);
+    npc("t6", 2, 3, "#d0e8ff", "#e0a93a", ["구름 꼭대기에서 천둥 소리가 들린다는 소문이 있어…"]);
+    npc("t7", 2, 3, "#9a8cff", "#f2ece0", ["달빛 체육관의 새벽 관장은 유령과 요정을 같이 써."]);
+    npc("t9", -2, 4, "#ffd23a", "#2a1d18", ["바이트링 리그에 온 걸 환영해. 사천왕 넷과 챔피언을 연달아 이겨야 해. 회복은 중간에 할 수 없으니 준비를 단단히!"]);
   }
   var LEGS = [
-    { id: "wL", sp: "", x: 20, y: 76, lv: 25, ok: function () { var h = new Date().getHours(); return h >= 19 || h < 6; }, hint: "꽃밭이 은은하게 빛나고 있다… 밤(저녁 7시~새벽 6시)에 다시 와 볼까?", hi: ["꽃잎이 별빛처럼 떠오른다…!", "별빛정령 루미온이 모습을 드러냈다!"] },
-    { id: "wN", sp: "", x: 23, y: 43, lv: 30, ok: function () { return W.badges.indexOf("물결 배지") >= 0; }, hint: "연못 깊은 곳에서 무언가가 지켜보는 것 같다… (물결 배지가 있으면 나타날지도)", hi: ["연못이 칠흑처럼 어두워졌다…!", "심연의 노아가 떠올랐다!"] },
-    { id: "wA", sp: "", x: 13, y: 1, lv: 35, ok: function () { return W.badges.indexOf("번쩍 배지") >= 0; }, hint: "다리 끝 하늘에서 천둥소리가 들린다… (번쩍 배지가 있으면 나타날지도)", hi: ["하늘이 갈라지며 번개가 내리꽂혔다!", "천공룡 아스트라가 내려왔다!"] }
+    { id: "wL", x: 19, y: 90, lv: 25, ok: function () { var h = new Date().getHours(); return h >= 19 || h < 6; }, hint: "꽃밭이 은은하게 빛나고 있다… 밤(저녁 7시~새벽 6시)에 다시 와 볼까?", hi: ["꽃잎이 별빛처럼 떠오른다…!", "별빛정령 루미온이 모습을 드러냈다!"] },
+    { id: "wN", x: 20, y: 62, lv: 30, ok: function () { return W.badges.length >= 4; }, hint: "연못 깊은 곳에서 무언가가 지켜보는 것 같다… (배지 4개를 모으면 나타날지도)", hi: ["연못이 칠흑처럼 어두워졌다…!", "심연의 노아가 떠올랐다!"] },
+    { id: "wA", x: 88, y: 41, lv: 40, ok: function () { return W.badges.length >= 6; }, hint: "구름 꼭대기에서 천둥소리가 들린다… (배지 6개를 모으면 나타날지도)", hi: ["하늘이 갈라지며 번개가 내리꽂혔다!", "천공룡 아스트라가 내려왔다!"] }
   ];
-  function legSp(i) { return DEXO[DEXO.length - 3 + i]; }
+  function legSp(i) { return DEXO.filter(function (id) { return SP[id].legend; })[i]; }
   function legState(L) { var v = (W.leg || {})[L.id]; if (v === "caught") return "caught"; if (typeof v === "number" && Date.now() < v) return "gone"; return L.ok() ? "here" : "hide"; }
   function legAt(x, y) { for (var i = 0; i < LEGS.length; i++) { var L = LEGS[i]; if (L.x === x && L.y === y) return L; } return null; }
-  var GYMS = {
-    g1: { n: "물결 체육관 관장 해솔", badge: "물결 배지", team: [["w18_0", 9], ["w9_0", 10], ["w1_1", 12]], bits: 400, hi: "물결은 부드럽지만 바위도 깎아내지. 준비됐어?", win: "훌륭해! 물결 배지를 줄게. 이제 바람언덕 관문을 지나갈 수 있어." },
-    g2: { n: "번쩍 체육관 관장 라온", badge: "번쩍 배지", team: [["w13_0", 15], ["w4_0", 16], ["w12_1", 18], ["w4_1", 20]], bits: 800, hi: "내 번개를 피할 수 있겠어? 간다!", win: "졌다! 번쩍 배지는 네 거야. 다음 지역은 곧 열릴 거야." }
-  };
   function bld(x, y) { for (var i = 0; i < BLD.length; i++) { var b = BLD[i]; if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b; } return null; }
-  function npcAt(x, y) { for (var i = 0; i < NPC.length; i++) { var n = NPC[i]; if (n.guard && W.badges.indexOf("물결 배지") >= 0) continue; if (n.x === x && n.y === y) return n; } return null; }
-  function solid(x, y) { if (x < 0 || y < 0 || x >= MW || y >= MH) return true; var t = MAP[y][x]; if (t === "T" || t === "W" || t === "H" || t === "#" || t === "S") return true; var lg = legAt(x, y); if (lg && legState(lg) === "here") return true; return !!npcAt(x, y); }
-  function area(y) { for (var i = 0; i < AREAS.length; i++) if (y >= AREAS[i].y0 && y <= AREAS[i].y1) return AREAS[i].n; return ""; }
+  function npcAt(x, y) { for (var i = 0; i < NPC.length; i++) { var n = NPC[i]; if (n.gateNeed && W.badges.length >= n.gateNeed) continue; if (n.x === x && n.y === y) return n; } return null; }
+  function swimmer() { return W.party.filter(function (m) { return SP[m.id].t === "물" && m.hp > 0; })[0] || W.party[0]; }
+  function flyer() { return W.party.filter(function (m) { return SP[m.id].t === "비행" && m.hp > 0; })[0]; }
+  function hasSwimmer() { return W.party.some(function (m) { return SP[m.id].t === "물" && m.hp > 0; }); }
+  function solid(x, y) {
+    if (x < 0 || y < 0 || x >= MW || y >= MH) return true; var t = MAP[y][x];
+    if (t === "W") return !(me.surf);
+    if (t === "G") return W.badges.length < (GATE[x + "," + y] || 0);
+    if (t === "Y") return !W.wob;
+    if (t === "Z") return !W.snore;
+    if (t === "T" || t === "P" || t === "H" || t === "#" || t === "S" || t === "R" || t === "L") return true;
+    var lg = legAt(x, y); if (lg && legState(lg) === "here") return true; return !!npcAt(x, y);
+  }
+  function zoneAt(x, y) { for (var i = 0; i < ZONES.length; i++) { var z = ZONES[i]; if (x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) return z; } return null; }
+  function area(x, y) { var z = zoneAt(x, y); return z ? z.n : ""; }
 
   /* ---------- 상태 ---------- */
   var W = null, ON = false, cv, g, root, ui = {}, T = 0, last = 0;
-  var me = { x: 12, y: 72, dir: "d", px: 12 * TS, py: 72 * TS, moving: 0, step: 0 };
+  var me = { surf: 0, x: 12, y: 72, dir: "d", px: 12 * TS, py: 72 * TS, moving: 0, step: 0 };
   var fol = { x: 12, y: 73, px: 12 * TS, py: 73 * TS, dir: "u", heart: 0 };
   function favMon() { if (!W || !W.party.length) return null; for (var i = 0; i < W.party.length; i++) if (W.party[i].uid === W.fav) return W.party[i]; return W.party[0]; }
   function folReset() { fol.x = me.x; fol.y = me.y + 1; if (solid(fol.x, fol.y) || (MAP[fol.y] && MAP[fol.y][fol.x] === "D")) { fol.y = me.y; } fol.px = fol.x * TS; fol.py = fol.y * TS; fol.dir = me.dir; }
   var held = null, Q = [], BT = null, MENU = null, toastT = 0, lastArea = "";
   function newWorld(sp) {
     var start = { volti: "w4_0", toro: "w5_0", nimu: "w1_0", modak: "w0_0", ipsae: "w3_0", lumi: "w6_0", kkam: "w7_0", mong: "w8_0", gitto: "w2_0" }[sp] || "w0_0";
-    return { v: 1, x: 12, y: 72, dir: "u", party: [mk(start, 5)], box: [], bag: { cap: 5, pot: 3 }, badges: [], heal: [5, 70], seen: [start], caught: [start], beaten: {} };
+    return { v: 1, mapv: 2, x: 14, y: 87, dir: "u", party: [mk(start, 5)], box: [], bag: { cap: 5, pot: 3 }, badges: [], heal: [10, 84], seen: [start], caught: [start], beaten: {}, vis: ["t0"], rv: {}, startLi: SP[start].li };
   }
   function save() { var S = BYT.S; if (!S || S.blank) return; W.x = me.x; W.y = me.y; W.dir = me.dir; S.world = W; BYT.save(); }
 
   /* ---------- 화면 구성 ---------- */
   function buildDom() {
     root = document.createElement("div"); root.id = "world"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "바이트링 월드");
-    root.innerHTML = '<div class="wtop"><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn lm" id="wExit">아레나로</button></div>'
+    root.innerHTML = '<div class="wtop"><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn lm" id="wExit">아레나로</button></div>'
       + '<div class="wstage"><canvas id="wcv" width="160" height="144"></canvas><div id="wFoe" class="wbox foe" hidden></div><div id="wMe" class="wbox mine" hidden></div><div id="wToast" class="wtoast"></div></div>'
       + '<div id="wText" class="wtext" hidden></div><div id="wMenu" class="wmenu" hidden></div>'
       + '<div class="wpad"><div class="dpad"><button data-d="u" aria-label="위">▲</button><button data-d="l" aria-label="왼쪽">◀</button><button data-d="r" aria-label="오른쪽">▶</button><button data-d="d" aria-label="아래">▼</button></div><div class="ab"><button id="wB" aria-label="B 취소">B</button><button id="wA" aria-label="A 확인·말 걸기">A</button></div></div>'
@@ -252,6 +371,7 @@
     root.querySelector("#wExit").addEventListener("click", function () { if (BT) { toast("배틀 중에는 나갈 수 없어요"); return; } close(); });
     root.querySelector("#wParty").addEventListener("click", function () { if (!BT && !Q.length) partyMenu(); });
     root.querySelector("#wBag").addEventListener("click", function () { if (!BT && !Q.length) bagMenu(); });
+    root.querySelector("#wFly").addEventListener("click", function () { if (!BT && !Q.length) flyMenu(); });
     root.querySelector("#wDex").addEventListener("click", function () { if (!BT && !Q.length) dexMenu(); });
     ui.wText.addEventListener("click", function () { press("A"); });
     ui.wMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (!b || b.disabled || !MENU) return; var it = MENU.items[+b.dataset.i]; if (it && it.f) it.f(); });
@@ -299,22 +419,29 @@
   }
   function menuMove(d) { var M = MENU, n = M.items.length, cols = M.one ? 1 : 2, s = M.sel; var step = { u: -cols, d: cols, l: -1, r: 1 }[d]; for (var k = 0; k < n; k++) { s = (s + step + n) % n; if (!M.items[s].dis) break; } M.sel = s; drawMenu(); }
   function toast(t) { ui.wToast.textContent = t; ui.wToast.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { ui.wToast.classList.remove("on"); }, 1800); }
-  function hud() { var S = BYT.S; ui.wBits.textContent = (S ? S.bits : 0) + " 비트 · 배지 " + W.badges.length; }
+  function hud() { var S = BYT.S; ui.wBits.textContent = (S ? S.bits : 0) + " 비트 · 배지 " + W.badges.length + (W.champ ? " · 🏆" : ""); var fb = root.querySelector("#wFly"); if (fb) fb.hidden = !W.fly; }
 
   /* ---------- 걷기 ---------- */
   var DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
   function tryStep(d) {
     me.dir = d; var nx = me.x + DV[d][0], ny = me.y + DV[d][1];
     if (MAP[ny] && MAP[ny][nx] === "D") { me.x = nx; me.y = ny; me.px = nx * TS; me.py = ny * TS; enterDoor(bld(nx, ny - 1) || bld(nx, ny)); return; }
+    if (MAP[ny] && MAP[ny][nx] === "W" && !me.surf) {
+      if (!W.surf) { if (!me.warnT || T > me.warnT) { toast("물결타기를 배우면 건널 수 있어요"); me.warnT = T + 2500; } return; }
+      if (!hasSwimmer()) { if (!me.warnT || T > me.warnT) { toast("물 속성 바이트링이 파티에 있어야 해요"); me.warnT = T + 2500; } return; }
+      me.surf = 1; toast(nm(swimmer()) + josa(nm(swimmer()), "을", "를") + " 타고 물결타기!");
+    }
     if (solid(nx, ny)) return;
+    if (me.surf && MAP[ny][nx] !== "W" && MAP[ny][nx] !== "B") { me.surf = 0; fol.x = me.x; fol.y = me.y; fol.px = fol.x * TS; fol.py = fol.y * TS; }
     fol.x = me.x; fol.y = me.y; fol.dir = d;
     me.x = nx; me.y = ny; me.moving = 1; me.step++;
   }
   function nudge(d) { if (!ON || BT || Q.length || MENU || me.moving) return; if (me.dir !== d) { me.dir = d; me.turnT = T + 150; return; } tryStep(d); }
   function arrive() {
-    var a = area(me.y); if (a !== lastArea) { lastArea = a; ui.wArea.textContent = a; toast(a); save(); }
+    var z = zoneAt(me.x, me.y), a = z ? z.n : ""; if (a !== lastArea) { lastArea = a; ui.wArea.textContent = a; if (a) toast(a); if (z && z.town && W.vis.indexOf(z.town.id) < 0) W.vis.push(z.town.id); save(); }
+    if (rivalCheck()) return;
     var t = MAP[me.y][me.x];
-    if (t === ",") { var zone = me.y >= 48 && me.y <= 63 ? WILD.r1 : me.y >= 16 && me.y <= 31 ? WILD.r2 : null; if (zone && Math.random() < .12) { held = null; startWild(zone); return; } }
+    if (z && z.r && (((z.r.cave || z.r.bio === "cave") && (t === "." || t === "=") && Math.random() < .08) || (t === "," && Math.random() < .12) || (t === "W" && me.surf && z.r.sea && Math.random() < .07))) { held = null; startWild({ lv: z.r.lv, pool: pool(z.r.wild) }); return; }
     /* 트레이너 시선: 바로 앞 3칸 */
     for (var i = 0; i < NPC.length; i++) { var n = NPC[i]; if (!n.trainer || W.beaten[n.id] || !n.dir) continue; var v = DV[n.dir]; for (var s = 1; s <= 3; s++) { if (n.x + v[0] * s === me.x && n.y + v[1] * s === me.y) { held = null; me.dir = { u: "d", d: "u", l: "r", r: "l" }[n.dir]; say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); return; } if (solid(n.x + v[0] * s, n.y + v[1] * s)) break; } }
   }
@@ -324,12 +451,22 @@
     if (n) {
       if (n.trainer && !W.beaten[n.id]) { say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); return; }
       if (n.trainer) { say(n.trainer.n + ": " + n.trainer.win); return; }
+      if (n.give === "can" && !W.bag.can) { W.bag.can = 1; save(); say(n.talk.concat(["꽃집 할머니: 옜다, 이 물뿌리개를 가져가렴. 진짜 나무라면 좋아할 거고, 가짜라면… 깜짝 놀라겠지! 호호.", "물뿌리개를 받았다! 💧"])); return; }
       say(n.talk.slice()); return;
     }
     var lg = legAt(fx, fy);
     if (lg) { var st = legState(lg); if (st === "here") { say(lg.hi, function () { startLegend(lg); }); return; } if (st === "hide") { say(lg.hint); return; } if (st === "gone") { say("아무것도 없다. 내일 다시 와 볼까?"); return; } }
     if (MAP[fy] && MAP[fy][fx] === "S") { say("[표지판] " + SIGN[fx + "," + fy]); return; }
-    if (MAP[fy] && MAP[fy][fx] === "W") { say("맑은 물이 반짝이고 있다."); return; }
+    if (MAP[fy] && MAP[fy][fx] === "W") { say(W.surf ? (hasSwimmer() ? "물 쪽으로 걸어가면 물결타기로 건널 수 있어요." : "물 속성 바이트링이 파티에 있어야 물결타기를 할 수 있어요.") : "맑은 물이 반짝이고 있다. 물결타기를 배우면 건널 수 있을 것 같다."); return; }
+    if (MAP[fy] && MAP[fy][fx] === "Y" && !W.wob) {
+      if (!W.bag.can) { say(["이상한 나무가 길을 꽉 막고 있다.", "…가만 보니 살짝 꿈틀거리는 것 같은데? 물을 뿌려 보면 어떨까."]); return; }
+      say(["물뿌리개로 물을 촤악 뿌렸다! 💧", "나무가 부르르 떨더니… 펄쩍 뛰어올랐다!", "나무척이가 덤벼들었다!"], function () { var id = DEXO.filter(function (q) { return SP[q].n === "나무척이"; })[0], m = mk(id, 20); seeDex(id); beginBattle({ wild: 1, foes: [m], n: "야생" }); BT.wob = 1; say("가랏, " + nm(W.party[BT.me]) + "!"); }); return;
+    }
+    if (MAP[fy] && MAP[fy][fx] === "Z" && !W.snore) {
+      if (!W.bag.flute) { say(["거대한 바이트링이 길 한가운데서 쿨쿨 자고 있다.", "흔들어도 꿈쩍도 안 한다… 달빛마을 유령탑에 무슨 방법이 있다던데."]); return; }
+      say(["깨움 피리를 불었다! ♪ 삐리리~", "쿨쿨거인이 눈을 번쩍 떴다!", "잠을 깨운 게 화가 났는지 덤벼든다!"], function () { var id = DEXO.filter(function (q) { return SP[q].n === "쿨쿨거인"; })[0], m = mk(id, 35); seeDex(id); beginBattle({ wild: 1, foes: [m], n: "야생" }); BT.snore = 1; say("가랏, " + nm(W.party[BT.me]) + "!"); }); return;
+    }
+    if (MAP[fy] && MAP[fy][fx] === "G") { var need = GATE[fx + "," + fy]; say(W.badges.length >= need ? "관문이 열려 있다." : "관문이 닫혀 있다. 배지 " + need + "개가 필요해요. (지금 " + W.badges.length + "개)"); return; }
   }
   function enterDoor(b) {
     var back = function () { me.y += 1; me.py = me.y * TS; me.dir = "d"; folReset(); closeMenu(); hud(); };
@@ -340,8 +477,22 @@
     if (b.k === "gym") {
       var G = GYMS[b.id];
       if (W.badges.indexOf(G.badge) >= 0) { say(G.n + ": 또 왔구나! 네 바이트링들 정말 많이 컸네.", back); return; }
-      if (b.id === "g2" && W.badges.indexOf("물결 배지") < 0) { say("문이 잠겨 있다. 먼저 물결 배지를 받아 오자.", back); return; }
-      say([G.n + ": " + G.hi], function () { back(); startTrainer({ n: G.n, team: G.team, bits: G.bits, win: G.win, badge: G.badge, gym: 1 }, "gym_" + b.id); });
+      if (b.id === "g4" && !W.hq) { say(["체육관 문에 쪽지가 붙어 있다.", "\"검은버그단이 도시를 어지럽혀서 잠시 자리를 비웁니다. - 관장 우람\"", "(도시 아래쪽 검은 지붕 건물이 수상하다…)"], back); return; }
+      var gi = Object.keys(GYMS).indexOf(b.id); if (W.badges.length < gi) { say("체육관 문에 쪽지가 붙어 있다. \"배지 " + gi + "개 이상인 도전자만 받습니다.\"", back); return; }
+      say([G.n + ": " + G.hi], function () { back(); startTrainer({ n: G.n, team: G.team, bits: G.bits, win: G.win, badge: G.badge, gym: 1, surf: G.surf, fly: G.fly }, "gym_" + b.id); });
+    }
+    if (b.k === "tower") {
+      if (W.bag.flute) { say("탑지기 할아버지: 유령이 이제 편히 쉬고 있단다. 고맙구나.", back); return; }
+      say(["유령탑에 들어섰다… 서늘한 바람이 분다.", "꼭대기에서 흐느끼는 소리가 들린다…", "길 잃은 유령이 길을 막았다! \"돌아… 가… 집으로…\""], function () { back(); startTrainer({ n: "길 잃은 유령", team: [[8, 33], [17, 33]], bits: 0, win: "…고마워… 이제… 집이 보여…", tower: 1 }, "tower"); }); return;
+    }
+    if (b.k === "hq") {
+      if (W.hq) { say("텅 빈 아지트다. 검은버그단은 모두 도망갔다.", back); return; }
+      say(["수상한 건물에 몰래 들어갔다…", HQ[0].n + ": " + HQ[0].hi], function () { back(); hqStep(0); }); return;
+    }
+    if (b.k === "league") {
+      if (W.badges.length < 8) { say("바이트링 리그: 배지 8개를 모은 테이머만 들어올 수 있어요.", back); return; }
+      if (!(W.rv || {}).r5) { back(); rivalStart(4); return; }
+      say(["바이트링 리그에 온 걸 환영해요!", "사천왕 넷과 챔피언을 연달아 이겨야 해요. 중간에 회복소에 갈 수 없어요. 준비됐나요?"], function () { back(); leagueStep(0); });
     }
   }
 
@@ -387,7 +538,7 @@
   function wildPick(z) { var tot = z.pool.reduce(function (a, p) { return a + p[1]; }, 0), r = Math.random() * tot; for (var i = 0; i < z.pool.length; i++) { r -= z.pool[i][1]; if (r < 0) return z.pool[i][0]; } return z.pool[0][0]; }
   function lead() { for (var i = 0; i < W.party.length; i++) if (W.party[i].hp > 0) return i; return -1; }
   function startWild(z) {
-    var id = wildPick(z), lv = rnd(z.lv[0], z.lv[1]); var m = mk(id, lv);
+    var lv = rnd(z.lv[0], z.lv[1]), id = evolveFor(wildPick(z), lv); var m = mk(id, lv);
     seeDex(id); beginBattle({ wild: 1, foes: [m], n: "야생" });
     say(["앗! 야생 " + SP[id].n + josa(SP[id].n, "이", "가") + " 튀어나왔다!", "가랏, " + nm(W.party[BT.me]) + "!"]);
   }
@@ -397,10 +548,41 @@
     say(["전설의 바이트링 " + SP[id].n + josa(SP[id].n, "이", "가") + " 앞을 막아섰다!", "가랏, " + nm(W.party[BT.me]) + "!"]);
   }
   function startTrainer(tr, id) {
-    var foes = tr.team.map(function (t) { return mk(t[0], t[1]); }); foes.forEach(function (f) { seeDex(f.id); });
+    var foes = tr.team.map(function (t) { return mkE(typeof t[0] === "number" ? W_(t[0]) : t[0], t[1]); }); foes.forEach(function (f) { seeDex(f.id); });
     beginBattle({ wild: 0, foes: foes, n: tr.n, tr: tr, tid: id });
     say([tr.n + josa(tr.n, "이", "가") + " 승부를 걸어왔다!", tr.n + josa(tr.n, "은", "는") + " " + SP[foes[0].id].n + josa(SP[foes[0].id].n, "을", "를") + " 내보냈다!", "가랏, " + nm(W.party[BT.me]) + "!"]);
   }
+  function hqStep(i) { var E = HQ[i]; startTrainer({ n: E.n, team: E.team, bits: 150 + i * 120, win: E.win, hq: i }, "hq" + i); }
+  function leagueStep(i) { var E = LEAGUE[i]; if (i === 0) say(E.n + ": " + E.hi, function () { go(); }); else go(); function go() { startTrainer({ n: E.n, team: E.team, bits: 500 + i * 250, win: E.win, league: i }, "lg" + i); } }
+  /* 라이벌 한빛: 내 시작 계열 다음 계열을 고름 */
+  var RV = null;
+  var RIVAL = [
+    { r: [8, 77, 20, 80], need: 0, lv: [5], lines: [], hi: ["잠깐! 너도 바이트링 받았구나?", "나는 한빛. 오늘부터 네 라이벌이야! 누가 먼저 챔피언이 되나 겨뤄 보자!"], win: "칫, 첫판은 네가 이겼네. 다음엔 안 져!" },
+    { r: [36, 55, 54, 63], need: 2, lv: [14, 15, 17], lines: [11, 9], hi: ["또 만났네! 배지 두 개? 나도 두 개야.", "실력이 얼마나 늘었나 볼까!"], win: "으윽… 숲에서 수련 좀 더 하고 올게!" },
+    { r: [75, 80, 88, 91], need: 4, lv: [27, 27, 28, 30], lines: [11, 9, 4], hi: ["바다를 건너왔구나! 나도 방금 도착했어.", "화산보다 뜨거운 승부 한판!"], win: "졌다! 그래도 다음 체육관은 내가 먼저 깰 거야!" },
+    { r: [60, 10, 70, 24], need: 7, lv: [37, 38, 38, 39, 41], lines: [11, 9, 4, 16], hi: ["여기까지 왔구나. 배지 일곱 개… 나도 마찬가지야.", "이번엔 진심으로 간다!"], win: "…강해졌구나. 별빛고원에서 기다릴게." },
+    { r: null, need: 8, lv: [48, 49, 49, 50, 50, 52], lines: [11, 9, 4, 16, 6], hi: ["기다리고 있었어!", "리그에 들어가기 전에, 마지막으로 나랑 붙자. 이긴 쪽이 챔피언에 도전하는 거야!"], win: "…네가 이겼어. 가서 챔피언이 돼. 진심으로 응원할게!" }
+  ];
+  function rivalTeam(k) {
+    var E = RIVAL[k], st = W_(((W.startLi != null ? W.startLi : SP[W.party[0].id].li) + 1) % 9), team = [];
+    E.lines.forEach(function (li, i) { team.push([W_(li), E.lv[i]]); }); team.push([st, E.lv[E.lv.length - 1]]); return team;
+  }
+  function rivalCheck() {
+    W.rv = W.rv || {};
+    for (var k = 0; k < 4; k++) { var E = RIVAL[k]; if (W.rv["r" + (k + 1)] || W.badges.length < E.need) continue; if (me.x >= E.r[0] && me.x <= E.r[2] && me.y >= E.r[1] && me.y <= E.r[3]) { held = null; rivalStart(k); return true; } }
+    return false;
+  }
+  function rivalStart(k) {
+    var E = RIVAL[k], v = DV[me.dir]; RV = { x: me.x + v[0], y: me.y + v[1] }; if (solid(RV.x, RV.y)) RV = { x: me.x + 1, y: me.y };
+    say(E.hi.map(function (l) { return "라이벌 한빛: " + l; }), function () { startTrainer({ n: "라이벌 한빛", team: rivalTeam(k), bits: 200 + k * 300, win: E.win, rival: k + 1 }, "rival" + k); });
+  }
+  function flyMenu() {
+    if (!W.fly) { toast("아직 하늘날기를 배우지 않았어요"); return; }
+    var f = flyer(); if (!f) { say("비행 속성 바이트링이 파티에 있어야 하늘날기를 할 수 있어요."); return; }
+    menu(nm(f) + josa(nm(f), "을", "를") + " 타고 어디로 날아갈까요?", TOWNS.filter(function (t) { return W.vis.indexOf(t.id) >= 0; }).map(function (t) { return { n: t.n, f: function () { closeMenu(); flyTo(t); } }; }).concat([{ n: "그만두기", f: closeMenu }]), closeMenu);
+  }
+  function flyTo(t) { me.surf = 0; me.x = t.cx - 4; me.y = t.cy - 2; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); me.flyT = T; lastArea = ""; arriveQuiet(); toast("휘익! " + t.n + "에 도착!"); save(); }
+  function arriveQuiet() { var z = zoneAt(me.x, me.y); lastArea = z ? z.n : ""; ui.wArea.textContent = lastArea; }
   function beginBattle(o) {
     var li = lead(); if (li < 0) { W.party.forEach(function (m) { m.hp = stats(m).hp; }); li = 0; }
     BT = { wild: o.wild, foes: o.foes, fi: 0, me: li, n: o.n, tr: o.tr, tid: o.tid, t0: T, fx: null, buf: { me: 0, foe: 0 }, catchA: null, used: [li] };
@@ -492,6 +674,14 @@
         var tr = BT.tr, S = BYT.S; S.bits += tr.bits; W.beaten[BT.tid] = 1;
         var L = [tr.n + josa(tr.n, "과", "와") + "의 승부에서 이겼다!", tr.n + ": " + tr.win, tr.bits + " 비트를 받았다!"];
         if (tr.badge && W.badges.indexOf(tr.badge) < 0) { W.badges.push(tr.badge); L.push(tr.badge + josa(tr.badge, "을", "를") + " 받았다! ✨"); }
+        if (tr.surf && !W.surf) { W.surf = 1; L.push("물결타기를 배웠다! 물 속성 바이트링이 있으면 물 위를 건널 수 있어요. 🌊"); }
+        if (tr.fly && !W.fly) { W.fly = 1; L.push("하늘날기를 배웠다! 비행 속성 바이트링이 있으면 위쪽 '날기' 버튼으로 가 본 마을에 날아갈 수 있어요. 🕊"); }
+        if (tr.rival) { W.rv = W.rv || {}; W.rv["r" + (tr.rival)] = 1; RV = null; }
+        if (tr.tower) { W.bag.flute = 1; L.push("유령이 빛이 되어 하늘로 올라갔다…", "탑지기 할아버지: 오오, 유령을 달래 주었구나! 이 '깨움 피리'를 가져가렴. 아무리 깊이 잠든 녀석도 벌떡 일어나지.", "깨움 피리를 받았다! 🎶"); }
+        if (tr.hq !== undefined) { var hn = tr.hq + 1; if (hn < HQ.length) { say(L, function () { endBattle(); say(["더 깊숙이 들어갔다…", HQ[hn].n + ": " + HQ[hn].hi], function () { hqStep(hn); }); }); return; }
+          W.hq = 1; L.push("검은버그단이 아지트에서 도망쳤다! 돌담도시에 평화가 돌아왔다.", "이제 바위 체육관 관장 우람이 돌아왔대요!"); }
+        if (tr.league !== undefined) { var nx = tr.league + 1; if (nx < LEAGUE.length) { say(L, function () { endBattle(); say(["다음 방으로 걸어갔다…", LEAGUE[nx].n + ": " + LEAGUE[nx].hi], function () { leagueStep(nx); }); }); return; }
+          W.champ = (W.champ || 0) + 1; L.push("🏆 명예의 전당에 이름이 올랐다! 별빛고원의 챔피언이 되었다!"); }
         say(L, endBattle);
       }); });
     });
@@ -499,7 +689,7 @@
   function meDown() {
     say(nm(mine()) + josa(nm(mine()), "은", "는") + " 지쳐 쓰러졌다!", function () {
       if (lead() < 0) {
-        say(["싸울 수 있는 바이트링이 없다…", "급히 마지막으로 들른 회복소로 돌아갔다."], function () { var S = BYT.S; var lost = Math.floor(S.bits * .1); S.bits -= lost; W.party.forEach(function (m) { m.hp = stats(m).hp; }); me.x = W.heal[0]; me.y = W.heal[1]; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); endBattle(); if (lost) toast(lost + " 비트를 잃었어요"); });
+        say(["싸울 수 있는 바이트링이 없다…", "급히 마지막으로 들른 회복소로 돌아갔다."], function () { var S = BYT.S; var lost = Math.floor(S.bits * .1); S.bits -= lost; W.party.forEach(function (m) { m.hp = stats(m).hp; }); me.surf = 0; RV = null; me.x = W.heal[0]; me.y = W.heal[1]; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); endBattle(); arriveQuiet(); if (lost) toast(lost + " 비트를 잃었어요"); });
         return;
       }
       partyMenu(function (i) { bSwitch(i, true); }, null);
@@ -521,25 +711,37 @@
       }, 400 + shakes * 650);
     });
   }
-  function endBattle() { BT = null; boxes(); closeMenu(); save(); hud(); }
+  function endBattle() { if (BT && BT.wob) { W.wob = 1; toast("길이 열렸어요!"); } if (BT && BT.snore) { W.snore = 1; toast("길이 열렸어요!"); } BT = null; boxes(); closeMenu(); save(); hud(); }
   function seeDex(id) { if (W.seen.indexOf(id) < 0) W.seen.push(id); }
   function catchDex(id) { seeDex(id); if (W.caught.indexOf(id) < 0) W.caught.push(id); }
 
   /* ---------- 그리기 ---------- */
   function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+  var BP = { meadow: ["#7cd05a", "#5cb03a", "#3f9a3a", "#2f7a2e", "#4fb84a"], forest: ["#5cb84a", "#46a03a", "#2f7a2e", "#1f5a22", "#3f9a3a"], rock: ["#c8b08a", "#b09a74", "#8a7a6a", "#6a5a4a", "#a09080"],
+    beach: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], sea: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], volcano: ["#8a5a4a", "#7a4a3a", "#5a3a2a", "#3a2a1a", "#7a5a3a"],
+    cloud: ["#e8f4ff", "#c8dcf0", "#ffffff", "#b8cce8", "#f8fbff"], night: ["#5a6a9a", "#4a5a8a", "#2a3a6a", "#1a2450", "#3a4a7a"], cave: ["#8a8a9a", "#7a7a8a", "#5a5a6a", "#3a3a4a", "#6a6a7a"] };
   function tile(t, X, Y, tx, ty) {
-    var alt = (tx * 7 + ty * 13) % 5;
-    if (t === "T") { px(X, Y, 16, 16, "#3f9a3a"); px(X + 2, Y + 1, 12, 10, "#2f7a2e"); px(X + 3, Y + 2, 6, 4, "#4fb84a"); px(X + 1, Y + 4, 14, 5, "#2f7a2e"); px(X + 6, Y + 10, 4, 5, "#7a4a2a"); px(X + 4, Y + 2, 2, 2, "#6fd86a"); return; }
-    if (t === "W") { px(X, Y, 16, 16, "#2f8fe6"); var w = (Math.floor(T / 400) + tx + ty) % 4; px(X + 2 + w * 2, Y + 4, 5, 1, "#8ad0ff"); px(X + 8 - w, Y + 11, 5, 1, "#8ad0ff"); return; }
+    var alt = (tx * 7 + ty * 13) % 5, P = BP[biome(tx, ty)] || BP.meadow;
+    if ((t === "T" || t === "P") && biome(tx, ty) === "cave") { px(X, Y, 16, 16, "#3a3442"); px(X + 1, Y + 1, 14, 6, "#4e4658"); px(X + 2 + alt, Y + 9, 6, 4, "#2a2432"); px(X + 3, Y + 2, 4, 2, "#6a6278"); return; }
+    if (t === "T" || t === "P") { px(X, Y, 16, 16, P[0]); var c1 = t === "P" ? P[3] : P[2], c2 = t === "P" ? mix(P[3], "#000000", .25) : P[3];
+      if (t === "P") { px(X + 7, Y + 1, 2, 2, c1); px(X + 5, Y + 3, 6, 3, c1); px(X + 3, Y + 6, 10, 3, c1); px(X + 2, Y + 9, 12, 3, c2); px(X + 7, Y + 12, 2, 3, "#5a3a2a"); return; }
+      px(X + 2, Y + 1, 12, 10, c2); px(X + 3, Y + 2, 6, 4, c1); px(X + 1, Y + 4, 14, 5, c2); px(X + 6, Y + 10, 4, 5, biome(tx, ty) === "cloud" ? "#a0b0c8" : "#7a4a2a"); px(X + 4, Y + 2, 2, 2, P[4]); return; }
+    if (t === "W") { px(X, Y, 16, 16, biome(tx, ty) === "volcano" ? "#2a6ad0" : "#2f8fe6"); var w = (Math.floor(T / 400) + tx + ty) % 4; px(X + 2 + w * 2, Y + 4, 5, 1, "#8ad0ff"); px(X + 8 - w, Y + 11, 5, 1, "#8ad0ff"); return; }
     if (t === "B") { px(X, Y, 16, 16, "#2f8fe6"); px(X + 1, Y, 14, 16, "#b07a4a"); for (var b = 0; b < 16; b += 4) px(X + 1, Y + b, 14, 1, "#8a5a32"); return; }
-    if (t === "=") { px(X, Y, 16, 16, "#e8c98a"); if (alt === 1) px(X + 4, Y + 6, 2, 2, "#d4b070"); if (alt === 3) px(X + 10, Y + 11, 2, 1, "#d4b070"); return; }
-    px(X, Y, 16, 16, "#7cd05a"); if (alt === 0) { px(X + 3, Y + 4, 1, 2, "#5cb03a"); px(X + 11, Y + 10, 1, 2, "#5cb03a"); }
-    if (t === ",") { var sw = (me.x === tx && me.y === ty) ? 1 : 0; for (var i = 0; i < 4; i++) { var gx = X + 1 + i * 4, gy = Y + 3 + (i % 2) * 6; px(gx, gy + 3, 3, 4, "#2f9a2a"); px(gx + 1 - sw, gy, 1, 4, "#3fb83a"); px(gx, gy + 2, 1, 2, "#3fb83a"); px(gx + 2, gy + 1, 1, 3, "#3fb83a"); } return; }
-    if (t === "F") { var cs = ["#ff6a8a", "#ffd23a", "#ffffff", "#ff9ad5"]; px(X + 3, Y + 4, 3, 3, cs[alt % 4]); px(X + 4, Y + 5, 1, 1, "#ffb000"); px(X + 10, Y + 10, 3, 3, cs[(alt + 1) % 4]); px(X + 11, Y + 11, 1, 1, "#ffb000"); return; }
+    if (t === "L") { px(X, Y, 16, 16, "#d03a1a"); var lw = (Math.floor(T / 300) + tx) % 3; px(X + 2 + lw * 3, Y + 5, 4, 2, "#ffb000"); px(X + 9 - lw, Y + 11, 3, 2, "#ffd23a"); return; }
+    if (t === "=") { var pc = biome(tx, ty) === "cloud" ? "#ffffff" : biome(tx, ty) === "night" ? "#8a8ab0" : biome(tx, ty) === "volcano" ? "#a87a5a" : biome(tx, ty) === "cave" ? "#a8a8b0" : "#e8c98a"; px(X, Y, 16, 16, pc); if (alt === 1) px(X + 4, Y + 6, 2, 2, mix(pc, "#000000", .12)); if (alt === 3) px(X + 10, Y + 11, 2, 1, mix(pc, "#000000", .12)); return; }
+    var near = (MAP[ty + 1] && MAP[ty + 1][tx] === "W") || (MAP[ty - 1] && MAP[ty - 1][tx] === "W") || MAP[ty][tx + 1] === "W" || MAP[ty][tx - 1] === "W";
+    px(X, Y, 16, 16, near && biome(tx, ty) !== "cloud" ? "#f0dca0" : P[0]); if (alt === 0) { px(X + 3, Y + 4, 1, 2, P[1]); px(X + 11, Y + 10, 1, 2, P[1]); }
+    if (t === ",") { var sw = (me.x === tx && me.y === ty) ? 1 : 0, g1 = biome(tx, ty) === "night" ? "#3a8a6a" : biome(tx, ty) === "volcano" ? "#6a8a2a" : "#2f9a2a", g2 = mix(g1, "#ffffff", .2); for (var i = 0; i < 4; i++) { var gx = X + 1 + i * 4, gy = Y + 3 + (i % 2) * 6; px(gx, gy + 3, 3, 4, g1); px(gx + 1 - sw, gy, 1, 4, g2); px(gx, gy + 2, 1, 2, g2); px(gx + 2, gy + 1, 1, 3, g2); } return; }
+    if (t === "F") { var cs = biome(tx, ty) === "cloud" ? ["#ffffff", "#bfe0ff", "#ffd6f2", "#fff6a0"] : ["#ff6a8a", "#ffd23a", "#ffffff", "#ff9ad5"]; px(X + 3, Y + 4, 3, 3, cs[alt % 4]); px(X + 4, Y + 5, 1, 1, "#ffb000"); px(X + 10, Y + 10, 3, 3, cs[(alt + 1) % 4]); px(X + 11, Y + 11, 1, 1, "#ffb000"); return; }
+    if (t === "R") { px(X + 2, Y + 5, 12, 9, "#6a6a7a"); px(X + 3, Y + 4, 9, 4, "#9a9aaa"); px(X + 4, Y + 5, 3, 2, "#c8c8d8"); px(X + 2, Y + 13, 12, 1, "#3a3a4a"); return; }
     if (t === "#") { px(X, Y + 6, 16, 2, "#a8743a"); px(X, Y + 11, 16, 2, "#a8743a"); px(X + 2, Y + 4, 2, 11, "#c48a4a"); px(X + 12, Y + 4, 2, 11, "#c48a4a"); return; }
+    if (t === "G") { if (W.badges.length >= (GATE[tx + "," + ty] || 0)) return; px(X, Y + 5, 16, 3, "#ff4f5a"); px(X, Y + 10, 16, 3, "#ffffff"); px(X + 1, Y + 3, 2, 12, "#5a3a2a"); px(X + 13, Y + 3, 2, 12, "#5a3a2a"); return; }
+    if (t === "Z") { if (W.snore) return; if (SNORE && Math.abs(tx - SNORE.x) + Math.abs(ty - SNORE.y) <= 1) return; px(X + 2, Y + 6, 12, 8, "#5a7a8a"); px(X + 3, Y + 5, 10, 2, "#7a9aaa"); return; }
+    if (t === "Y") { if (W.wob) return; if (WOB && tx === WOB.x && ty === WOB.y) { var wid = DEXO.filter(function (q) { return SP[q].n === "나무척이"; })[0]; g.drawImage(spriteOf(wid), X, Y + Math.round(Math.sin(T / 700)), 16, 16); return; } px(X + 2, Y + 4, 12, 10, "#3f8a3a"); px(X + 4, Y + 3, 8, 3, "#5cb84a"); px(X + 3, Y + 13, 10, 1, "#2a5a22"); return; }
     if (t === "S") { px(X + 7, Y + 8, 2, 7, "#7a4a2a"); px(X + 2, Y + 2, 12, 8, "#c48a4a"); px(X + 3, Y + 3, 10, 6, "#e8c98a"); px(X + 4, Y + 5, 8, 1, "#7a4a2a"); return; }
   }
-  var ROOF = { heal: ["#ff6a9a", "#d04a7a"], shop: ["#4a8aff", "#2a5ad0"], home: ["#ff8a3d", "#d0602a"], gym: ["#8a5cff", "#5a3ad0"] };
+  var ROOF = { tower: ["#6a5aa8", "#3a2a6a"], hq: ["#2a2a3a", "#ff4f5a"], heal: ["#ff6a9a", "#d04a7a"], shop: ["#4a8aff", "#2a5ad0"], home: ["#ff8a3d", "#d0602a"], gym: ["#8a5cff", "#5a3ad0"], league: ["#ffc93a", "#d09a1a"] };
   function drawBld(b, ox, oy) {
     var X = b.x * TS - ox, Y = b.y * TS - oy, w = b.w * TS, h = b.h * TS, R = ROOF[b.k];
     px(X, Y + h * .45, w, h * .55, "#fff4dc"); px(X, Y + h - 2, w, 2, "#c8b48a");
@@ -550,7 +752,7 @@
     var cx = X + w / 2, cy = Y + h * .22;
     if (b.k === "heal") { px(cx - 4, cy - 1, 8, 3, "#fff"); px(cx - 1, cy - 4, 3, 9, "#fff"); }
     if (b.k === "shop") { px(cx - 4, cy - 3, 8, 6, "#fff"); px(cx - 2, cy - 5, 4, 2, "#fff"); px(cx - 3, cy - 2, 6, 4, "#2a5ad0"); }
-    if (b.k === "gym") { for (var s = 0; s < 5; s++) { var a = s * 1.2566 - 1.57; px(cx + Math.cos(a) * 5 - 1, cy + Math.sin(a) * 5 - 1, 3, 3, "#ffd23a"); } px(cx - 2, cy - 2, 4, 4, "#ffd23a"); }
+    if (b.k === "gym" || b.k === "league") { for (var s = 0; s < 5; s++) { var a = s * 1.2566 - 1.57; px(cx + Math.cos(a) * 5 - 1, cy + Math.sin(a) * 5 - 1, 3, 3, "#ffd23a"); } px(cx - 2, cy - 2, 4, 4, "#ffd23a"); }
   }
   function drawPerson(X, Y, dir, frame, top, hair, skin) {
     skin = skin || "#ffe0c4"; var O = "#1a1530", bob = frame ? 1 : 0;
@@ -579,17 +781,21 @@
     var tx0 = Math.floor(ox / TS), ty0 = Math.floor(oy / TS);
     for (var ty = ty0; ty <= ty0 + VH + 1; ty++) for (var tx = tx0; tx <= tx0 + VW + 1; tx++) { if (ty >= MH || tx >= MW) continue; var t = MAP[ty][tx]; if (t === "H" || t === "D") t = "."; tile(t, tx * TS - ox, ty * TS - oy, tx, ty); }
     BLD.forEach(function (b) { if ((b.y + b.h) * TS > oy && b.y * TS < oy + 144) drawBld(b, ox, oy); });
-    NPC.forEach(function (n) { if (n.guard && W.badges.indexOf("물결 배지") >= 0) return; var X = n.x * TS - ox, Y = n.y * TS - oy; if (X < -16 || Y < -16 || X > 160 || Y > 144) return; var face = n.face || n.dir || "d"; drawPerson(X, Y - 2, face, 0, n.c, n.hair); if (n.trainer && !W.beaten[n.id]) { px(X + 7, Y - 8, 2, 4, "#ff4f5a"); px(X + 7, Y - 3, 2, 1, "#ff4f5a"); } });
+    if (SNORE && !W.snore) { var zX = SNORE.x * TS - ox, zY = SNORE.y * TS - oy; if (zX > -40 && zY > -40 && zX < 200 && zY < 180) { var zid = DEXO.filter(function (q) { return SP[q].n === "쿨쿨거인"; })[0]; g.drawImage(spriteOf(zid), zX - 8, zY - 14 + Math.round(Math.sin(T / 900)), 32, 32); if (Math.floor(T / 700) % 2) { px(zX + 20, zY - 18, 4, 1, "#ffffff"); px(zX + 23, zY - 17, 1, 1, "#ffffff"); px(zX + 20, zY - 16, 4, 1, "#ffffff"); } } }
+    NPC.forEach(function (n) { if (n.gateNeed && W.badges.length >= n.gateNeed) return; var X = n.x * TS - ox, Y = n.y * TS - oy; if (X < -16 || Y < -16 || X > 160 || Y > 144) return; var face = n.face || n.dir || "d"; if (n.swim) { px(X + 1, Y + 9, 14, 6, "#3fa9ff"); px(X + 2, Y + 10, 12, 1, "#bfe8ff"); } drawPerson(X, Y - 2 + (n.swim ? 3 : 0), face, 0, n.c, n.hair); if (n.trainer && !W.beaten[n.id]) { px(X + 7, Y - 8, 2, 4, "#ff4f5a"); px(X + 7, Y - 3, 2, 1, "#ff4f5a"); } });
     LEGS.forEach(function (lg, i) { if (legState(lg) !== "here") { if (legState(lg) === "hide" && Math.floor(T / 600) % 3 === 0) { var X0 = lg.x * TS - ox, Y0 = lg.y * TS - oy; px(X0 + 7, Y0 + 6, 2, 2, "#ffffff"); } return; } var X = lg.x * TS - ox, Y = lg.y * TS - oy, bob = Math.sin(T / 300) * 1.5; if (X < -24 || Y < -24 || X > 170 || Y > 154) return;
       g.globalAlpha = .35 + .2 * Math.sin(T / 250); g.fillStyle = SP[legSp(i)].pal.c; g.beginPath(); g.ellipse(X + 8, Y + 14, 9, 3, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; g.drawImage(spriteOf(legSp(i)), X, Y - 4 + bob, 16, 16);
       for (var k = 0; k < 3; k++) { var a = T / 500 + k * 2.09; px(X + 8 + Math.cos(a) * 10, Y + 4 + Math.sin(a) * 6, 1, 1, "#ffffff"); } });
     var fm = favMon(), drawFol = function () { if (!fm || (fol.x === me.x && fol.y === me.y)) return; var X = fol.px - ox, Y = fol.py - oy, hop = me.moving ? Math.abs(Math.sin(me.anim * Math.PI)) * 2 : Math.abs(Math.sin(T / 400)) * .8;
       px(X + 3, Y + 13, 10, 2, "rgba(0,0,0,.18)"); g.save(); g.translate(X + 8, Y + 15 - hop); if (fol.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(fm.id), -7, -14, 14, 14); g.restore();
       if (T < fol.heart) { var hy = Y - 6 - (1 - (fol.heart - T) / 1500) * 6; px(X + 6, hy, 2, 2, "#ff4f8b"); px(X + 9, hy, 2, 2, "#ff4f8b"); px(X + 5, hy + 1, 7, 2, "#ff4f8b"); px(X + 6, hy + 3, 5, 1, "#ff4f8b"); px(X + 7, hy + 4, 3, 1, "#ff4f8b"); } };
-    if (fol.py <= me.py) drawFol();
+    if (fol.py <= me.py && !me.surf) drawFol();
     var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
-    drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin);
-    if (fol.py > me.py) drawFol();
+    if (me.surf) { var sm = swimmer(), sX = me.px - ox, sY = me.py - oy; g.save(); g.translate(sX + 8, sY + 6); if (me.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(sm.id), -9, -4, 18, 18); g.restore(); px(sX, sY + 13, 16, 2, "rgba(255,255,255,.6)"); drawPerson(sX, sY - 9, me.dir, 0, L.top, L.hair, L.skin); }
+    else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin);
+    if (fol.py > me.py && !me.surf) drawFol();
+    if (RV) drawPerson(RV.x * TS - ox, RV.y * TS - oy - 2, "d", 0, "#2a3a8a", "#ff7a3d");
+    var cz = zoneAt(me.x, me.y); if (cz && cz.r && cz.r.cave) { var cxp = me.px - ox + 8, cyp = me.py - oy + 6, rg = g.createRadialGradient(cxp, cyp, 18, cxp, cyp, 78); rg.addColorStop(0, "rgba(10,8,20,0)"); rg.addColorStop(1, "rgba(10,8,20,.88)"); g.fillStyle = rg; g.fillRect(0, 0, 160, 144); }
     /* 풀숲 앞쪽 가리기 */
     if (MAP[me.y][me.x] === "," && !me.moving) { var X = me.px - ox, Y = me.py - oy; for (var i = 0; i < 4; i++) { var gx = X + 1 + i * 4; px(gx, Y + 11, 3, 4, "#2f9a2a"); px(gx + 1, Y + 9, 1, 3, "#3fb83a"); } }
   }
@@ -642,10 +848,11 @@
     if (!root) { buildMap(); buildDom(); }
     if (!S.world || !S.world.party || !S.world.party.length) { S.world = newWorld(S.mon && S.mon.sp); W = S.world; ON = true; root.classList.add("on"); place(); hud(); save();
       say(["바이트링 월드에 온 걸 환영해!", "이 섬에는 아직 아무도 모르는 바이트링 " + DEXO.length + "종이 살고 있어.", "첫 친구로 " + SP[W.party[0].id].n + josa(SP[W.party[0].id].n, "을", "를") + " 데려가렴. 캡슐 5개와 회복약 3개도 챙겨 줄게.", "풀숲에서 바이트링을 잡아 파티를 6마리까지 꾸리고, 체육관 관장에게 도전해 봐!"]);
-    } else { W = S.world; W.bag = W.bag || { cap: 0, pot: 0 }; W.beaten = W.beaten || {}; W.seen = W.seen || []; W.caught = W.caught || []; W.badges = W.badges || []; W.box = W.box || []; ON = true; root.classList.add("on"); place(); hud(); }
+    } else { W = S.world; if (W.mapv !== 2) { W.mapv = 2; W.x = 14; W.y = 87; W.dir = "u"; W.heal = [10, 84]; W.beaten = {}; W.vis = ["t0"]; W.rv = {}; W.leg = {}; W.startLi = SP[W.party[0].id].li; setTimeout(function () { say(["섬이 훨씬 넓어졌어요! 마을 10곳과 체육관 8곳이 생겼어요.", "지금까지 모은 바이트링과 배지는 그대로예요. 새싹마을에서 다시 출발해요."]); }, 300); }
+      W.vis = W.vis || ["t0"]; W.rv = W.rv || {}; W.bag = W.bag || { cap: 0, pot: 0 }; W.beaten = W.beaten || {}; W.seen = W.seen || []; W.caught = W.caught || []; W.badges = W.badges || []; W.box = W.box || []; ON = true; root.classList.add("on"); place(); hud(); }
     window.WORLD.on = true; requestAnimationFrame(loop); return true;
   }
-  function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; folReset(); lastArea = area(me.y); ui.wArea.textContent = lastArea; }
+  function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; folReset(); me.surf = MAP[me.y] && MAP[me.y][me.x] === "W" ? 1 : 0; lastArea = area(me.x, me.y); ui.wArea.textContent = lastArea; }
   function close() { if (!root) return; save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
-  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (r) { startWild(WILD[r || "r1"]); }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
+  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (ri) { var r = ROUTES[ri || 0]; startWild({ lv: r.lv, pool: pool(r.wild) }); }, _go: function (x, y) { me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; folReset(); arriveQuiet(); }, _map: function () { return MAP; }, _towns: TOWNS, _routes: ROUTES, _npc: function () { return NPC; }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
 })();
