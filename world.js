@@ -760,8 +760,35 @@
   var BP = { meadow: ["#7cd05a", "#5cb03a", "#3f9a3a", "#2f7a2e", "#4fb84a"], forest: ["#5cb84a", "#46a03a", "#2f7a2e", "#1f5a22", "#3f9a3a"], rock: ["#c8b08a", "#b09a74", "#8a7a6a", "#6a5a4a", "#a09080"],
     beach: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], sea: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], volcano: ["#8a5a4a", "#7a4a3a", "#5a3a2a", "#3a2a1a", "#7a5a3a"],
     cloud: ["#e8f4ff", "#c8dcf0", "#ffffff", "#b8cce8", "#f8fbff"], night: ["#5a6a9a", "#4a5a8a", "#2a3a6a", "#1a2450", "#3a4a7a"], cave: ["#8a8a9a", "#7a7a8a", "#5a5a6a", "#3a3a4a", "#6a6a7a"] };
+  /* 타일 그림(사용자 제공 16×16, world-art/tiles.png 한 줄 아틀라스). 없으면 코드 그림 */
+  var ART = { ok: 0, img: new Image() }; ART.img.onload = function () { ART.ok = 1; }; ART.img.src = "world-art/tiles.png?v=1";
+  var GREEN = { meadow: 1, forest: 1, beach: 1, sea: 1 };
+  function at(i, X, Y) { g.drawImage(ART.img, i * 16, 0, 16, 16, X, Y, 16, 16); }
+  function artTile(t, X, Y, tx, ty, alt) {
+    var b = biome(tx, ty), gr = [0, 0, 1, 2, 3][alt];
+    if (t === "W") { var f = Math.floor(T / 600) % 4; at((b === "sea" ? 20 : 16) + f, X, Y); return 1; }
+    if (t === "B") { at(29, X, Y); return 1; }
+    if (b === "cave") {
+      if (t === "T" || t === "P") { at(34 + (tx + ty) % 2, X, Y); return 1; }
+      if (t === "." || t === "=" || t === ",") { at(30 + (tx * 3 + ty) % 4, X, Y); return 1; }
+      if (t === "R") { at(30, X, Y); at(36, X, Y); return 1; }
+      return 0;
+    }
+    if (!GREEN[b]) return 0;
+    if (t === "=") { at(15, X, Y); return 1; }
+    if (t === ".") { at(gr, X, Y); return 1; }
+    if (t === ",") { at(7 + (tx * 5 + ty * 3) % 8, X, Y); return 1; }
+    if (t === "F") { at(4 + alt % 3, X, Y); return 1; }
+    if (t === "T") { at(gr, X, Y); at(24, X, Y); return 1; }
+    if (t === "P") { at(gr, X, Y); at(25, X, Y); return 1; }
+    if (t === "R") { at(gr, X, Y); at(26, X, Y); return 1; }
+    if (t === "S") { at(gr, X, Y); at(27, X, Y); return 1; }
+    if (t === "#") { at(gr, X, Y); at(28, X, Y); return 1; }
+    return 0;
+  }
   function tile(t, X, Y, tx, ty) {
     var alt = (tx * 7 + ty * 13) % 5, P = BP[biome(tx, ty)] || BP.meadow;
+    if (ART.ok && artTile(t, X, Y, tx, ty, alt)) return;
     if ((t === "T" || t === "P") && biome(tx, ty) === "cave") { px(X, Y, 16, 16, "#3a3442"); px(X + 1, Y + 1, 14, 6, "#4e4658"); px(X + 2 + alt, Y + 9, 6, 4, "#2a2432"); px(X + 3, Y + 2, 4, 2, "#6a6278"); return; }
     if (t === "T" || t === "P") { px(X, Y, 16, 16, P[0]); var c1 = t === "P" ? P[3] : P[2], c2 = t === "P" ? mix(P[3], "#000000", .25) : P[3];
       if (t === "P") { px(X + 7, Y + 1, 2, 2, c1); px(X + 5, Y + 3, 6, 3, c1); px(X + 3, Y + 6, 10, 3, c1); px(X + 2, Y + 9, 12, 3, c2); px(X + 7, Y + 12, 2, 3, "#5a3a2a"); return; }
