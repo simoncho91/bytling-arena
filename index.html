@@ -151,7 +151,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 .tsub{margin:0;color:#cfd6ff;font-size:16px}
 #tcv{width:100%;aspect-ratio:128/72;image-rendering:pixelated;border-radius:18px;box-shadow:inset 0 0 0 4px var(--lime),0 10px 0 rgba(0,0,0,.25);background:#0b1030}
 #titleBody{background:var(--panel);color:var(--ink);border-radius:20px;padding:16px;text-align:left;box-shadow:0 6px 0 var(--case2)}
-#titleBody .talk{margin-top:8px}#titleBody p{margin:0}
+.pwf{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}.pwf input{min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 12px;font:inherit;background:var(--panel);color:var(--ink)}.pwf .btn{min-height:44px}.pwf .msg{min-height:0;margin-top:4px}#titleBody .talk{margin-top:8px}#titleBody p{margin:0}
 .tfoot{margin:0;font-size:13px;color:#aeb8f0}
 .authf{display:grid;gap:8px;margin-top:10px}.authf input{min-height:46px;border-radius:12px;border:2px solid var(--line);padding:0 12px;font:inherit;background:var(--panel);color:var(--ink)}.authf .btn{min-height:46px;flex:1}
 .tpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tp{display:grid;justify-items:center;gap:2px;border:0;border-radius:14px;background:var(--chip);padding:10px 6px;min-height:44px;transition:transform .15s}.tp:hover{transform:translateY(-3px);box-shadow:0 0 0 3px var(--case)}.tp canvas{width:56px;height:56px;image-rendering:pixelated}.tp b{font:400 18px Jua,sans-serif}.tp small{font-size:12px;color:var(--soft);text-align:center}
@@ -221,7 +221,14 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
 .chatf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:8px}.chatf .btn{min-height:44px;font-size:16px}
 .chatlog{list-style:none;margin:8px 0 0;padding:0;max-height:8.5em;overflow:auto;font-size:14px}.chatlog li{padding:3px 0}.chatlog b{margin-right:8px;color:var(--pink)}.chatlog li.me b{color:var(--case)}
-@media(max-width:820px){.dev{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.dev{display:flex;flex-direction:column;gap:12px}.leftcol{display:contents}.screen{order:1;width:100%;box-sizing:border-box}.play,.chat,#panel{width:100%;box-sizing:border-box}#panel{order:2;display:flex;flex-direction:column}#panel>*{order:5}.play{order:3}.chat{order:4}
+ #panel[data-m=care]>h2{order:1}#panel[data-m=care]>.btns{order:2}#panel[data-m=care]>#msg{order:3;margin-bottom:12px}#panel[data-m=care]>.tools{order:4}
+ #panel[data-m=train]>.sub,#panel[data-m=explore]>.sub,#panel[data-m=battle]>.sub:first-of-type{font-size:13px}
+ #panel[data-m=train]>#tgo{order:4}#panel[data-m=train]>.cards{order:3}#panel[data-m=train]>h2,#panel[data-m=explore]>h2,#panel[data-m=battle]>h2:first-child{order:1}#panel[data-m=train]>.sub{order:6}
+ #panel[data-m=explore]>.maps{order:2}#panel[data-m=explore]>#xgo{order:3}
+ #panel[data-m=battle]>.vs,#panel[data-m=battle]>.acts,#panel[data-m=battle]>#end{order:0}
+ header{gap:6px 10px;margin-bottom:8px}header h1{font-size:22px}.hbtns{gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:100%}.hbtns .ghost{padding:6px 10px;font-size:13px;white-space:nowrap}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:8px;scrollbar-width:none}.tabs .tab{flex:0 0 auto}}
 @media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:8px 14px;font-size:18px}.screen{padding:8px;border-radius:16px}.play .row2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -241,7 +248,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
   <header>
     <h1>바이트링 <b>아레나</b></h1>
     <div class="rec" id="rec">전적 <span>0승</span> 0패</div>
-    <div class="hbtns"><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop">상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
+    <div class="hbtns"><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop" hidden>상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-m="care" aria-selected="true">육성</button>
@@ -285,7 +292,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
       <li>성장: 레벨업에 필요한 경험치는 15×레벨^1.5 (Lv1 15, Lv5 168, Lv10 474). 레벨업마다 HP +3, 공격력 +1, 활기 +1. 최고 레벨은 50. 훈련 3+점수, AI 대전 승리 15~40, 통신 승리 40.</li>
       <li>진화 6단계: 알 → 유아기(품어주기 3번 또는 3분) → 유년기(Lv3) → 성장기(Lv8, 친밀도 40) → 성숙기(Lv15) → 완전체(Lv25, 승리 10회). 성숙기에서 아픈 상태로 진화하면 글리치 계열, 친밀도 80 이상이면 빛의 계열.</li>
       <li>아픔: 배가 0이거나 기분이 아주 나쁘면, 지친 채 싸우면 아플 수 있어요. 아프면 훈련 불가, 공격력 0.8배, 친밀도가 조금씩 줄어요. 약은 30 비트.</li>
-      <li>하루 훈련은 8번까지. 상성은 상성표 참고 (강하면 1.3배, 약하면 0.75배).</li>
+      <li>하루 훈련은 8번까지. 속성 상성은 없어요(모든 속성 같은 피해).</li>
       <li>포만감 20 미만이면 훈련 효과 절반. 포만감은 3분마다 1씩 줄어듭니다.</li>
       <li>통신 대전: 지금 접속한 사람끼리 1:1. 양쪽이 이동과 행동을 고르면 동시에 공개되고, 같은 칸으로 움직이면 둘 다 제자리. 승리 경험치 60. 서버 검증이 없는 시험판입니다.</li>
       <li>저장: 육성 데이터는 이 브라우저에만 저장됩니다.</li>
@@ -380,7 +387,9 @@ const BRANCH={"":"",holy:"빛의 ",glitch:"글리치 ",chubby:"통통 "};
 const TYPES=["불","물","풀","번개","바람","바위","요정","어둠","유령"];
 const TYPE_C={"불":"#ff6a1f","물":"#2f8fd6","풀":"#4f9a2a","번개":"#c99a00","바람":"#5a9ad9","바위":"#8a6a4a","요정":"#e0559e","어둠":"#4a3a7a","유령":"#7a6ad0"};
 const BEATS={"요정":["어둠","바위"],"어둠":["유령","바람"],"유령":["요정","번개"],"물":["불","바위"],"불":["풀","바람","요정"],"풀":["물","바위","유령"],"번개":["물","바람","어둠"],"바람":["풀","번개"],"바위":["불","번개"]};
-const typeMult=(a,d)=>a&&d&&BEATS[a]&&BEATS[a].includes(d)?1.3:a&&d&&BEATS[d]&&BEATS[d].includes(a)?.75:1;
+/* 사용자 요청으로 속성 상성 없앰(항상 1배). 다시 켜려면 TYPE_ON=true */
+const TYPE_ON=false;
+const typeMult=(a,d)=>!TYPE_ON?1:a&&d&&BEATS[a]&&BEATS[a].includes(d)?1.3:a&&d&&BEATS[d]&&BEATS[d].includes(a)?.75:1;
 const REQ={2:{lv:3},3:{lv:8,bond:40},4:{lv:15},5:{lv:25,wins:10}};
 const DAILY_TRAIN=8,MAX_LV=50;
 const BGS={room:{n:"아늑한 방",cost:0},meadow:{n:"햇살 들판",cost:60},beach:{n:"노을 해변",cost:80},night:{n:"별밤 언덕",cost:100},castle:{n:"성 안 홀",cost:150},academy:{n:"마법학교 대강당",cost:120}};
@@ -447,7 +456,7 @@ let S;
 const EPOCH=2;
 const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1&&j.mon&&SPECIES[j.mon.sp]){if(j.epoch===EPOCH)return j;localStorage.removeItem(KEY)}}catch(e){}return null};
 /* 운영 선물: before 이전에 알을 받은(가입한) 계정에 한 번만 지급 */
-const GIFTS=[{id:"open300",bits:300,before:Date.parse("2026-12-11T18:30:00+09:00"),msg:"오픈 기념 선물로 300비트를 받았어요!"}];
+const GIFTS=[{id:"open300",bits:300,before:Date.parse("2026-12-11T18:30:00+09:00"),msg:"오픈 기념 선물로 300비트를 받았어요!"},{id:"gift2000",bits:2000,before:Date.parse("2026-12-15T14:30:00+09:00"),msg:"운영자 선물로 2000비트를 받았어요!"}];
 function giftCheck(){if(!S||S.blank||!window.BYTLING_CLOUD||!BYTLING_CLOUD.user||!BYTLING_CLOUD.synced)return;S.gifts??=[];let got=0;
  if(S.gifts.includes("open1000")){S.gifts=S.gifts.filter(q=>q!=="open1000");S.gifts.push("open300");S.bits=Math.max(0,S.bits-700);msgText="오픈 선물이 300비트로 조정됐어요.";got=1}
  for(const G of GIFTS){if(S.gifts.includes(G.id))continue;if((S.mon.born||Date.now())<G.before||(S.gen||1)>1){S.bits+=G.bits;S.gifts.push(G.id);msgText=G.msg;got=1}else{S.gifts.push(G.id)}}
@@ -869,7 +878,7 @@ function battleUI(){
  :`<div class="acts">${abtn("atk",1,d<=P.rng?"닿음":"거리 "+d+" (범위 "+P.rng+")")}${abtn("sp",P.g>=100,P.g>=100?"공격력 2.2배 · 범위 "+(P.rng+1):"게이지 100 필요")}${abtn("grd",1,"일반 공격 절반")}${abtn("spg",1,"필살기 완전 차단")}</div>
  <button class="btn lm big" id="end" ${my&&B.pick?"":"disabled"}>${my?(B.pick?"턴 종료 · "+ACTS[B.pick].n+" (Enter)":"행동을 고르세요 · 안 고르면 대기"):B.phase==="wait"?"상대가 고르는 중…":"공개 중…"}</button>`}
  <ul class="log">${B.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
- cap.innerHTML=`<span id="bcap">${B.over?"대전 종료":my?(B.moved?"이동 완료 · 다시 누르면 위치 변경":"파란 칸을 눌러 이동 (선택)"):B.phase==="wait"?"상대가 고르는 중…":"공개!"}</span><span>${B.n}턴 · 거리 <b>${d}</b></span>`}
+ cap.innerHTML=`<span id="bcap">${B.over?"대전 종료":my?(B.moved?(B.left>0?`남은 이동 ${B.left}칸 · 지나온 칸을 누르면 되돌리기`:"이동 끝 · 지나온 칸을 누르면 되돌리기"):`파란 칸을 눌러 이동 (${P.mov}칸까지)`):B.phase==="wait"?"상대가 고르는 중…":"공개!"}</span><span>${B.n}턴 · 거리 <b>${d}</b></span>`}
 function battleStart(){const f=FOES.find(x=>x.id===foeSel),m=S.mon;if(!canFight())return;m.fat=clamp(m.fat+15,0,100);m.wt=clamp(m.wt-2,0,99);save();
  B={rand:Math.random,p:unit({name:mname(),type:SPECIES[m.sp].type,hp:m.hp,atk:Math.round(m.atk*(m.sick?.8:1)),rng:m.rng,mov:m.wt>=75?Math.max(1,m.mov-1):m.mov,rec:m.rec,vig:m.vig,bond:S.care.bond,key:sk(),set:activeSet()&&activeSet().id},false,1,2),e:unit({...f,key:f.sp,type:typeOfKey(f.sp)},true,5,2),f,n:0,log:[],fx:[],over:null};
  entrance();round();render()}
@@ -878,7 +887,7 @@ function entrance(){if(!B)return;B.tin={t0:T,t:T+(RM.matches?900:2000),me:S.tr,o
 function regen(u){if(u.rec&&u.cur<u.max){const h=Math.min(u.rec,u.max-u.cur);u.cur+=h;return h}return 0}
 function round(){const P=B.p,E=B.e;B.n++;
  if(B.n>1){const a=regen(P),b=regen(E);if(a||b)B.log.unshift(`회복력: ${P.name} +${a}, ${E.name} +${b}`)}
- if(B.pvp){B.pick=null;B.home={x:P.x,y:P.y};B.moved=false;B.phase="plan";B.deadline=Date.now()+PLAN_MS+(B.n===1?600:0);B.log.unshift(`${B.n}턴: 이동하고 행동을 고르세요`);return}
+ if(B.pvp){B.pick=null;B.home={x:P.x,y:P.y};B.left=P.mov;B.path=[{x:P.x,y:P.y}];B.moved=false;B.phase="plan";B.deadline=Date.now()+PLAN_MS+(B.n===1?600:0);B.log.unshift(`${B.n}턴: 이동하고 행동을 고르세요`);return}
  // 상대는 먼저 움직이고(보임), 행동은 몰래 정한다
  if(dist(E,P)!==E.rng){let best=null;
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c={x,y};if(dist(c,E)>E.mov||(x===P.x&&y===P.y))continue;const d=dist(c,P),sc=(d<=E.rng?100:0)-Math.abs(d-E.rng)*3-dist(c,E)*.1;if(!best||sc>best.sc)best={...c,sc}}
@@ -889,7 +898,7 @@ function round(){const P=B.p,E=B.e;B.n++;
  else if(E.cur/E.max<.3&&r<.35)a="grd";
  else if(d<=E.rng+P.mov)a=Math.random()<.82?"atk":"grd";
  else a="grd";
- B.ea=a;B.pick=null;B.home={x:P.x,y:P.y};B.moved=false;B.phase="plan";B.deadline=Date.now()+PLAN_MS+(B.n===1?600:0);
+ B.ea=a;B.pick=null;B.home={x:P.x,y:P.y};B.left=P.mov;B.path=[{x:P.x,y:P.y}];B.moved=false;B.phase="plan";B.deadline=Date.now()+PLAN_MS+(B.n===1?600:0);
  B.log.unshift(`${B.n}턴: 이동하고 행동을 고르세요`);B.fx.push({k:"turn",n:B.n,t0:T,t:T+900})}
 function strike(a,ak,d,dk,out){
  if(ak!=="atk"&&ak!=="sp")return;
@@ -956,7 +965,10 @@ function checkEnd(){const P=B.p,E=B.e;let r=null;
  const bits=r==="w"?(B.pvp?30:(f.bits||15)):r==="d"?10:(B.pvp?5:3);S.bits+=bits;if(r==="w")bondUp(3);
  const ups=gainExp(ex,"대전");B.reward=`경험치 +${ex}, ${bits} 비트${r==="w"?", 친밀도 +3":""}. ${ups.join(" ")}`;save();return true}
 function boardClick(cx,cy){if(!B||B.phase!=="plan")return;const P=B.p,E=B.e,c={x:cx,y:cy};
- if(cx<0||cy<0||cx>=COLS||cy>=ROWS||(cx===E.x&&cy===E.y)||dist(c,B.home)>P.mov)return;
+ if(cx<0||cy<0||cx>=COLS||cy>=ROWS||(cx===E.x&&cy===E.y))return;B.left??=P.mov;
+ B.path??=[{...B.home}];const back=B.path.findIndex(q=>q.x===cx&&q.y===cy);
+ if(back>=0){B.path=B.path.slice(0,back+1)}else{const d=dist(c,P);if(d===0||d>B.left)return;B.path.push(c)}
+ let used=0;for(let i=1;i<B.path.length;i++)used+=dist(B.path[i-1],B.path[i]);B.left=P.mov-used;
  P.x=cx;P.y=cy;B.moved=!(cx===B.home.x&&cy===B.home.y);render()}
 function drawArena(){const t=RM.matches?0:T,FW=COLS*CS,FH=ROWS*CS;
  /* 관중석 배경 */
@@ -991,7 +1003,7 @@ function drawBattle(){
  drawArena();
  if(B&&!B._dex&&B.e){dexSee(B.e.key,1);B._dex=1}
  if(B){const P=B.p,E=B.e,my=B.phase==="plan";
-  if(my)for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=dist({x,y},B.home);if(d<=P.mov&&!(x===E.x&&y===E.y)&&!(x===P.x&&y===P.y))px(OX+x*CS+1,OY+y*CS+1,CS-2,CS-2,"rgba(94,200,255,.5)")}
+  if(my)for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=dist({x,y},P);if(d<=(B.left??P.mov)&&!(x===E.x&&y===E.y)&&!(x===P.x&&y===P.y))px(OX+x*CS+1,OY+y*CS+1,CS-2,CS-2,"rgba(94,200,255,.5)")}
   if(my){const R=reach(P,B.pick==="sp"?"sp":"atk");for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=dist({x,y},P);if(d&&d<=R){const X=OX+x*CS,Y=OY+y*CS,c=B.pick==="sp"?"#ffb000":"#ff4f8b";px(X,Y,CS,1,c);px(X,Y+CS-1,CS,1,c);px(X,Y,1,CS,c);px(X+CS-1,Y,1,CS,c)}}}
   if(bm){const A=bm.a,U=bm.u,ax=OX+A.x*CS+8,ay=OY+A.y*CS+8,ux=OX+U.x*CS+8,uy=OY+U.y*CS+8,n=24;
    for(let i=0;i<=n;i++){const x=ax+(ux-ax)*i/n,y=ay+(uy-ay)*i/n,w=3+((T/50+i)|0)%3;px(x-w/2,y-w/2,w,w,i%2?"#ffe14d":"#ffffff")}
@@ -1113,7 +1125,7 @@ function drawEvo(){const t=(T-(EV.t0??=T))/1000,cx=64,cy=44;
 
 /* ---------- 공통 ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
-function render(){tabs.forEach(t=>{t.setAttribute("aria-selected",t.dataset.m===mode);t.disabled=(!!EV||TR.on||(B&&!B.over)||(X&&X.phase!=="done"&&mode==="explore"))&&t.dataset.m!==mode});
+function render(){panel.dataset.m=mode;tabs.forEach(t=>{t.setAttribute("aria-selected",t.dataset.m===mode);t.disabled=(!!EV||TR.on||(B&&!B.over)||(X&&X.phase!=="done"&&mode==="explore"))&&t.dataset.m!==mode});
  document.getElementById("rec").innerHTML=`전적 <span>${S.rec.w}승</span> ${S.rec.l}패 · ${S.bits} 비트`;
  if(mode!=="shop"){PREV=null;PLACE=null}const fr=FRAMES[PREV&&PREV.fr||S.frame]||FRAMES.lime,scr=document.querySelector(".screen");scr.classList.toggle("rainbow",fr.c==="rainbow");scr.style.setProperty("--frame",fr.c==="rainbow"?"#fff":fr.c);if(mode!=="care")FOODMENU=false;if(mode==="care")careUI();if(mode==="train")trainUI();if(mode==="battle")battleUI();if(mode==="shop")shopUI();if(mode==="explore")exploreUI();if(mode==="book")bookUI();if(S&&!S.blank&&S.mon.stage>=2)dexSee(sk(),2);const bt=tabs.find(t=>t.dataset.m==="book");if(bt&&BOOKOK)bt.classList.toggle("dot",claimable());chatUI();if(!(document.activeElement&&document.activeElement.id==="talkIn"))playUI();knobs();tnameUI();paintLobby()}
 function tnameUI(){const el=document.getElementById("tname");if(!el)return;const C=window.BYTLING_CLOUD,nk=C&&C.nick;const on=mode==="care"&&!S.walk&&!!nk&&!S.blank;el.classList.toggle("on",on);if(on){const tg=PREV&&PREV.tr&&PREV.tr.tag!==undefined?PREV.tr.tag:S.tr.tag;const h=tagHTML(nk,tg,PREV&&PREV.tr?{...S.tr,...PREV.tr}:S.tr);if(el.innerHTML!==h)el.innerHTML=h}}
@@ -1263,18 +1275,23 @@ document.getElementById("titleBody").addEventListener("submit",e=>{e.preventDefa
 function drawTitle(){const c=document.getElementById("tcv");if(!c||!document.getElementById("title").classList.contains("on"))return;const old=g;g=c.getContext("2d");g.imageSmoothingEnabled=false;
  drawBg("meadow");const ks=Object.keys(SPECIES);ks.forEach((k,i)=>{const x=2+i*(106/(ks.length-1))|0,ph=T/300+i*.9,y=44-Math.round(Math.abs(Math.sin(ph))*(RM.matches?0:8));g.save();if(Math.sin(ph/3)<0){g.translate(x+18,y);g.scale(-1,1);g.drawImage(sprite(k),0,0,18,18)}else g.drawImage(sprite(k),x,y,18,18);g.restore();px(x+3,62,12,2,"rgba(40,20,10,.2)")});
  for(let i=0;i<10;i++){const q=((T/2600)+i/10)%1;px((i*37)%124,70-q*70,2,2,i%2?"#ffe14d":"#ffffff")}g=old}
-function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;
+var PWMSG="";
+function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("loginBody"),top=document.getElementById("loginTop");if(!C||!el)return;const p1=document.getElementById("pw1"),keep=p1?[p1.value,document.getElementById("pw2").value]:null;
  top.textContent=C.user?(C.nick?"👤 "+C.nick+" · ☁":"☁ 저장 중"):"로그인";
  if(C.status==="off"){el.innerHTML=`<p class="sub">지금은 서버에 연결할 수 없어서 이 브라우저에만 저장돼요.</p>`;return}
  if(C.user){el.innerHTML=`<p class="sub"><b>${esc(C.nick||"")}</b>님으로 로그인했어요 <small>(${esc(C.user.email||"")})</small>. 바이트링이 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 이메일로 로그인하면 이어서 할 수 있어요.</p>
   ${C.status==="table"?`<p class="msg">클라우드에 저장하지 못했어요. Supabase의 saves 테이블 설정을 확인해 주세요.<br><small>오류: ${esc(C.dbErr||"알 수 없음")}</small></p>`:C.savedAt?`<p class="sub">마지막 저장: ${new Date(C.savedAt).toLocaleTimeString()}</p>`:""}
-  <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn lm" id="cloudNow">지금 저장</button><button class="btn" id="logout">로그아웃</button></div>`;return}
+  <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn lm" id="cloudNow">지금 저장</button><button class="btn" id="logout">로그아웃</button></div>
+  <form id="pwF" class="pwf"><b>비밀번호 바꾸기</b><input id="pw1" type="password" minlength="6" required placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password" aria-label="새 비밀번호"><input id="pw2" type="password" minlength="6" required placeholder="새 비밀번호 한 번 더" autocomplete="new-password" aria-label="새 비밀번호 확인"><button class="btn lm" type="submit">바꾸기</button>${PWMSG?`<p class="msg">${esc(PWMSG)}</p>`:""}</form>`;
+  if(keep){const a=document.getElementById("pw1"),b=document.getElementById("pw2");a.value=keep[0];b.value=keep[1]}return}
  el.innerHTML=`<p class="sub">이메일을 넣으면 로그인 링크를 보내 드려요. 비밀번호는 필요 없어요. 링크를 누르면 이 화면으로 돌아오고, 그때부터 바이트링이 클라우드에 저장돼요.</p>
  <form id="loginF" class="talk"><input id="loginEmail" type="email" required placeholder="이메일 주소" autocomplete="email" aria-label="이메일 주소"><button class="btn lm" type="submit">링크 받기</button></form>
  ${C.status==="sent"?'<p class="msg">메일을 보냈어요! 받은편지함(스팸함도)에서 링크를 눌러 주세요.</p>':C.status==="err"?`<p class="msg">${esc(C.err||"보내지 못했어요. 잠시 뒤 다시 해 주세요.")}</p>`:""}`}
 document.getElementById("loginTop").onclick=()=>{loginUI();document.getElementById("login").classList.add("on")};
 document.getElementById("loginClose").onclick=()=>document.getElementById("login").classList.remove("on");
-document.getElementById("loginBody").addEventListener("submit",e=>{e.preventDefault();const C=window.BYTLING_CLOUD,v=document.getElementById("loginEmail").value.trim();if(!C||!C.login||!v)return;
+document.getElementById("loginBody").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="pwF"){const C=window.BYTLING_CLOUD,a=document.getElementById("pw1").value,b=document.getElementById("pw2").value;
+  if(a!==b){PWMSG="두 비밀번호가 달라요.";loginUI();return}if(a.length<6){PWMSG="비밀번호는 6자 이상으로 해 주세요.";loginUI();return}
+  PWMSG="바꾸는 중…";loginUI();C.changePw(a).then(()=>{PWMSG="비밀번호를 바꿨어요! 다음 로그인부터 새 비밀번호를 쓰세요.";document.getElementById("pw1").value="";document.getElementById("pw2").value="";loginUI()}).catch(err=>{PWMSG=(err&&err.message)||"바꾸지 못했어요.";loginUI()});return}const C=window.BYTLING_CLOUD,v=document.getElementById("loginEmail").value.trim();if(!C||!C.login||!v)return;
  C.login(v).catch(err=>{C.status="err";C.err=err&&err.message&&/rate|seconds/i.test(err.message)?"너무 자주 요청했어요. 1분 뒤 다시 해 주세요.":"보내지 못했어요. 이메일을 확인해 주세요.";loginUI()})});
 document.getElementById("loginBody").addEventListener("click",e=>{const C=window.BYTLING_CLOUD;if(e.target.id==="logout")C.logout();if(e.target.id==="cloudNow")C.pushNow(JSON.parse(JSON.stringify(S)))});
 if(window.BYTLING_CLOUD)BYTLING_CLOUD.on(()=>{if(document.getElementById("loginBody"))loginUI();titleUI()});else titleUI();

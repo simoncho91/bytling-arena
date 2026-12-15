@@ -21,6 +21,8 @@
     if (/already registered|already been registered|exists/i.test(m)) return "이미 가입된 이메일이에요. 로그인을 눌러 주세요.";
     if (/Email not confirmed/i.test(m)) return "이메일 확인이 켜져 있어요. 관리자가 Supabase에서 Confirm email을 꺼야 해요.";
     if (/Password should be|at least/i.test(m)) return "비밀번호는 6자 이상으로 해 주세요.";
+    if (/different from the old|same_password/i.test(m)) return "지금 비밀번호와 다른 비밀번호로 해 주세요.";
+    if (/reauthenticat/i.test(m)) return "보안 설정 때문에 다시 로그인한 뒤 바꿔 주세요.";
     if (/rate|seconds|too many/i.test(m)) return "너무 자주 시도했어요. 잠시 뒤 다시 해 주세요.";
     if (/signups not allowed|Signups not allowed/i.test(m)) return "지금은 새 가입이 막혀 있어요. 관리자에게 알려 주세요.";
     return "잘 안 됐어요: " + m;
@@ -35,6 +37,11 @@
   };
   api.signIn = function (email, pw) {
     return db.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+      if (r.error) throw new Error(errKo(r.error));
+    });
+  };
+  api.changePw = function (pw) {
+    return db.auth.updateUser({ password: pw }).then(function (r) {
       if (r.error) throw new Error(errKo(r.error));
     });
   };
