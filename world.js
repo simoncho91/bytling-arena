@@ -350,12 +350,18 @@
     var start = { volti: "w4_0", toro: "w5_0", nimu: "w1_0", modak: "w0_0", ipsae: "w3_0", lumi: "w6_0", kkam: "w7_0", mong: "w8_0", gitto: "w2_0" }[sp] || "w0_0";
     return { v: 1, mapv: 2, x: 14, y: 87, dir: "u", party: [], box: [], bag: { cap: 0, pot: 0 }, badges: [], heal: [10, 84], seen: [], caught: [], beaten: {}, vis: ["t0"], rv: {}, startLi: null };
   }
+  function saveNow(quiet) {
+    save(); var C = window.BYTLING_CLOUD, S = BYT.S;
+    if (!C || !C.user || !C.pushNow) { if (!quiet) toast("이 기기에 저장했어요 💾"); return; }
+    if (!quiet) toast("저장하는 중…");
+    C.pushNow(JSON.parse(JSON.stringify(S))).then(function () { if (!quiet) toast(C.status === "saved" ? "계정에 저장했어요! 💾 " + new Date().toTimeString().slice(0, 5) : "기기에는 저장했지만 계정 저장은 실패했어요"); }, function () { if (!quiet) toast("기기에는 저장했지만 계정 저장은 실패했어요"); });
+  }
   function save() { var S = BYT.S; if (!S || S.blank) return; W.x = me.x; W.y = me.y; W.dir = me.dir; S.world = W; BYT.save(); }
 
   /* ---------- 화면 구성 ---------- */
   function buildDom() {
     root = document.createElement("div"); root.id = "world"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "바이트링 월드");
-    root.innerHTML = '<div class="wtop"><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn lm" id="wExit">아레나로</button></div>'
+    root.innerHTML = '<div class="wtop"><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn" id="wSave">💾 저장</button><button class="wbtn lm" id="wExit">아레나로</button></div>'
       + '<div class="wstage"><canvas id="wcv" width="320" height="288"></canvas><div id="wFoe" class="wbox foe" hidden></div><div id="wMe" class="wbox mine" hidden></div><div id="wToast" class="wtoast"></div></div>'
       + '<div id="wText" class="wtext" hidden></div><div id="wMenu" class="wmenu" hidden></div>'
       + '<div class="wpad"><div class="dpad"><button data-d="u" aria-label="위">▲</button><button data-d="l" aria-label="왼쪽">◀</button><button data-d="r" aria-label="오른쪽">▶</button><button data-d="d" aria-label="아래">▼</button></div><div class="ab"><button id="wB" aria-label="B 취소">B</button><button id="wA" aria-label="A 확인·말 걸기">A</button></div></div>'
@@ -374,6 +380,10 @@
     root.querySelector("#wExit").addEventListener("click", function () { if (BT) { toast("배틀 중에는 나갈 수 없어요"); return; } close(); });
     root.querySelector("#wParty").addEventListener("click", function () { if (!BT && !Q.length) partyMenu(); });
     root.querySelector("#wBag").addEventListener("click", function () { if (!BT && !Q.length) bagMenu(); });
+    root.querySelector("#wSave").addEventListener("click", function () { if (BT || Q.length) { toast("대결 중에는 저장할 수 없어요"); return; } saveNow(); });
+    addEventListener("pagehide", function () { if (ON && W && !LK.B) saveNow(1); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && ON && W && !LK.B) saveNow(1); });
+    setInterval(function () { if (ON && W && !BT) save(); }, 30000);
     root.querySelector("#wFly").addEventListener("click", function () { if (!BT && !Q.length) flyMenu(); });
     root.querySelector("#wDex").addEventListener("click", function () { if (!BT && !Q.length) dexMenu(); });
     ui.wText.addEventListener("click", function () { press("A"); });
@@ -789,6 +799,8 @@
   function catchDex(id) { seeDex(id); if (W.caught.indexOf(id) < 0) W.caught.push(id); }
 
   /* ---------- 그리기 ---------- */
+  /* 테이머 걷기 그림(사용자 제공). 줄=아래·왼쪽·오른쪽·위, 칸=서기·걸음1·걸음2, 칸 48×64, 화면에는 원본 픽셀 그대로(논리 24×32) */
+  var TIMG = { f: { ok: 0, img: new Image() } }; TIMG.f.img.onload = function () { TIMG.f.ok = 1; }; TIMG.f.img.src = "world-art/tamer_f.png?v=1";
   function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
   var BP = { meadow: ["#7cd05a", "#5cb03a", "#3f9a3a", "#2f7a2e", "#4fb84a"], forest: ["#5cb84a", "#46a03a", "#2f7a2e", "#1f5a22", "#3f9a3a"], rock: ["#c8b08a", "#b09a74", "#8a7a6a", "#6a5a4a", "#a09080"],
     beach: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], sea: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], volcano: ["#8a5a4a", "#7a4a3a", "#5a3a2a", "#3a2a1a", "#7a5a3a"],
@@ -902,6 +914,7 @@
     if (fol.py <= me.py && !me.surf) drawFol();
     var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
     if (me.surf) { var sm = swimmer(), sX = me.px - ox, sY = me.py - oy; g.save(); g.translate(sX + 8, sY + 6); if (me.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(sm.id), -9, -4, 18, 18); g.restore(); px(sX, sY + 13, 16, 2, "rgba(255,255,255,.6)"); drawPerson(sX, sY - 9, me.dir, 0, L.top, L.hair, L.skin); }
+    else if (W.sex === "f" && TIMG.f.ok) { var tr0 = { d: 0, l: 1, r: 2, u: 3 }[me.dir] || 0, tX = me.px - ox, tY = me.py - oy; g.drawImage(TIMG.f.img, (me.moving ? fr : 0) * 48, tr0 * 64, 48, 64, tX - 4, tY - 15, 24, 32); }
     else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin, W.sex === "f");
     if (fol.py > me.py && !me.surf) drawFol();
     if (RV) drawPerson(RV.x * TS - ox, RV.y * TS - oy - 2, "d", 0, "#2a3a8a", "#ff7a3d");
