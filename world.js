@@ -38,13 +38,21 @@
     ["물", ["해마루"], "tall", "fin", "#4ac0e8", [60, 58, 52, 56], []],
     ["풀", ["꽃잎이"], "drop", "flower", "#ffb0d0", [58, 54, 56, 56], []],
     ["번개", ["번개알"], "egg", "spark", "#fff07a", [55, 66, 50, 70], []],
-    ["바위", ["수정골렘"], "square", "crystal", "#9ae0ff", [70, 64, 80, 30], []]
+    ["바위", ["수정골렘"], "square", "crystal", "#9ae0ff", [70, 64, 80, 30], []],
+    /* 전설 3종: 손으로 찍은 도트(왼쪽 절반, 좌우 대칭) */
+    ["요정", ["별빛정령 루미온"], "art", "none", "#fff6ff", [95, 90, 90, 100], [], { legend: 1, pal: { o: "#5a3a7a", m: "#fff6ff", l: "#ffd6f2", a: "#ffd23a", c: "#8ae8ff", e: "#3a1a5a", w: "#ffffff" },
+      art: ["......a.", "...a..aa", "...aaaaa", ".c..oooo", "cc.ommmm", "cccomlmm", "ccomlewm", "ccomleem", ".comlmmm", "..omllll", "...omlll", "...oommm", "....oomm", "...a.oom", "..a...oo", "........"] }],
+    ["어둠", ["심연의 노아"], "art", "none", "#3a2a6a", [110, 100, 95, 80], [], { legend: 1, pal: { o: "#140c24", m: "#3a2a6a", l: "#6a4ab0", a: "#c6a0ff", c: "#ff4fd8", e: "#ffe14d", w: "#ffffff" },
+      art: ["........", "..a.....", "..oa....", "...oa...", "...ooooo", "..ommmmm", ".ommmmmm", ".ommewmm", "ommmeemm", "omcmmmmm", "omcmmlll", "ommmllll", ".ommmlll", "..oommmm", "..om.om.", "........"] }],
+    ["번개", ["천공룡 아스트라"], "art", "none", "#4a7aff", [100, 115, 90, 105], [], { legend: 1, pal: { o: "#1a2050", m: "#4a7aff", l: "#bfe0ff", a: "#ffd23a", c: "#7ad8ff", e: "#1a1030", w: "#ffffff" },
+      art: ["..a.....", "..oa....", "...oa.oo", "....oomm", "...ommmm", "c..omewm", "cc.ommmm", "ccoommaa", "ccomllll", ".ccomlll", "..comlll", "...ommll", "...omoml", "..oa.omm", "........", "........"] }]
   ];
   var SP = {}, DEXO = [];
   LINES.forEach(function (L, li) {
     L[1].forEach(function (n, st) {
       var id = "w" + li + "_" + st;
-      SP[id] = { id: id, n: n, t: L[0], shape: L[2], deco: L[3], col: L[4], base: L[5], st: st, max: L[1].length, li: li, evoLv: L[6][st] || 0, next: st + 1 < L[1].length ? "w" + li + "_" + (st + 1) : null, no: DEXO.length + 1 };
+      var X = L[7] || {};
+      SP[id] = { legend: X.legend, art: X.art, pal: X.pal, id: id, n: n, t: L[0], shape: L[2], deco: L[3], col: L[4], base: L[5], st: st, max: L[1].length, li: li, evoLv: L[6][st] || 0, next: st + 1 < L[1].length ? "w" + li + "_" + (st + 1) : null, no: DEXO.length + 1 };
       DEXO.push(id);
     });
   });
@@ -54,6 +62,7 @@
   function spriteOf(id, back) {
     var k = id + (back ? "b" : ""); if (SCACHE[k]) return SCACHE[k];
     var s = SP[id], c = document.createElement("canvas"); c.width = c.height = 16; var x = c.getContext("2d");
+    if (s.art) { s.art.forEach(function (r, j) { (r + r.split("").reverse().join("")).split("").forEach(function (ch, i) { if (s.pal[ch]) { x.fillStyle = s.pal[ch]; x.fillRect(i, j, 1, 1); } }); }); return SCACHE[k] = c; }
     var g = []; for (var j = 0; j < 16; j++) g.push(new Array(16).fill(""));
     var main = s.col, dark = mix(main, "#1a1030", .55), light = mix(main, "#ffffff", .5), acc = mix(TYC[s.t], "#ffffff", .15);
     var sz = s.st; /* 0,1,2 */
@@ -184,20 +193,28 @@
       { id: "mom", x: 15, y: 72, c: "#ff7aa8", hair: "#6b3d1f", talk: ["다녀오렴! 바이트링이 지치면 회복소(분홍 지붕)에 들러.", "풀숲에 들어가면 야생 바이트링이 튀어나와. 약하게 만든 다음 캡슐을 던져 봐!"] },
       { id: "kid1", x: 9, y: 58, c: "#5ec8ff", hair: "#2a1d18", dir: "r", trainer: { n: "꼬마 준호", team: [["w10_0", 4], ["w11_0", 5]], bits: 60, win: "으앙, 졌다! 너 진짜 세구나." }, talk: ["내 바이트링이랑 붙어 보자!"] },
       { id: "girl1", x: 15, y: 52, c: "#ffd23a", hair: "#e0a93a", dir: "l", trainer: { n: "소풍객 하나", team: [["w2_0", 5], ["w15_0", 6]], bits: 70, win: "우와, 멋진 승부였어!" }, talk: ["소풍 왔는데 심심했거든. 한판 하자!"] },
-      { id: "fish", x: 16, y: 45, c: "#3fa9ff", hair: "#2a3a8a", talk: ["해솔 관장은 물 바이트링을 써. 레벨을 10 가까이 올리고 가 봐."] },
+      { id: "fish", x: 16, y: 45, c: "#3fa9ff", hair: "#2a3a8a", talk: ["해솔 관장은 물 바이트링을 써. 레벨을 10 가까이 올리고 가 봐.", "그리고 소문 들었어? 이 섬엔 전설의 바이트링이 셋 있대. 밤의 꽃밭, 깊은 연못, 하늘 끝 다리…"] },
       { id: "guard", x: 12, y: 31, c: "#2a3a8a", hair: "#2a1d18", guard: 1, talk: ["여기부터는 바람언덕이야. 물결 배지를 보여 주면 지나가게 해 줄게."] },
       { id: "hiker", x: 14, y: 24, c: "#a07a52", hair: "#3a2a1a", dir: "l", trainer: { n: "등산가 미르", team: [["w5_0", 10], ["w5_1", 14]], bits: 120, win: "허허, 바위보다 단단하구먼." }, talk: ["언덕을 오르려면 나부터 넘어야지!"] },
       { id: "twin", x: 11, y: 20, c: "#ff9ad5", hair: "#ffd6e0", dir: "r", trainer: { n: "쌍둥이 별·달", team: [["w6_0", 11], ["w16_0", 12], ["w15_0", 12]], bits: 140, win: "둘이 해도 못 이겼어!" }, talk: ["우리 둘이 같이 덤빌 거야!"] },
       { id: "sailor", x: 20, y: 13, c: "#ffffff", hair: "#2a1d18", talk: ["라온 관장은 번개처럼 빨라. 회복약을 넉넉히 챙겨!"] }
     ];
   }
+  var LEGS = [
+    { id: "wL", sp: "", x: 20, y: 76, lv: 25, ok: function () { var h = new Date().getHours(); return h >= 19 || h < 6; }, hint: "꽃밭이 은은하게 빛나고 있다… 밤(저녁 7시~새벽 6시)에 다시 와 볼까?", hi: ["꽃잎이 별빛처럼 떠오른다…!", "별빛정령 루미온이 모습을 드러냈다!"] },
+    { id: "wN", sp: "", x: 23, y: 43, lv: 30, ok: function () { return W.badges.indexOf("물결 배지") >= 0; }, hint: "연못 깊은 곳에서 무언가가 지켜보는 것 같다… (물결 배지가 있으면 나타날지도)", hi: ["연못이 칠흑처럼 어두워졌다…!", "심연의 노아가 떠올랐다!"] },
+    { id: "wA", sp: "", x: 13, y: 1, lv: 35, ok: function () { return W.badges.indexOf("번쩍 배지") >= 0; }, hint: "다리 끝 하늘에서 천둥소리가 들린다… (번쩍 배지가 있으면 나타날지도)", hi: ["하늘이 갈라지며 번개가 내리꽂혔다!", "천공룡 아스트라가 내려왔다!"] }
+  ];
+  function legSp(i) { return DEXO[DEXO.length - 3 + i]; }
+  function legState(L) { var v = (W.leg || {})[L.id]; if (v === "caught") return "caught"; if (typeof v === "number" && Date.now() < v) return "gone"; return L.ok() ? "here" : "hide"; }
+  function legAt(x, y) { for (var i = 0; i < LEGS.length; i++) { var L = LEGS[i]; if (L.x === x && L.y === y) return L; } return null; }
   var GYMS = {
     g1: { n: "물결 체육관 관장 해솔", badge: "물결 배지", team: [["w18_0", 9], ["w9_0", 10], ["w1_1", 12]], bits: 400, hi: "물결은 부드럽지만 바위도 깎아내지. 준비됐어?", win: "훌륭해! 물결 배지를 줄게. 이제 바람언덕 관문을 지나갈 수 있어." },
     g2: { n: "번쩍 체육관 관장 라온", badge: "번쩍 배지", team: [["w13_0", 15], ["w4_0", 16], ["w12_1", 18], ["w4_1", 20]], bits: 800, hi: "내 번개를 피할 수 있겠어? 간다!", win: "졌다! 번쩍 배지는 네 거야. 다음 지역은 곧 열릴 거야." }
   };
   function bld(x, y) { for (var i = 0; i < BLD.length; i++) { var b = BLD[i]; if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b; } return null; }
   function npcAt(x, y) { for (var i = 0; i < NPC.length; i++) { var n = NPC[i]; if (n.guard && W.badges.indexOf("물결 배지") >= 0) continue; if (n.x === x && n.y === y) return n; } return null; }
-  function solid(x, y) { if (x < 0 || y < 0 || x >= MW || y >= MH) return true; var t = MAP[y][x]; if (t === "T" || t === "W" || t === "H" || t === "#" || t === "S") return true; return !!npcAt(x, y); }
+  function solid(x, y) { if (x < 0 || y < 0 || x >= MW || y >= MH) return true; var t = MAP[y][x]; if (t === "T" || t === "W" || t === "H" || t === "#" || t === "S") return true; var lg = legAt(x, y); if (lg && legState(lg) === "here") return true; return !!npcAt(x, y); }
   function area(y) { for (var i = 0; i < AREAS.length; i++) if (y >= AREAS[i].y0 && y <= AREAS[i].y1) return AREAS[i].n; return ""; }
 
   /* ---------- 상태 ---------- */
@@ -254,7 +271,7 @@
     + ".wtext{width:100%;max-width:560px;min-height:64px;background:#fff;color:#141a3a;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45;border:3px solid #14227a;box-shadow:0 4px 0 #0c1655;cursor:pointer;box-sizing:border-box}.wtext::after{content:' ▼';color:#ff4f8b;font-size:12px}"
     + ".wmenu{width:100%;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;border-radius:14px;padding:8px;box-sizing:border-box;color:#141a3a;max-height:46vh;overflow:auto}.wmenu.one{grid-template-columns:1fr}.wmenu h4{grid-column:1/-1;margin:2px 4px;font-size:14px;color:#5a6290}"
     + ".wmenu button{border:2px solid #dfe3f7;background:#eef1ff;color:#141a3a;border-radius:10px;padding:9px 8px;font:inherit;font-size:15px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}.wmenu button.sel{border-color:#2747d8;background:#dfe6ff}.wmenu button:disabled{opacity:.45;cursor:default}.wmenu button small{color:#5a6290;margin-left:auto;font-size:12px}.wmenu canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}"
-    + ".wmenu .dexg{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}.wmenu .dx{background:#eef1ff;border-radius:8px;padding:4px;text-align:center;font-size:11px}.wmenu .dx canvas{width:40px;height:40px}"
+    + ".wmenu .dexg{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}.wmenu .dx{background:#eef1ff;border-radius:8px;padding:4px;text-align:center;font-size:11px}.wmenu .dx canvas{width:40px;height:40px}.wmenu .dx.lg{background:linear-gradient(135deg,#fff3c0,#ffd6f2,#c8e8ff)}"
     + ".wpad{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;padding:4px 10px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px)}.dpad button,.ab button{border:none;border-radius:12px;background:rgba(255,255,255,.2);color:#fff;font-size:20px;touch-action:none}"
     + ".dpad [data-d=u]{grid-column:2;grid-row:1}.dpad [data-d=l]{grid-column:1;grid-row:2}.dpad [data-d=r]{grid-column:3;grid-row:2}.dpad [data-d=d]{grid-column:2;grid-row:3}.ab{display:flex;gap:14px;align-items:center}.ab button{width:62px;height:62px;border-radius:50%;font-weight:900}#wA{background:#ff4f8b;margin-top:-30px}#wB{background:#5a6290}"
     + ".whelp{font-size:12px;opacity:.75;margin:0;text-align:center}@media(hover:hover) and (pointer:fine){#world .wpad{display:none}}@media(hover:none){#world .whelp{display:none}}";
@@ -304,6 +321,8 @@
       if (n.trainer) { say(n.trainer.n + ": " + n.trainer.win); return; }
       say(n.talk.slice()); return;
     }
+    var lg = legAt(fx, fy);
+    if (lg) { var st = legState(lg); if (st === "here") { say(lg.hi, function () { startLegend(lg); }); return; } if (st === "hide") { say(lg.hint); return; } if (st === "gone") { say("아무것도 없다. 내일 다시 와 볼까?"); return; } }
     if (MAP[fy] && MAP[fy][fx] === "S") { say("[표지판] " + SIGN[fx + "," + fy]); return; }
     if (MAP[fy] && MAP[fy][fx] === "W") { say("맑은 물이 반짝이고 있다."); return; }
   }
@@ -343,7 +362,7 @@
       { n: "배지 " + W.badges.length + "개", s: W.badges.join(", ") || "아직 없어요" }, { n: "닫기", f: closeMenu }], closeMenu);
   }
   function dexMenu() {
-    var html = '<div class="dexg">' + DEXO.map(function (id) { var seen = W.seen.indexOf(id) >= 0, got = W.caught.indexOf(id) >= 0; return '<div class="dx"><canvas data-dx="' + id + '" width="16" height="16"></canvas><br>' + String(SP[id].no).padStart(2, "0") + " " + (seen ? esc(SP[id].n) : "???") + (got ? " ●" : "") + "</div>"; }).join("") + "</div>";
+    var html = '<div class="dexg">' + DEXO.map(function (id) { var seen = W.seen.indexOf(id) >= 0, got = W.caught.indexOf(id) >= 0; return '<div class="dx' + (SP[id].legend ? ' lg' : '') + '"><canvas data-dx="' + id + '" width="16" height="16"></canvas><br>' + String(SP[id].no).padStart(2, "0") + " " + (seen ? esc(SP[id].n) : "???") + (got ? " ●" : "") + "</div>"; }).join("") + "</div>";
     menu("월드 도감 · 만남 " + W.seen.length + " · 잡음 " + W.caught.length + " / " + DEXO.length, [{ n: "닫기", f: closeMenu }], closeMenu, { one: 1, html: html });
   }
   function shopMenu(back) {
@@ -365,6 +384,11 @@
     var id = wildPick(z), lv = rnd(z.lv[0], z.lv[1]); var m = mk(id, lv);
     seeDex(id); beginBattle({ wild: 1, foes: [m], n: "야생" });
     say(["앗! 야생 " + SP[id].n + josa(SP[id].n, "이", "가") + " 튀어나왔다!", "가랏, " + nm(W.party[BT.me]) + "!"]);
+  }
+  function startLegend(L) {
+    var id = legSp(LEGS.indexOf(L)), m = mk(id, L.lv); seeDex(id);
+    beginBattle({ wild: 1, foes: [m], n: "전설" }); BT.leg = L.id;
+    say(["전설의 바이트링 " + SP[id].n + josa(SP[id].n, "이", "가") + " 앞을 막아섰다!", "가랏, " + nm(W.party[BT.me]) + "!"]);
   }
   function startTrainer(tr, id) {
     var foes = tr.team.map(function (t) { return mk(t[0], t[1]); }); foes.forEach(function (f) { seeDex(f.id); });
@@ -456,7 +480,7 @@
       gainExp(m, base, function () {
         boxes();
         if (!BT.wild && BT.fi < BT.foes.length - 1) { BT.fi++; BT.buf.foe = 0; boxes(); say(BT.n + josa(BT.n, "은", "는") + " " + SP[foe().id].n + josa(SP[foe().id].n, "을", "를") + " 내보냈다!", battleMenu); return; }
-        if (BT.wild) { endBattle(); return; }
+        if (BT.wild) { if (BT.leg) { W.leg = W.leg || {}; W.leg[BT.leg] = Date.now() + 20 * 3600 * 1000; say(nm(f) + josa(nm(f), "은", "는") + " 빛이 되어 사라졌다… 내일 다시 나타날 것 같다.", endBattle); return; } endBattle(); return; }
         var tr = BT.tr, S = BYT.S; S.bits += tr.bits; W.beaten[BT.tid] = 1;
         var L = [tr.n + josa(tr.n, "과", "와") + "의 승부에서 이겼다!", tr.n + ": " + tr.win, tr.bits + " 비트를 받았다!"];
         if (tr.badge && W.badges.indexOf(tr.badge) < 0) { W.badges.push(tr.badge); L.push(tr.badge + josa(tr.badge, "을", "를") + " 받았다! ✨"); }
@@ -476,14 +500,14 @@
   }
   function throwCap() {
     W.bag.cap--; var f = foe(), s = stats(f);
-    var ch = Math.max(.06, Math.min(.95, (1 - (f.hp / s.hp) * .78) * (1 - f.lv / 90) * (SP[f.id].max === 1 ? .55 : 1)));
+    var ch = Math.max(.06, Math.min(.95, (1 - (f.hp / s.hp) * .78) * (1 - f.lv / 90) * (SP[f.id].legend ? .22 : SP[f.id].max === 1 ? .55 : 1)));
     var shakes = 0; for (var i = 0; i < 3; i++) if (Math.random() < Math.pow(ch, 1 / 3)) shakes++; else break;
     var ok = shakes === 3; BT.catchA = { t: T, shakes: shakes, ok: ok };
     say("바이트캡슐을 던졌다!", function () {
       setTimeout(function () {
         if (!BT) return;
         if (ok) {
-          var m = foe(); m.exp = 0; catchDex(m.id); var where = W.party.length < 6 ? "파티" : "보관함"; if (W.party.length < 6) W.party.push(m); else W.box.push(m);
+          var m = foe(); m.exp = 0; catchDex(m.id); if (BT.leg) { W.leg = W.leg || {}; W.leg[BT.leg] = "caught"; } var where = W.party.length < 6 ? "파티" : "보관함"; if (W.party.length < 6) W.party.push(m); else W.box.push(m);
           say(["좋았어! " + SP[m.id].n + josa(SP[m.id].n, "을", "를") + " 잡았다!", SP[m.id].n + josa(SP[m.id].n, "은", "는") + " " + where + "에 들어갔다."], endBattle);
         } else { BT.catchA = null; say(pick(["아앗! 캡슐에서 튀어나왔다!", "아깝다! 거의 잡았는데!", "캡슐이 열려 버렸다!"]), function () { foeAct(afterRound); }); }
       }, 400 + shakes * 650);
@@ -548,6 +572,9 @@
     for (var ty = ty0; ty <= ty0 + VH + 1; ty++) for (var tx = tx0; tx <= tx0 + VW + 1; tx++) { if (ty >= MH || tx >= MW) continue; var t = MAP[ty][tx]; if (t === "H" || t === "D") t = "."; tile(t, tx * TS - ox, ty * TS - oy, tx, ty); }
     BLD.forEach(function (b) { if ((b.y + b.h) * TS > oy && b.y * TS < oy + 144) drawBld(b, ox, oy); });
     NPC.forEach(function (n) { if (n.guard && W.badges.indexOf("물결 배지") >= 0) return; var X = n.x * TS - ox, Y = n.y * TS - oy; if (X < -16 || Y < -16 || X > 160 || Y > 144) return; var face = n.face || n.dir || "d"; drawPerson(X, Y - 2, face, 0, n.c, n.hair); if (n.trainer && !W.beaten[n.id]) { px(X + 7, Y - 8, 2, 4, "#ff4f5a"); px(X + 7, Y - 3, 2, 1, "#ff4f5a"); } });
+    LEGS.forEach(function (lg, i) { if (legState(lg) !== "here") { if (legState(lg) === "hide" && Math.floor(T / 600) % 3 === 0) { var X0 = lg.x * TS - ox, Y0 = lg.y * TS - oy; px(X0 + 7, Y0 + 6, 2, 2, "#ffffff"); } return; } var X = lg.x * TS - ox, Y = lg.y * TS - oy, bob = Math.sin(T / 300) * 1.5; if (X < -24 || Y < -24 || X > 170 || Y > 154) return;
+      g.globalAlpha = .35 + .2 * Math.sin(T / 250); g.fillStyle = SP[legSp(i)].pal.c; g.beginPath(); g.ellipse(X + 8, Y + 14, 9, 3, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; g.drawImage(spriteOf(legSp(i)), X, Y - 4 + bob, 16, 16);
+      for (var k = 0; k < 3; k++) { var a = T / 500 + k * 2.09; px(X + 8 + Math.cos(a) * 10, Y + 4 + Math.sin(a) * 6, 1, 1, "#ffffff"); } });
     var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
     drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin);
     /* 풀숲 앞쪽 가리기 */
@@ -557,6 +584,7 @@
     var t = T - BT.t0, f = foe(), m = mine();
     var gr = g.createLinearGradient(0, 0, 0, 144); gr.addColorStop(0, "#bfe8ff"); gr.addColorStop(.55, "#e8f8ff"); gr.addColorStop(.56, "#9ee07a"); gr.addColorStop(1, "#6cc04a"); g.fillStyle = gr; g.fillRect(0, 0, 160, 144);
     if (!BT.wild) { g.fillStyle = "rgba(138,92,255,.18)"; g.fillRect(0, 0, 160, 144); }
+    if (BT.leg) { g.fillStyle = "#140c2e"; g.fillRect(0, 0, 160, 80); for (var st2 = 0; st2 < 24; st2++) { var sx = (st2 * 53) % 160, sy = (st2 * 29) % 78; if ((Math.floor(T / 300) + st2) % 4) px(sx, sy, 1, 1, "#ffffff"); } g.fillStyle = "rgba(198,160,255,.18)"; g.fillRect(0, 80, 160, 64); }
     g.fillStyle = "#5aa83a"; g.beginPath(); g.ellipse(118, 66, 30, 8, 0, 0, 6.283); g.fill(); g.fillStyle = "#7cd05a"; g.beginPath(); g.ellipse(118, 64, 28, 6, 0, 0, 6.283); g.fill();
     g.fillStyle = "#5aa83a"; g.beginPath(); g.ellipse(44, 124, 34, 9, 0, 0, 6.283); g.fill(); g.fillStyle = "#7cd05a"; g.beginPath(); g.ellipse(44, 122, 32, 7, 0, 0, 6.283); g.fill();
     var slide = Math.min(1, t / 500), fx = BT.fx, hitF = fx && fx.k === "hit" && T - fx.t < 500;
@@ -569,7 +597,7 @@
       else { var sh = Math.floor((ct - 400) / 650), wob = sh < BT.catchA.shakes ? Math.sin((ct - 400) / 80) * 3 : 0; capsule(118, 56, wob); }
     } else if (f.hp > 0) {
       var blink = hitF && fx.side === "me" && Math.floor((T - fx.t) / 80) % 2;
-      if (!blink) g.drawImage(spriteOf(f.id), fX + (hitF && fx.side === "me" ? 3 : 0), fY + Math.sin(T / 400) * 1.2, 48, 48);
+      var fz = SP[f.id].legend ? 60 : 48; if (!blink) g.drawImage(spriteOf(f.id), fX - (fz - 48) / 2 + (hitF && fx.side === "me" ? 3 : 0), fY - (fz - 48) + Math.sin(T / 400) * 1.2, fz, fz);
     }
     /* 내 바이트링 */
     var mX = 14 - (1 - slide) * 80, mY = 74;
@@ -605,5 +633,5 @@
   }
   function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; lastArea = area(me.y); ui.wArea.textContent = lastArea; }
   function close() { if (!root) return; save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
-  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (r) { startWild(WILD[r || "r1"]); }, _press: press };
+  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (r) { startWild(WILD[r || "r1"]); }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
 })();
