@@ -355,7 +355,7 @@
   function buildDom() {
     root = document.createElement("div"); root.id = "world"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "바이트링 월드");
     root.innerHTML = '<div class="wtop"><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn lm" id="wExit">아레나로</button></div>'
-      + '<div class="wstage"><canvas id="wcv" width="160" height="144"></canvas><div id="wFoe" class="wbox foe" hidden></div><div id="wMe" class="wbox mine" hidden></div><div id="wToast" class="wtoast"></div></div>'
+      + '<div class="wstage"><canvas id="wcv" width="320" height="288"></canvas><div id="wFoe" class="wbox foe" hidden></div><div id="wMe" class="wbox mine" hidden></div><div id="wToast" class="wtoast"></div></div>'
       + '<div id="wText" class="wtext" hidden></div><div id="wMenu" class="wmenu" hidden></div>'
       + '<div class="wpad"><div class="dpad"><button data-d="u" aria-label="위">▲</button><button data-d="l" aria-label="왼쪽">◀</button><button data-d="r" aria-label="오른쪽">▶</button><button data-d="d" aria-label="아래">▼</button></div><div class="ab"><button id="wB" aria-label="B 취소">B</button><button id="wA" aria-label="A 확인·말 걸기">A</button></div></div>'
       + '<p class="whelp">방향키/WASD로 걷고, Z·Enter·스페이스는 A(말 걸기·확인), X·Esc는 B(취소)예요.</p>';
@@ -741,6 +741,8 @@
   function catchDex(id) { seeDex(id); if (W.caught.indexOf(id) < 0) W.caught.push(id); }
 
   /* ---------- 그리기 ---------- */
+  /* 테이머 그림(사용자 제공 줄=아래·왼쪽·오른쪽·위, 칸=서기·걸음1·걸음2, 32×48) */
+  var TAMER = { ok: 0, img: new Image() }; TAMER.img.onload = function () { TAMER.ok = 1; }; TAMER.img.src = "world-art/tamer.png";
   function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
   var BP = { meadow: ["#7cd05a", "#5cb03a", "#3f9a3a", "#2f7a2e", "#4fb84a"], forest: ["#5cb84a", "#46a03a", "#2f7a2e", "#1f5a22", "#3f9a3a"], rock: ["#c8b08a", "#b09a74", "#8a7a6a", "#6a5a4a", "#a09080"],
     beach: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], sea: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], volcano: ["#8a5a4a", "#7a4a3a", "#5a3a2a", "#3a2a1a", "#7a5a3a"],
@@ -818,6 +820,7 @@
     if (fol.py <= me.py && !me.surf) drawFol();
     var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
     if (me.surf) { var sm = swimmer(), sX = me.px - ox, sY = me.py - oy; g.save(); g.translate(sX + 8, sY + 6); if (me.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(sm.id), -9, -4, 18, 18); g.restore(); px(sX, sY + 13, 16, 2, "rgba(255,255,255,.6)"); drawPerson(sX, sY - 9, me.dir, 0, L.top, L.hair, L.skin); }
+    else if (TAMER.ok) { var tf = { d: 0, l: 1, r: 2, u: 3 }[me.dir] || 0, tX = me.px - ox, tY = me.py - oy; g.drawImage(TAMER.img, (me.moving ? fr : 0) * 32, tf * 48, 32, 48, tX, tY - 7.5, 16, 24); }
     else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin);
     if (fol.py > me.py && !me.surf) drawFol();
     if (RV) drawPerson(RV.x * TS - ox, RV.y * TS - oy - 2, "d", 0, "#2a3a8a", "#ff7a3d");
@@ -863,7 +866,7 @@
         if (me.px === tx && me.py === ty) { me.moving = 0; fol.px = fol.x * TS; fol.py = fol.y * TS; arrive(); if (held && !BT && !Q.length && !MENU) tryStep(held); }
       } else if (held && T >= (me.turnT || 0)) tryStep(held);
     }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+    g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
     if (BT) drawBattle(); else drawWorld();
     requestAnimationFrame(loop);
   }
