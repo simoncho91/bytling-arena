@@ -538,7 +538,7 @@
   function enterDoor(b) {
     var back = function () { me.y += 1; me.py = me.y * TS; me.dir = "d"; folReset(); closeMenu(); hud(); };
     if (!b) { back(); return; }
-    if (b.k === "heal") { say(["바이트링센터에 어서 오세요! 지친 바이트링을 맡아서 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("바이트링센터", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "나가기", f: back }], back); }); return; }
+    if (b.k === "heal") { say(["바이트링센터에 어서 오세요! 지친 바이트링을 맡아서 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("바이트링센터", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "2층 통신대결실", s: "다른 테이머와 대결", f: function () { lkEnter(back); } }, { n: "나가기", f: back }], back); }); return; }
     if (b.k === "shop") { shopMenu(back); return; }
     if (b.k === "lab") { labVisit(back); return; }
     if (b.k === "nest") { nestVisit(back); return; }
@@ -671,13 +671,14 @@
   }
   function battleMenu() {
     if (!BT || Q.length) return;
+    if (BT.link) { lkMenu(); return; }
     menu(nm(mine()) + josa(nm(mine()), "은", "는") + " 무엇을 할까?", [
       { n: "싸우기", f: fightMenu }, { n: "가방", f: bBag }, { n: "바이트링", f: function () { partyMenu(function (i) { bSwitch(i, false); }, battleMenu); } }, { n: BT.wild ? "도망치기" : "도망 못 감", dis: !BT.wild, f: bRun }
     ], null);
   }
   function fightMenu() {
     var mv = movesOf(mine());
-    menu("기술을 고르세요", mv.map(function (m) { return { n: m.n, s: m.buff ? "공격력 올리기" : "위력 " + m.p + (m.t ? " · " + m.t : ""), f: function () { closeMenu(); turn({ k: "mv", mv: m }); } }; }).concat([{ n: "돌아가기", f: battleMenu }]), battleMenu);
+    menu("기술을 고르세요", mv.map(function (m) { return { n: m.n, s: m.buff ? "공격력 올리기" : "위력 " + m.p + (m.t ? " · " + m.t : ""), f: function () { if (BT.link) { lkChoose({ k: "mv", i: mv.indexOf(m) }); return; } closeMenu(); turn({ k: "mv", mv: m }); } }; }).concat([{ n: "돌아가기", f: battleMenu }]), battleMenu);
   }
   function bBag() {
     var items = [];
@@ -951,6 +952,136 @@
     requestAnimationFrame(loop);
   }
 
+  /* ---------- 통신대결 (바이트링센터 2층) ----------
+     전송: Supabase Realtime broadcast(채널 bytling-world-link), 없으면 같은 브라우저 탭끼리 BroadcastChannel.
+     접속 표시는 2초마다 인사(hi) 보내기, 7초 안 오면 나간 것으로 봄.
+     전투는 도전자=0번, 받은 쪽=1번으로 같은 순서·같은 난수(시드)로 양쪽이 똑같이 계산한다. */
+  var LK = { on: 0, id: Math.random().toString(36).slice(2, 10), peers: {}, net: null, hb: 0, inv: null, B: null };
+  function lkNet() {
+    if (LK.net) return LK.net;
+    var cfg = window.BYTLING_SUPABASE || {}, db = window.BYTLING_DB || (window.supabase && cfg.url && cfg.key ? window.supabase.createClient(cfg.url, cfg.key) : null);
+    if (db && !/[?&]linklocal/.test(location.search)) {
+      window.BYTLING_DB = db; var ch = db.channel("bytling-world-link", { config: { broadcast: { self: false } } });
+      ch.on("broadcast", { event: "m" }, function (e) { lkRecv(e.payload); }); ch.subscribe();
+      LK.net = { send: function (p) { ch.send({ type: "broadcast", event: "m", payload: p }); }, close: function () { try { db.removeChannel(ch); } catch (e) {} } };
+    } else if (window.BroadcastChannel) {
+      var bc = new BroadcastChannel("bytling-world-link"); bc.onmessage = function (e) { lkRecv(e.data); };
+      LK.net = { send: function (p) { bc.postMessage(p); }, close: function () { bc.close(); } };
+    }
+    return LK.net;
+  }
+  function lkSend(p) { p.from = LK.id; if (LK.net) LK.net.send(p); }
+  function lkMe() { var top = W.party.reduce(function (a, m) { return Math.max(a, m.lv); }, 0); return { n: W.name || (window.BYTLING_CLOUD && BYTLING_CLOUD.nick) || "테이머", c: W.party.length, top: top, busy: !!LK.B }; }
+  function lkTeam() { return W.party.map(function (m) { return { id: m.id, lv: m.lv, nick: m.nick || null }; }); }
+  function lkBuild(t) { return t.filter(function (q) { return SP[q.id]; }).slice(0, 6).map(function (q, i) { var m = { id: q.id, lv: Math.max(1, Math.min(MAXLV, q.lv | 0)), exp: 0, uid: "lk" + i, nick: q.nick ? String(q.nick).slice(0, 10) : undefined }; m.hp = stats(m).hp; return m; }); }
+  function lkRecv(p) {
+    if (!p || p.from === LK.id || !LK.on) return;
+    if (p.k === "hi") { var was = LK.peers[p.from]; LK.peers[p.from] = { me: p.me, t: Date.now() }; if (!was && MENU && MENU.lobby) lkLobby(); return; }
+    if (p.k === "bye") { delete LK.peers[p.from]; if (LK.B && LK.B.op === p.from) lkGone(); else if (MENU && MENU.lobby) lkLobby(); return; }
+    if (p.to !== LK.id) return;
+    if (p.k === "ch") { if (LK.B || LK.inv || !MENU || !MENU.lobby) { lkSend({ k: "no", to: p.from, why: "busy" }); return; } LK.inv = p; var nmx = String(p.me && p.me.n || "테이머").slice(0, 10);
+      menu(nmx + "님이 통신대결을 신청했어요! (파티 " + (p.team || []).length + "마리)", [{ n: "받기", f: function () { var q = LK.inv; LK.inv = null; if (!q) return; lkSend({ k: "ok", to: q.from, team: lkTeam(), me: lkMe() }); lkStart(1, q.from, q.seed, q.team, nmx); } }, { n: "거절하기", f: function () { var q = LK.inv; LK.inv = null; if (q) lkSend({ k: "no", to: q.from }); lkLobby(); } }], null, { one: 1 }); MENU.lobby = 1; return; }
+    if (p.k === "ok" && LK.wait && LK.wait.to === p.from) { var w = LK.wait; LK.wait = null; lkStart(0, p.from, w.seed, p.team, String(p.me && p.me.n || "테이머").slice(0, 10)); return; }
+    if (p.k === "no" && LK.wait && LK.wait.to === p.from) { LK.wait = null; say(p.why === "busy" ? "상대가 지금 다른 대결 중이에요." : "상대가 대결을 거절했어요.", lkLobby); return; }
+    if (p.k === "c" && LK.B && LK.B.op === p.from) { LK.B.inbox[p.key] = p.c; lkCheck(); return; }
+  }
+  function lkBeat() { if (!LK.on) return; lkSend({ k: "hi", me: lkMe() }); var now = Date.now(), ch = 0; Object.keys(LK.peers).forEach(function (k) { if (now - LK.peers[k].t > 7000) { delete LK.peers[k]; ch = 1; if (LK.B && LK.B.op === k) lkGone(); } }); if (ch && MENU && MENU.lobby) lkLobby(); }
+  function lkEnter(back) {
+    if (!W.party.length) { say("바이트링이 있어야 통신대결을 할 수 있어요.", back); return; }
+    if (!lkNet()) { say("이 기기에서는 통신 연결을 할 수 없어요.", back); return; }
+    LK.on = 1; LK.back = back; LK.peers = {}; clearInterval(LK.hb); LK.hb = setInterval(lkBeat, 2000); lkBeat();
+    say(["2층 통신대결실로 올라갔다.", "안내원: 지금 2층에 있는 테이머와 대결할 수 있어요. 이기면 30비트를 드려요!", "대결이 끝나면 바이트링은 원래 체력으로 돌아와요."], lkLobby);
+  }
+  function lkLeave() { if (LK.on) lkSend({ k: "bye" }); LK.on = 0; clearInterval(LK.hb); LK.peers = {}; LK.wait = null; LK.inv = null; if (LK.net) { LK.net.close(); LK.net = null; } }
+  function lkLobby() {
+    if (!LK.on || LK.B) return;
+    var ids = Object.keys(LK.peers);
+    var items = ids.map(function (k) { var q = LK.peers[k].me || {}; return { n: String(q.n || "테이머").slice(0, 10) + (q.busy ? " (대결 중)" : ""), s: "파티 " + (q.c | 0) + "마리 · 최고 Lv." + (q.top | 0), dis: !!q.busy || !!LK.wait, f: function () { lkChallenge(k, String(q.n || "테이머").slice(0, 10)); } }; });
+    items.push({ n: "1층으로 내려가기", f: function () { lkLeave(); closeMenu(); if (LK.back) LK.back(); } });
+    menu(LK.wait ? "상대의 대답을 기다리는 중…" : ids.length ? "누구에게 대결을 신청할까요?" : "아직 2층에 아무도 없어요. 친구에게 바이트링센터 2층으로 오라고 해 보세요!", items, function () { lkLeave(); closeMenu(); if (LK.back) LK.back(); }, { one: 1 });
+    MENU.lobby = 1;
+  }
+  function lkChallenge(k, n) { var seed = (Math.random() * 2147483647) | 0; LK.wait = { to: k, seed: seed }; lkSend({ k: "ch", to: k, seed: seed, team: lkTeam(), me: lkMe() }); lkLobby();
+    setTimeout(function () { if (LK.wait && LK.wait.to === k) { LK.wait = null; say(n + "님이 대답하지 않았어요.", lkLobby); } }, 20000); }
+  function rngOf(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function lkStart(side, op, seed, oteam, on) {
+    var real = W.party, mineT = lkBuild(lkTeam()), foes = lkBuild(oteam || []);
+    if (!foes.length) { say("상대 파티 정보를 받지 못했어요.", lkLobby); return; }
+    LK.B = { side: side, op: op, seed: seed | 0, n: on, real: real, T: side === 0 ? [mineT, foes] : [foes, mineT], a: [0, 0], buf: [0, 0], r: 0, f: 0, inbox: {}, need: null, mine: null };
+    W.party = mineT; lkBeat();
+    beginBattle({ wild: 0, foes: foes, n: on, tr: { n: on, bits: 30, win: "" }, tid: null }); BT.link = 1; BT.me = 0; BT.fi = 0; BT.used = [0];
+    say(on + josa(on, "이", "가") + " 승부를 걸어왔다!", function () { say([on + josa(on, "은", "는") + " " + nm(foes[0]) + josa(nm(foes[0]), "을", "를") + " 내보냈다!", "가랏, " + nm(mineT[0]) + "!"], battleMenu); });
+  }
+  function lkMenu() {
+    menu(nm(mine()) + josa(nm(mine()), "은", "는") + " 무엇을 할까?", [
+      { n: "싸우기", f: fightMenu }, { n: "바이트링", f: function () { partyMenu(function (i) { if (i === BT.me) { toast("이미 나와 있어요"); return; } if (W.party[i].hp <= 0) { toast("지쳐서 싸울 수 없어요"); return; } lkChoose({ k: "sw", i: i }); }, battleMenu); } },
+      { n: "기권하기", f: function () { menu("정말 기권할까요?", [{ n: "기권할래", f: function () { lkSend({ k: "c", to: LK.B.op, key: "r" + LK.B.r, c: { k: "quit" } }); lkFinish(-1, "기권했다…"); } }, { n: "계속 싸울래", f: battleMenu }], battleMenu, { one: 1 }); } }
+    ], null);
+  }
+  function lkWaitMenu() { menu("상대의 선택을 기다리는 중…", [{ n: "· · ·", dis: 1 }], null, { one: 1 }); }
+  function lkChoose(c) { var L = LK.B, key = L.need ? "f" + L.f : "r" + L.r; L.inbox[key + ":" + L.side] = c; lkSend({ k: "c", to: L.op, key: key, c: c }); lkWaitMenu(); lkCheck(); }
+  function lkCheck() {
+    var L = LK.B; if (!L || !BT) return; var os = 1 - L.side;
+    /* 받은 쪽 키는 상대 번호를 붙여 보관 */
+    Object.keys(L.inbox).forEach(function (k) { if (k.indexOf(":") < 0) { L.inbox[k + ":" + os] = L.inbox[k]; delete L.inbox[k]; } });
+    var q = L.inbox["r" + L.r + ":" + os]; if (q && q.k === "quit") { lkFinish(1, L.n + josa(L.n, "이", "가") + " 기권했다!"); return; }
+    if (L.need) { var key = "f" + L.f, ok = [0, 1].every(function (s) { return !L.need[s] || L.inbox[key + ":" + s]; }); if (!ok) return;
+      var lines = []; [0, 1].forEach(function (s) { if (!L.need[s]) return; var c = L.inbox[key + ":" + s]; L.a[s] = Math.max(0, Math.min(L.T[s].length - 1, c.i | 0)); L.buf[s] = 0; var m = L.T[s][L.a[s]]; lines.push(s === L.side ? "가랏, " + nm(m) + "!" : L.n + josa(L.n, "은", "는") + " " + nm(m) + josa(nm(m), "을", "를") + " 내보냈다!"); });
+      L.need = null; L.f++; lkSync(); closeMenu(); say(lines, battleMenu); return; }
+    var c0 = L.inbox["r" + L.r + ":0"], c1 = L.inbox["r" + L.r + ":1"]; if (!c0 || !c1) return;
+    closeMenu(); lkRound(c0, c1);
+  }
+  function lkSync() { var L = LK.B; BT.me = L.a[L.side]; BT.fi = L.a[1 - L.side]; BT.buf.me = L.buf[L.side]; BT.buf.foe = L.buf[1 - L.side]; boxes(); }
+  function lkRound(c0, c1) {
+    var L = LK.B, R = rngOf(L.seed + L.r * 7919 + 13), C = [c0, c1], ev = [], who = function (s) { return s === L.side ? "" : L.n + "의 "; };
+    L.r++; var a0 = L.a.slice(), b0 = L.buf.slice();
+    L.T.forEach(function (t) { t.forEach(function (m) { m._hp0 = m.hp; }); });
+    var push = function (e) { e.a = L.a.slice(); e.b = L.buf.slice(); ev.push(e); };
+    [0, 1].forEach(function (s) { if (C[s].k === "sw") { var i = Math.max(0, Math.min(L.T[s].length - 1, C[s].i | 0)); if (L.T[s][i].hp > 0) { var old = L.T[s][L.a[s]]; L.a[s] = i; L.buf[s] = 0; push({ s: s === L.side ? [nm(old) + ", 돌아와!", "가랏, " + nm(L.T[s][i]) + "!"] : [L.n + josa(L.n, "은", "는") + " " + nm(L.T[s][i]) + josa(nm(L.T[s][i]), "으로", "로") + " 바꿨다!"], sw: 1 }); } } });
+    var ord = [0, 1].filter(function (s) { return C[s].k === "mv"; });
+    if (ord.length === 2) { var s0 = stats(L.T[0][L.a[0]]).spd, s1 = stats(L.T[1][L.a[1]]).spd; if (s1 > s0 || (s1 === s0 && R() < .5)) ord = [1, 0]; }
+    ord.forEach(function (s) {
+      var a = L.T[s][L.a[s]], d = L.T[1 - s][L.a[1 - s]]; if (a.hp <= 0 || d.hp <= 0) return;
+      var mvs = movesOf(a), mv = mvs[Math.max(0, Math.min(mvs.length - 1, C[s].i | 0))], lines = [who(s) + nm(a) + "의 " + mv.n + "!"];
+      if (mv.buff) { if (L.buf[s] >= 3) lines.push("더 이상 오르지 않는다!"); else { L.buf[s]++; lines.push(who(s) + nm(a) + "의 공격력이 올라갔다!"); } push({ s: lines, fx: { k: "buff", side: s === L.side ? "me" : "foe" } }); return; }
+      if (R() < .05) { lines.push("하지만 빗나갔다!"); push({ s: lines }); return; }
+      var A = stats(a), D = stats(d), crit = R() < .07, roll = .85 + R() * .15;
+      var n = Math.max(1, Math.round(((a.lv * .4 + 2) * mv.p * (A.atk * (1 + .25 * L.buf[s])) / Math.max(1, D.def) / 28 + 2) * roll * (crit ? 1.5 : 1) * (mv.t === SP[a.id].t ? 1.15 : 1)));
+      d.hp = Math.max(0, d.hp - n); var after = []; if (crit) after.push("급소에 맞았다!"); if (d.hp <= 0) after.push((1 - s === L.side ? "" : L.n + "의 ") + nm(d) + josa(nm(d), "은", "는") + " 쓰러졌다!");
+      push({ s: lines, hit: { d: d, hp: d.hp }, after: after, fx: { k: "hit", side: s === L.side ? "me" : "foe" } });
+    });
+    /* 계산은 끝났으니 HP·자리를 라운드 시작 상태로 되돌리고, 사건마다 다시 반영하며 보여 준다 */
+    var fa = L.a.slice(), fb = L.buf.slice(); ev.forEach(function (e) { if (e.hit) e.hit.d.hp = e.hit.d._hp0; });
+    L.a = a0; L.buf = b0; lkSync(); ev.end = { a: fa, b: fb };
+    lkPlay(ev, 0);
+  }
+  function lkPlay(ev, k) {
+    var L = LK.B; if (!L || !BT) return;
+    if (k >= ev.length) { if (ev.end) { L.a = ev.end.a; L.buf = ev.end.b; } lkSync(); lkAfter(); return; }
+    var e = ev[k], show = function () { L.a = e.a.slice(); L.buf = e.b.slice(); lkSync(); };
+    if (e.sw) show();
+    say(e.s, function () { if (e.hit) e.hit.d.hp = e.hit.hp; show(); if (e.fx) BT.fx = { k: e.fx.k, side: e.fx.side, t: T }; boxes(); if (e.after && e.after.length) say(e.after, function () { lkPlay(ev, k + 1); }); else lkPlay(ev, k + 1); });
+  }
+  function lkAfter() {
+    var L = LK.B, alive = [0, 1].map(function (s) { return L.T[s].some(function (m) { return m.hp > 0; }); });
+    if (!alive[0] || !alive[1]) { var me = alive[L.side], op = alive[1 - L.side]; lkFinish(me && !op ? 1 : !me && op ? -1 : 0); return; }
+    var down = [0, 1].map(function (s) { return L.T[s][L.a[s]].hp <= 0; });
+    if (down[0] || down[1]) { L.need = down;
+      if (down[L.side]) { partyMenu(function (i) { if (W.party[i].hp <= 0) { toast("지쳐서 싸울 수 없어요"); return; } lkChoose({ k: "sw", i: i }); }, null); MENU.title = "다음 바이트링을 고르세요"; MENU.back = null; drawMenu(); }
+      else lkWaitMenu();
+      lkCheck(); return; }
+    battleMenu();
+  }
+  function lkFinish(res, pre) {
+    var L = LK.B; if (!L) return; var S = BYT.S, lines = pre ? [pre] : [];
+    if (res > 0) { lines.push(L.n + josa(L.n, "과", "와") + "의 통신대결에서 이겼다! 🎉"); if (S) S.bits += 30; lines.push("30 비트를 받았다!"); }
+    else if (res < 0) lines.push(L.n + josa(L.n, "과", "와") + "의 통신대결에서 졌다…");
+    else lines.push("무승부! 둘 다 대단한 승부였다.");
+    lines.push("바이트링들의 체력이 원래대로 돌아왔다.");
+    W.party = L.real; LK.B = null; closeMenu(); say(lines, function () { endBattle(); lkBeat(); lkLobby(); });
+  }
+  function lkGone() { if (!LK.B) return; lkFinish(1, LK.B.n + "의 연결이 끊어졌다."); }
+
   /* ---------- 열기/닫기 ---------- */
   function open() {
     BYT = window.BYT; var S = BYT && BYT.S; if (!S || S.blank) return false;
@@ -962,6 +1093,6 @@
     window.WORLD.on = true; requestAnimationFrame(loop); return true;
   }
   function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; folReset(); me.surf = MAP[me.y] && MAP[me.y][me.x] === "W" ? 1 : 0; lastArea = area(me.x, me.y); ui.wArea.textContent = lastArea; }
-  function close() { if (!root) return; save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
+  function close() { if (!root) return; if (LK.B) { lkSend({ k: "c", to: LK.B.op, key: "r" + LK.B.r, c: { k: "quit" } }); W.party = LK.B.real; LK.B = null; BT = null; boxes(); } lkLeave(); save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
   window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (ri) { var r = ROUTES[ri || 0]; startWild({ lv: r.lv, pool: pool(r.wild) }); }, _go: function (x, y) { me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; folReset(); arriveQuiet(); }, _map: function () { return MAP; }, _towns: TOWNS, _routes: ROUTES, _npc: function () { return NPC; }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
 })();
