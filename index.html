@@ -1209,6 +1209,7 @@ function loop(ts){dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;T=ts;
  if(EV)drawEvo();else{if(mode==="care"||mode==="shop")drawRoom();if(mode==="train")drawTrain();if(mode==="battle")drawBattle();if(mode==="explore")drawExplore();if(LV)drawLvFx()}drawTitle();drawOv();drawSides();requestAnimationFrame(loop)}
 function drawOv(){const ov=document.getElementById("ov");if(!ov)return;const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(!W)return;if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H;ov.style.width=r.width+"px";ov.style.height=r.height+"px";ov.style.left=cv.offsetLeft+"px";ov.style.top=cv.offsetTop+"px"}
  const x=ov.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);if(!S||S.blank||EV)return;const k=W/128;
+ if(mode==="explore"&&!X){const M=MAPS.find(q=>q.id===XSEL)||MAPS[0];x.fillStyle="#fff";x.font=`${Math.round(6.4*k)}px Jua, sans-serif`;x.textBaseline="middle";x.fillText(M.n+" · Lv."+M.lv+"+",12*k,8.7*k);x.textBaseline="alphabetic"}
  if((mode==="care"||mode==="shop")&&!S.walk){const L=PREV&&PREV.tr?{...S.tr,...PREV.tr}:S.tr,hop=TEMO&&T<TEMO.until&&!RM.matches?Math.abs(Math.sin((T-TEMO.t0)/150))*4:0;drawTamer(x,L,13*k,76*k,k*28/62,{hop})}
  if(mode==="battle"&&B&&B.tin&&T<B.tin.t){const I=B.tin,q=(T-I.t0)/(I.t-I.t0),inq=Math.min(1,q/.22),out=q>.8?(q-.8)/.2:0,e=1-Math.pow(1-inq,3);x.save();x.globalAlpha=1-out;drawTamer(x,I.me,(-30+e*58)*k,80*k,k*60/62,{still:1});drawTamer(x,I.op,(158-e*58)*k,80*k,k*60/62,{still:1,flip:1});if(inq>=1){const sc2=1+Math.max(0,.5-(q-.22)*3);x.translate(64*k,40*k);x.scale(sc2,sc2);x.fillStyle="#ff4f8b";x.beginPath();x.roundRect(-13*k,-8*k,26*k,16*k,4*k);x.fill();x.fillStyle="#ffe14d";x.beginPath();x.roundRect(-11*k,-6*k,22*k,12*k,3*k);x.fill();x.fillStyle="#14227a";x.font=`900 ${Math.round(10*k)}px Jua, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText("VS",0,.5*k)}x.restore()}}
 function start(data){const saved=(data&&data.mon&&SPECIES[data.mon.sp])?data:load();S=migrate(saved||fresh("volti"));if(!saved)S.blank=1;if(!saved&&window.BYTLING_CLOUD&&BYTLING_CLOUD.user&&BYTLING_CLOUD.synced)setTimeout(()=>{document.getElementById("reset").click();document.querySelector("#modal .sub").textContent="처음 함께할 바이트링을 골라 주세요."},0);
@@ -1454,7 +1455,7 @@ function drawExIcon(k,x,y,res){
  if(k==="orb"){const b=Math.round(Math.sin(T/250)*2);px(x-3,y-18+b,7,7,"#c58fff");px(x-2,y-17+b,3,3,"#ffffff");px(x-5,y-2,11,2,"rgba(197,143,255,.4)")}
  if(k==="wild"){g.save();g.translate(x+8,y-16);g.scale(-1,1);g.drawImage(sprite(["toro","nimu","volti","modak","ipsae","gitto","lumi","kkam","mong"][(X.i||0)%9],true),0,0,16,16);g.restore()}}
 function drawExplore(){if(!X){const M=MAPS.find(q=>q.id===XSEL)||MAPS[0];drawExBg(M,(T/40)%1e5);
-  for(let i=0;i<6;i++){const x=20+i*18;px(x,70,3,3,"#ffffff")}px(8,4,112,9,"rgba(11,16,48,.55)");g.fillStyle="#fff";g.font="7px sans-serif";g.fillText(M.n+" · Lv."+M.lv+"+",12,11);
+  for(let i=0;i<6;i++){const x=20+i*18;px(x,70,3,3,"#ffffff")}px(8,4,112,9,"rgba(11,16,48,.55)");
   const im=sprite(sk());g.drawImage(im,20,50,24,24);return}
  exStep();const M=X.M,cam=X.wx-36;let sx=0;
  const shake=X.fx.find(f=>f.k==="hit"&&T-f.t0<400);if(X.phase==="boss"&&!RM.matches)sx=((T/50)|0)%2?2:-2;else if(shake&&!RM.matches)sx=((T/40)|0)%2?1:-1;
