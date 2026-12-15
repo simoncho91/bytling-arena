@@ -441,8 +441,8 @@
 
   /* ---------- 화면 구성 ---------- */
   function buildDom() {
-    root = document.createElement("div"); root.id = "world"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "바이트링 월드");
-    root.innerHTML = '<div class="wtop"><button class="wbtn lm" id="wExit">← 아레나로</button><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn" id="wBike" hidden>🚲</button><button class="wbtn" id="wSave" title="저장">💾</button></div>'
+    root = document.createElement("div"); root.id = "world"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "바이트링 랜드");
+    root.innerHTML = '<div class="wtop"><button class="wbtn lm" id="wExit">← 아레나로</button><b>바이트링 랜드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn" id="wBike" hidden>🚲</button><button class="wbtn" id="wSave" title="저장">💾</button></div>'
       + '<div class="wstage"><canvas id="wcv" width="320" height="288"></canvas><div id="wFoe" class="wbox foe" hidden></div><div id="wMe" class="wbox mine" hidden></div><div id="wToast" class="wtoast"></div></div>'
       + '<div id="wText" class="wtext" hidden></div><div id="wMenu" class="wmenu" hidden></div>'
       + '<div class="wpad"><div class="dpad"><button data-d="u" aria-label="위">▲</button><button data-d="l" aria-label="왼쪽">◀</button><button data-d="r" aria-label="오른쪽">▶</button><button data-d="d" aria-label="아래">▼</button></div><div class="ab"><button id="wB" aria-label="B 취소">B</button><button id="wA" aria-label="A 확인·말 걸기">A</button></div></div>'
@@ -938,7 +938,7 @@
   }
   function dexMenu() {
     var html = '<div class="dexg">' + DEXO.map(function (id) { var seen = W.seen.indexOf(id) >= 0, got = W.caught.indexOf(id) >= 0; return '<div class="dx' + (SP[id].legend ? ' lg' : '') + '"><canvas data-dx="' + id + '" width="16" height="16"></canvas><br>' + String(SP[id].no).padStart(2, "0") + " " + (seen ? esc(SP[id].n) : "???") + (got ? " ●" : "") + "</div>"; }).join("") + "</div>";
-    menu("월드 도감 · 만남 " + W.seen.length + " · 잡음 " + W.caught.length + " / " + DEXO.length, [{ n: "닫기", f: closeMenu }], closeMenu, { one: 1, html: html });
+    menu("랜드 도감 · 만남 " + W.seen.length + " · 잡음 " + W.caught.length + " / " + DEXO.length, [{ n: "닫기", f: closeMenu }], closeMenu, { one: 1, html: html });
   }
   function shopMenu(back) {
     var S = BYT.S;
@@ -1523,7 +1523,7 @@
     BYT = window.BYT; var S = BYT && BYT.S; if (!S || S.blank) return false;
     if (!root) { buildMap(); buildDom(); }
     if (!S.world || !S.world.party || S.world.we !== WEPOCH) { S.world = newWorld(S.mon && S.mon.sp); W = S.world; ON = true; root.classList.add("on"); place(); fixPos(); hud(); save();
-      say(["바이트링 랜드의 월드에 온 걸 환영해!", "새싹마을 위쪽 하얀 지붕 건물이 바이트링 연구소야.", "단비 박사님이 기다리고 계셔. 첫 바이트링을 받으러 가 보자!"]);
+      say(["바이트링 월드의 랜드에 온 걸 환영해!", "새싹마을 위쪽 하얀 지붕 건물이 바이트링 연구소야.", "단비 박사님이 기다리고 계셔. 첫 바이트링을 받으러 가 보자!"]);
     } else { W = S.world; if (W.mapv !== 2) { W.mapv = 2; W.x = 14; W.y = 87; W.dir = "u"; W.heal = null; W.beaten = {}; W.vis = ["t0"]; W.rv = {}; W.leg = {}; W.startLi = SP[W.party[0].id].li; setTimeout(function () { say(["섬이 훨씬 넓어졌어요! 마을 10곳과 체육관 8곳이 생겼어요.", "지금까지 모은 바이트링과 배지는 그대로예요. 새싹마을에서 다시 출발해요."]); }, 300); }
       var BMIG = {"물결 배지": "수성 배지", "번쩍 배지": "금성 배지", "새싹 배지": "지구 배지", "바위 배지": "화성 배지", "불꽃 배지": "목성 배지", "구름 배지": "토성 배지", "달빛 배지": "천왕성 배지", "그림자 배지": "해왕성 배지"}; W.badges = (W.badges || []).map(function (b) { return BMIG[b] || b; }); W.vis = W.vis || ["t0"]; W.rv = W.rv || {}; W.bag = W.bag || { cap: 0, pot: 0 }; W.beaten = W.beaten || {}; W.seen = W.seen || []; W.caught = W.caught || []; W.badges = W.badges || []; W.box = W.box || []; ON = true; root.classList.add("on"); place(); fixPos(); hud(); }
     window.WORLD.on = true; requestAnimationFrame(loop); return true;

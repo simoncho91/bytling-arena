@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>바이트링 랜드</title>
+<title>바이트링 월드</title>
 <meta name="claude:search" content="데이터에서 태어난 오리지널 몬스터 바이트링을 키우는 브라우저 육성 게임. 6종 중 알을 골라 6단계까지 진화시키고, 이름을 붙이고 상점에서 배경과 모자 같은 꾸미기를 사며 친밀도를 쌓으며 돌보고, 타이밍 미니게임으로 능력치를 올리고, 격자 위에서 AI 상대와 1:1 턴제 전투를 벌이며, 공격·필살기·방어·필살기 방어를 동시에 내고 크게 공개한다. 레벨 5에 진화 연출이 나온다. 같은 페이지를 연 다른 사람과 통신 대전도 할 수 있다. 코발트색 게임기 케이스 안에 도트 그래픽 화면이 있는 레트로 웹게임 모습.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -236,7 +236,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 <body>
 <div class="title" id="title" role="dialog" aria-modal="true" aria-labelledby="titleH">
   <div class="tbox">
-    <h1 id="titleH">바이트링 <b>랜드</b></h1>
+    <h1 id="titleH">바이트링 <b>월드</b></h1>
     <p class="tsub">데이터에서 태어난 작은 몬스터를 키우고, 단련하고, 겨루는 곳</p>
     <canvas id="tcv" width="128" height="72" aria-label="바이트링들이 뛰노는 타이틀 화면"></canvas>
     <div id="titleBody"></div>
@@ -246,9 +246,9 @@ details ul{margin:8px 0 0;padding-left:1.2em}
 <canvas id="sideL" class="side l" aria-hidden="true"></canvas><canvas id="sideR" class="side r" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
-    <h1>바이트링 <b>랜드</b></h1>
+    <h1>바이트링 <b>월드</b></h1>
     <div class="rec" id="rec">전적 <span>0승</span> 0패</div>
-    <div class="hbtns"><button class="ghost hot" id="worldTop">🌍 월드</button><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop" hidden>상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
+    <div class="hbtns"><button class="ghost hot" id="worldTop">🌍 랜드</button><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop" hidden>상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-m="care" aria-selected="true">육성</button>
@@ -1244,7 +1244,7 @@ window.__bytlingSync=(cloud,user)=>{const C=window.BYTLING_CLOUD,uid=user&&user.
 function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("title"),body=document.getElementById("titleBody");if(!el)return;
  const noNick=!!(C&&C.user&&C.synced&&!C.nick),pre=!C||!C.user||!C.synced||noNick||!!(S&&S.blank),need=pre||!GM;el.classList.toggle("on",need);
  if(!need){if(GM==="world"&&window.WORLD&&!WORLD.on&&!WOPEN){WOPEN=1;WORLD.open()}return}
- if(!pre&&!GM){if(body.dataset.v==="gm")return;body.dataset.v="gm";body.innerHTML=`<p><b>${esc(C.nick||"")}</b>님, 어디로 갈까요?</p><div class="gmpick"><button class="gm" data-gm="arena"><b>🏟 바이트링 아레나</b><small>내 바이트링 한 마리를 키우고 훈련해서 다른 테이머와 1:1 대전</small></button><button class="gm" data-gm="world"><b>🌍 바이트링 월드</b><small>넓은 섬을 돌아다니며 야생 바이트링 50종을 잡고, 6마리 파티로 체육관 관장에게 도전</small></button></div><p class="sub"><small>위쪽 버튼으로 언제든 바꿀 수 있어요.</small></p>`;return}
+ if(!pre&&!GM){if(body.dataset.v==="gm")return;body.dataset.v="gm";body.innerHTML=`<p><b>${esc(C.nick||"")}</b>님, 어디로 갈까요?</p><div class="gmpick"><button class="gm" data-gm="arena"><b>🏟 바이트링 아레나</b><small>내 바이트링 한 마리를 키우고 훈련해서 다른 테이머와 1:1 대전</small></button><button class="gm" data-gm="world"><b>🌍 바이트링 랜드</b><small>넓은 섬을 돌아다니며 야생 바이트링 151종을 잡고, 6마리 파티로 체육관 관장에게 도전</small></button></div><p class="sub"><small>위쪽 버튼으로 언제든 바꿀 수 있어요.</small></p>`;return}
  if(!C||C.status==="off"){body.innerHTML=`<p><b>서버에 연결할 수 없어요.</b> 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.</p>`;return}
  if(noNick){if(body.dataset.v==="nick"&&!C.nickMsgNew)return;C.nickMsgNew=false;body.dataset.v="nick";
   body.innerHTML=C.nickErr&&!/^PGRST116/.test(C.nickErr)&&/42P01|PGRST205|relation|schema cache|permission/i.test(C.nickErr)?`<p><b>닉네임 저장소가 아직 준비되지 않았어요.</b> 관리자가 Supabase에서 profiles 테이블을 만들어야 해요.</p><p class="msg"><small>오류: ${esc(C.nickErr)}</small></p>`:
@@ -1294,7 +1294,7 @@ function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("logi
  el.innerHTML=`<p class="sub">이메일을 넣으면 로그인 링크를 보내 드려요. 비밀번호는 필요 없어요. 링크를 누르면 이 화면으로 돌아오고, 그때부터 바이트링이 클라우드에 저장돼요.</p>
  <form id="loginF" class="talk"><input id="loginEmail" type="email" required placeholder="이메일 주소" autocomplete="email" aria-label="이메일 주소"><button class="btn lm" type="submit">링크 받기</button></form>
  ${C.status==="sent"?'<p class="msg">메일을 보냈어요! 받은편지함(스팸함도)에서 링크를 눌러 주세요.</p>':C.status==="err"?`<p class="msg">${esc(C.err||"보내지 못했어요. 잠시 뒤 다시 해 주세요.")}</p>`:""}`}
-document.getElementById("worldTop").onclick=()=>{if(B&&!B.over||EV||TR.on||X){msgText="지금 하던 걸 끝내고 월드로 갈 수 있어요.";render();return}GMSET("world");WOPEN=1;if(window.WORLD)WORLD.open()};
+document.getElementById("worldTop").onclick=()=>{if(B&&!B.over||EV||TR.on||X){msgText="지금 하던 걸 끝내고 랜드로 갈 수 있어요.";render();return}GMSET("world");WOPEN=1;if(window.WORLD)WORLD.open()};
 document.getElementById("loginTop").onclick=()=>{loginUI();document.getElementById("login").classList.add("on")};
 document.getElementById("loginClose").onclick=()=>document.getElementById("login").classList.remove("on");
 document.getElementById("loginBody").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="pwF"){const C=window.BYTLING_CLOUD,a=document.getElementById("pw1").value,b=document.getElementById("pw2").value;
