@@ -361,7 +361,7 @@
   /* ---------- 화면 구성 ---------- */
   function buildDom() {
     root = document.createElement("div"); root.id = "world"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "바이트링 월드");
-    root.innerHTML = '<div class="wtop"><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn" id="wSave">💾 저장</button><button class="wbtn lm" id="wExit">아레나로</button></div>'
+    root.innerHTML = '<div class="wtop"><button class="wbtn lm" id="wExit">← 아레나로</button><b>바이트링 월드</b><span id="wArea"></span><span class="wsp"></span><span id="wBits"></span><button class="wbtn" id="wParty">파티</button><button class="wbtn" id="wDex">도감</button><button class="wbtn" id="wBag">가방</button><button class="wbtn" id="wFly" hidden>🕊 날기</button><button class="wbtn" id="wSave">💾 저장</button></div>'
       + '<div class="wstage"><canvas id="wcv" width="320" height="288"></canvas><div id="wFoe" class="wbox foe" hidden></div><div id="wMe" class="wbox mine" hidden></div><div id="wToast" class="wtoast"></div></div>'
       + '<div id="wText" class="wtext" hidden></div><div id="wMenu" class="wmenu" hidden></div>'
       + '<div class="wpad"><div class="dpad"><button data-d="u" aria-label="위">▲</button><button data-d="l" aria-label="왼쪽">◀</button><button data-d="r" aria-label="오른쪽">▶</button><button data-d="d" aria-label="아래">▼</button></div><div class="ab"><button id="wB" aria-label="B 취소">B</button><button id="wA" aria-label="A 확인·말 걸기">A</button></div></div>'
@@ -400,7 +400,7 @@
     addEventListener("keyup", function (e) { var d = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r", w: "u", s: "d", a: "l", d: "r", W: "u", S: "d", A: "l", D: "r" }[e.key]; if (d && held === d) held = null; }, true);
   }
   var CSS = "#world [hidden]{display:none!important}#world{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;gap:8px;padding:10px;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#3a5cff 0,#2747d8 45%,#14227a 100%);color:#fff;font-family:inherit}"
-    + "#world.on{display:flex}#world .wtop{width:100%;max-width:560px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}#world .wtop b{font-size:18px}#world .wsp{flex:1}#world #wArea{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;font-size:13px}#world #wBits{font-size:13px;color:#c6f04a;font-weight:700}"
+    + "#world.on{display:flex}#world .wtop{width:100%;max-width:560px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}#world .wtop .wbtn{padding:5px 8px;font-size:12px;flex:none}#world .wtop b{display:none}#wBits,#wArea{flex:none}#world .wtop b{font-size:18px}#world .wsp{flex:1}#world #wArea{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;font-size:13px}#world #wBits{font-size:13px;color:#c6f04a;font-weight:700}"
     + ".wbtn{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}.wbtn.lm{background:#c6f04a;color:#14227a;border-color:#c6f04a;font-weight:800}"
     + "#world .wstage{position:relative;width:100%;max-width:560px;aspect-ratio:160/144;border:4px solid #c6f04a;border-radius:16px;overflow:hidden;background:#000}#wcv{width:100%;height:100%;image-rendering:pixelated;display:block}"
     + ".wbox{position:absolute;background:rgba(255,255,255,.95);color:#141a3a;border-radius:10px;padding:5px 9px;font-size:clamp(11px,3.2vw,15px);min-width:44%;box-shadow:0 3px 0 rgba(0,0,0,.25)}.wbox.foe{left:3%;top:4%}.wbox.mine{right:3%;top:52%}.wbox b{font-size:1.05em}.wbox .hp{height:7px;border-radius:9px;background:#dfe3f7;margin-top:3px;overflow:hidden}.wbox .hp i{display:block;height:100%;background:#5cc84a;transition:width .5s}.wbox .hp i.mid{background:#ffc93a}.wbox .hp i.low{background:#ff4f5a}.wbox small{color:#5a6290}.wbox .xpr{display:flex;align-items:center;gap:5px;margin-top:3px}.wbox .xpr span{font-size:.7em;font-weight:800;color:#2f8fd6}.wbox .xpr small{font-size:.75em}.wbox .xp{flex:1;height:6px;border-radius:9px;background:#dfe3f7;overflow:hidden}.wbox .xp i{display:block;height:100%;background:#5ec8ff;transition:width .4s}"
@@ -642,13 +642,13 @@
   function cutStart(obj, steps, bangOn, then) { if (obj.px == null) { obj.px = obj.x * TS; obj.py = obj.y * TS; } held = null; CUT = { o: obj, st: steps || [], i: 0, mv: 0, bang: bangOn, bangT: bangOn ? T + 750 : T, then: then }; }
   function cutTick(dt) {
     var C = CUT, o = C.o; if (T < C.bangT) return;
-    if (!C.mv) { if (C.i >= C.st.length) { CUT = null; o.walking = 0; if (C.then) C.then(); return; } var d = C.st[C.i++]; o.dir = o.face = d; o.x += DV[d][0]; o.y += DV[d][1]; C.mv = 1; o.walking = 1; }
+    if (!C.mv) { if (C.i >= C.st.length) { CUT = null; o.walking = 0; if (C.then) C.then(); return; } var d = C.st[C.i++]; o.dir = o.face = d; o.stepN = (o.stepN || 0) + 1; o.x += DV[d][0]; o.y += DV[d][1]; C.mv = 1; o.walking = 1; }
     var tx = o.x * TS, ty = o.y * TS, sp = dt * .075; o.anim = (o.anim || 0) + dt / 260;
     o.px += Math.sign(tx - o.px) * Math.min(sp, Math.abs(tx - o.px)); o.py += Math.sign(ty - o.py) * Math.min(sp, Math.abs(ty - o.py));
     if (o.px === tx && o.py === ty) C.mv = 0;
   }
-  function walkFrame(o) { return o.walking ? (Math.floor((o.anim || 0) * 2) % 2 ? 1 : 2) : 0; }
-  function drawBang(ox, oy) { if (!CUT || T >= CUT.bangT || !CUT.bang) return; var b = CUT.bang, X = (b.px != null ? b.px : b.x * TS) - ox, Y = (b.py != null ? b.py : b.y * TS) - oy - (b === me && W.sex === "f" ? 22 : 16), pop = Math.min(1, (T - (CUT.bangT - 750)) / 120);
+  function walkFrame(o) { return o.walking ? ((o.stepN || 0) % 2 ? 1 : 2) : 0; }
+  function drawBang(ox, oy) { if (!CUT || T >= CUT.bangT || !CUT.bang) return; var b = CUT.bang, X = (b.px != null ? b.px : b.x * TS) - ox, Y = (b.py != null ? b.py : b.y * TS) - oy - 16, pop = Math.min(1, (T - (CUT.bangT - 750)) / 120);
     px(X + 4, Y + 1 + (1 - pop) * 4, 8, 11 * pop, "#1a1530"); px(X + 5, Y + 2 + (1 - pop) * 4, 6, 9 * pop, "#ffffff"); if (pop >= 1) { px(X + 7, Y + 3, 2, 4, "#ff3a4a"); px(X + 7, Y + 8, 2, 2, "#ff3a4a"); } }
   /* 비어 있는 칸으로만 최대 n칸 걷는 길 */
   function freeRun(x, y, d, n) { var out = []; for (var k = 1; k <= n; k++) { var X = x + DV[d][0] * k, Y = y + DV[d][1] * k; if (solid(X, Y) || !MAP[Y] || MAP[Y][X] === "W" || (X === me.x && Y === me.y)) break; out.push(d); } return out; }
@@ -820,8 +820,6 @@
   function catchDex(id) { seeDex(id); if (W.caught.indexOf(id) < 0) W.caught.push(id); }
 
   /* ---------- 그리기 ---------- */
-  /* 테이머 걷기 그림(사용자 제공). 줄=아래·왼쪽·오른쪽·위, 칸=서기·걸음1·걸음2, 칸 48×64, 화면에는 원본 픽셀 그대로(논리 24×32) */
-  var TIMG = { f: { ok: 0, img: new Image() } }; TIMG.f.img.onload = function () { TIMG.f.ok = 1; }; TIMG.f.img.src = "world-art/tamer_f.png?v=1";
   function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
   var BP = { meadow: ["#7cd05a", "#5cb03a", "#3f9a3a", "#2f7a2e", "#4fb84a"], forest: ["#5cb84a", "#46a03a", "#2f7a2e", "#1f5a22", "#3f9a3a"], rock: ["#c8b08a", "#b09a74", "#8a7a6a", "#6a5a4a", "#a09080"],
     beach: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], sea: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], volcano: ["#8a5a4a", "#7a4a3a", "#5a3a2a", "#3a2a1a", "#7a5a3a"],
@@ -896,15 +894,23 @@
     else if (b.k === "league") { for (var s = 0; s < 5; s++) { var a = s * 1.2566 - 1.57; px(cx + Math.cos(a) * 5 - 1, cy + Math.sin(a) * 5 - 1, 3, 3, "#ffd23a"); } px(cx - 2, cy - 2, 4, 4, "#ffd23a"); }
   }
   function drawPerson(X, Y, dir, frame, top, hair, skin, girl) {
-    skin = skin || "#ffe0c4"; var O = "#1a1530", bob = frame ? 1 : 0;
+    skin = skin || "#ffe0c4"; var O = "#1a1530", P = "#2a3a6a", SH = "#4a3a3a", side = dir === "l" || dir === "r", fw = dir === "r" ? 1 : -1;
     px(X + 3, Y + 15, 10, 2, "rgba(0,0,0,.18)");
-    /* 다리 */
-    var l1 = frame === 1 ? 1 : 0, l2 = frame === 2 ? 1 : 0;
-    px(X + 5, Y + 12 - l1, 2, 3 + l1, "#2a3a6a"); px(X + 9, Y + 12 - l2, 2, 3 + l2, "#2a3a6a");
-    /* 몸 */
-    px(X + 4, Y + 8 + bob * 0, 8, 5, top); px(X + 4, Y + 12, 8, 1, mix(top, "#000000", .3));
-    if (dir === "l" || dir === "r") { px(X + (dir === "l" ? 7 : 7), Y + 9, 2, 3, mix(top, "#000000", .2)); }
-    else { px(X + 3, Y + 9, 1, 3, top); px(X + 12, Y + 9, 1, 3, top); px(X + 3, Y + 11, 1, 1, skin); px(X + 12, Y + 11, 1, 1, skin); }
+    /* 다리: 걸을 때 한 발씩 들고(앞·뒤) 또는 앞뒤로 벌림(옆) */
+    if (!side) {
+      var lL = frame === 1 ? 1 : 0, lR = frame === 2 ? 1 : 0;
+      px(X + 5, Y + 12 - lL, 2, 3, P); px(X + 9, Y + 12 - lR, 2, 3, P);
+      px(X + 5, Y + 14 - lL, 2, 1, SH); px(X + 9, Y + 14 - lR, 2, 1, SH);
+    } else if (frame) {
+      var a = frame === 1 ? 0 : 1;
+      px(X + 7 + fw * 2, Y + 12, 2, 3, a ? mix(P, "#000000", .25) : P); px(X + 7 - fw * 2, Y + 12, 2, 3, a ? P : mix(P, "#000000", .25));
+      px(X + 7 + fw * 2 + (fw > 0 ? 1 : -1), Y + 14, 2, 1, SH); px(X + 7 - fw * 2, Y + 14, 2, 1, SH);
+    } else { px(X + 6, Y + 12, 4, 3, P); px(X + 6, Y + 14, 4, 1, SH); }
+    /* 몸·머리는 걸음마다 1픽셀 들썩 */
+    Y -= frame ? 1 : 0;
+    px(X + 4, Y + 8, 8, 5, top); px(X + 4, Y + 12, 8, 1, mix(top, "#000000", .3));
+    if (side) { var sw = frame === 1 ? fw * 2 : frame === 2 ? -fw * 2 : 0; px(X + 7 + sw, Y + 9, 2, 3, mix(top, "#000000", .2)); px(X + 7 + sw, Y + 12, 2, 1, skin); }
+    else { var aL = frame === 2 ? 1 : 0, aR = frame === 1 ? 1 : 0; px(X + 3, Y + 9 + aL, 1, 3, top); px(X + 12, Y + 9 + aR, 1, 3, top); px(X + 3, Y + 11 + aL, 1, 1, skin); px(X + 12, Y + 11 + aR, 1, 1, skin); }
     /* 머리 */
     px(X + 3, Y + 1, 10, 8, O); px(X + 4, Y + 2, 8, 6, skin);
     if (dir === "u") { px(X + 4, Y + 1, 8, 7, hair); }
@@ -915,11 +921,12 @@
       if (dir === "r") { px(X + 4, Y + 1, 3, 6, hair); px(X + 9, Y + 5, 2, 2, O); }
     }
     if (girl) {
-      /* 긴 머리 + 치마 */
+      /* 긴 머리 + 치마(걸을 때 살랑) */
+      var fl = frame ? (frame === 1 ? 1 : -1) : 0;
       if (dir === "d") { px(X + 2, Y + 3, 2, 8, hair); px(X + 12, Y + 3, 2, 8, hair); }
       else if (dir === "u") { px(X + 3, Y + 7, 10, 4, hair); px(X + 4, Y + 11, 8, 1, mix(hair, "#000000", .25)); }
-      else { var bx = dir === "l" ? X + 10 : X + 3; px(bx, Y + 3, 3, 8, hair); px(bx, Y + 11, 3, 1, mix(hair, "#000000", .25)); }
-      px(X + 3, Y + 11, 10, 2, mix(top, "#000000", .15)); px(X + 3, Y + 12, 10, 1, mix(top, "#000000", .35));
+      else { var bx = (dir === "l" ? X + 10 : X + 3) - fw * (frame ? 1 : 0); px(bx, Y + 3, 3, 8, hair); px(bx, Y + 11, 3, 1, mix(hair, "#000000", .25)); }
+      px(X + 3 + (fl < 0 ? -1 : 0), Y + 11, 10 + (fl ? 1 : 0), 2, mix(top, "#000000", .15)); px(X + 3, Y + 12, 10, 1, mix(top, "#000000", .35));
       px(X + 7, Y + 4, 2, 1, "#ff7aa8");
     }
   }
@@ -939,9 +946,8 @@
       px(X + 3, Y + 13, 10, 2, "rgba(0,0,0,.18)"); g.save(); g.translate(X + 8, Y + 15 - hop); if (fol.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(fm.id), -7, -14, 14, 14); g.restore();
       if (T < fol.heart) { var hy = Y - 6 - (1 - (fol.heart - T) / 1500) * 6; px(X + 6, hy, 2, 2, "#ff4f8b"); px(X + 9, hy, 2, 2, "#ff4f8b"); px(X + 5, hy + 1, 7, 2, "#ff4f8b"); px(X + 6, hy + 3, 5, 1, "#ff4f8b"); px(X + 7, hy + 4, 3, 1, "#ff4f8b"); } };
     if (fol.py <= me.py && !me.surf) drawFol();
-    var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
+    var L = myLook(), fr = me.moving ? (me.step % 2 ? 1 : 2) : 0;
     if (me.surf) { var sm = swimmer(), sX = me.px - ox, sY = me.py - oy; g.save(); g.translate(sX + 8, sY + 6); if (me.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(sm.id), -9, -4, 18, 18); g.restore(); px(sX, sY + 13, 16, 2, "rgba(255,255,255,.6)"); drawPerson(sX, sY - 9, me.dir, 0, L.top, L.hair, L.skin); }
-    else if (W.sex === "f" && TIMG.f.ok) { var tr0 = { d: 0, l: 1, r: 2, u: 3 }[me.dir] || 0, tX = me.px - ox, tY = me.py - oy; g.drawImage(TIMG.f.img, (me.moving ? fr : 0) * 48, tr0 * 64, 48, 64, tX - 4, tY - 15, 24, 32); }
     else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin, W.sex === "f");
     if (fol.py > me.py && !me.surf) drawFol();
     if (RV) drawPerson((RV.px != null ? RV.px : RV.x * TS) - ox, (RV.py != null ? RV.py : RV.y * TS) - oy - 2, RV.dir || "d", walkFrame(RV), "#2a3a8a", "#ff7a3d", null, 1);
