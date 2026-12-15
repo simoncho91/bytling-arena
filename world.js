@@ -326,6 +326,7 @@
     npc("t0", -3, 4, "#7cd05a", "#2a1d18", ["이 섬에는 행성 이름을 딴 체육관이 8곳 있어. 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성! 배지를 모두 모으면 별빛고원에서 사천왕과 챔피언에게 도전할 수 있대!"]);
     npc("t1", -2, -1, "#3fa9ff", "#2a3a8a", ["해솔 관장은 물 바이트링을 써. 레벨을 10 가까이 올리고 가 봐.", "소문 들었어? 이 섬엔 전설의 바이트링이 셋 있대. 밤의 꽃밭, 깊은 연못, 구름 꼭대기…"]);
     npc("t2", 6, -1, "#ffffff", "#2a1d18", ["남쪽 바다 건너엔 화산마을이 있어. 물결타기를 배우면 물 속성 바이트링을 타고 건널 수 있지."]);
+    npc("t1", 4, 3, "#c89a3a", "#e8e8f0", ["동굴지기 할머니: 달그림자 동굴은 한 치 앞도 안 보일 만큼 깜깜하단다."]); NPC[NPC.length - 1].lamp = 1;
     npc("t3", -6, -1, "#5a6a8a", "#2a1d18", ["자전거 수리점 아저씨: 에휴, 달그림자 동굴에서 자전거 부품을 떨어뜨렸지 뭐야…"]); NPC[NPC.length - 1].bike = 1;
     npc("t3", -2, 4, "#5cc84a", "#3a2a1a", ["미로숲에서 길을 잃었다면 오던 길을 따라가 봐. 큰길(흙길)은 늘 마을로 이어져."]);
     npc("t3", 5, -1, "#ff9ad5", "#b8bccc", ["꽃집 할머니: 서쪽 돌무지고개에 이상한 나무가 길을 막고 있다지 뭐냐."]); NPC[NPC.length - 1].give = "can";
@@ -370,7 +371,7 @@
   var held = null, Q = [], BT = null, MENU = null, toastT = 0, lastArea = "";
   function newWorld(sp) {
     var start = { volti: "w4_0", toro: "w5_0", nimu: "w1_0", modak: "w0_0", ipsae: "w3_0", lumi: "w6_0", kkam: "w7_0", mong: "w8_0", gitto: "w2_0" }[sp] || "w0_0";
-    return { v: 1, mapv: 2, x: 14, y: 87, dir: "u", party: [], box: [], bag: { cap: 0, pot: 0 }, badges: [], heal: [10, 84], seen: [], caught: [], beaten: {}, vis: ["t0"], rv: {}, startLi: null };
+    return { v: 1, we: WEPOCH, mapv: 2, x: 14, y: 87, dir: "u", party: [], box: [], bag: { cap: 0, pot: 0 }, badges: [], heal: [10, 84], seen: [], caught: [], beaten: {}, vis: ["t0"], rv: {}, startLi: null };
   }
   function saveNow(quiet) {
     save(); var C = window.BYTLING_CLOUD, S = BYT.S;
@@ -440,7 +441,7 @@
   function say(lines, then) { lines = [].concat(lines); lines.forEach(function (l, i) { Q.push({ t: l, f: i === lines.length - 1 ? then : null }); }); showText(); }
   function showText() { if (!Q.length) { ui.wText.hidden = true; return; } ui.wText.hidden = false; ui.wText.textContent = Q[0].t; ui.wMenu.hidden = true; }
   function press(k) {
-    if (!ON || CUT) return;
+    if (!ON || CUT || DOOR || FADE) return;
     if (Q.length) { if (k === "A" || k === "B") { var q = Q.shift(); showText(); if (q.f) q.f(); if (!Q.length && !MENU && BT) battleMenu(); else if (!Q.length && MENU) drawMenu(); } return; }
     if (MENU) { if (k === "A") { var it = MENU.items[MENU.sel]; if (it && !it.dis && it.f) it.f(); } else if (k === "B" && MENU.back) MENU.back(); return; }
     if (BT) return;
@@ -461,10 +462,10 @@
   /* ---------- 걷기 ---------- */
   var DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
   function tryStep(d) {
-    if (CUT) return;
+    if (CUT || DOOR || FADE) return;
     if (IN) { me.dir = d; var ix = me.x + DV[d][0], iy = me.y + DV[d][1]; if (inSolid(ix, iy)) return; fol.x = me.x; fol.y = me.y; fol.dir = d; me.x = ix; me.y = iy; me.moving = 1; me.step++; return; }
     me.dir = d; var nx = me.x + DV[d][0], ny = me.y + DV[d][1];
-    if (MAP[ny] && MAP[ny][nx] === "D") { me.x = nx; me.y = ny; me.px = nx * TS; me.py = ny * TS; enterDoor(bld(nx, ny - 1) || bld(nx, ny)); return; }
+    if (MAP[ny] && MAP[ny][nx] === "D") { var db = bld(nx, ny - 1) || bld(nx, ny); me.x = nx; me.y = ny; held = null; slide(me.px, me.py, db, function () { me.px = nx * TS; me.py = ny * TS; enterDoor(db); }, 120); return; }
     if (MAP[ny] && MAP[ny][nx] === "W" && !me.surf) {
       if (!W.surf) { if (!me.warnT || T > me.warnT) { toast("물결타기를 배우면 건널 수 있어요"); me.warnT = T + 2500; } return; }
       if (!hasSwimmer()) { if (!me.warnT || T > me.warnT) { toast("물 속성 바이트링이 파티에 있어야 해요"); me.warnT = T + 2500; } return; }
@@ -480,8 +481,9 @@
   function arrive() {
     if (W.nest || (W.eggs && W.eggs.length)) { if (nestTick()) return; }
     if (IN) { inArrive(); return; }
+    var op = oilPos(); if (me.x === op[0] && me.y === op[1] && !W.bag.oil && !W.bag.lamp) { W.bag.oil = 1; held = null; save(); say(["풀숲 사이에서 무언가 반짝인다…", "🫙 반딧불 기름을 주웠다!", "(물결마을 동굴지기 할머니가 찾던 물건 같다)"]); return; }
     if (me.x === GEAR.x && me.y === GEAR.y && !W.bag.gear && !W.bike) { W.bag.gear = 1; held = null; save(); say(["반짝이는 무언가가 떨어져 있다…", "⚙️ 반짝 톱니바퀴를 주웠다!", "(초록숲마을 자전거 수리점 아저씨가 찾던 부품 같다)"]); return; }
-    var z = zoneAt(me.x, me.y), a = z ? z.n : ""; if (a !== lastArea) { lastArea = a; ui.wArea.textContent = a; if (a) toast(a); if (z && z.town && W.vis.indexOf(z.town.id) < 0) W.vis.push(z.town.id); save(); }
+    var z = zoneAt(me.x, me.y), a = z ? z.n : ""; if (a !== lastArea) { lastArea = a; ui.wArea.textContent = a; if (a) toast(z && z.r && z.r.cave && !W.bag.lamp ? a + " · 너무 깜깜해요" : a); if (z && z.town && W.vis.indexOf(z.town.id) < 0) W.vis.push(z.town.id); save(); }
     if (rivalCheck()) return;
     var t = MAP[me.y][me.x];
     if (z && z.r && (((z.r.cave || z.r.bio === "cave") && (t === "." || t === "=") && Math.random() < .08) || (t === "," && Math.random() < .12) || (t === "W" && me.surf && z.r.sea && Math.random() < .07))) { held = null; startWild({ lv: z.r.lv, pool: pool(z.r.wild) }); return; }
@@ -495,6 +497,9 @@
     if (n) {
       if (n.trainer && !W.beaten[n.id]) { say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); return; }
       if (n.trainer) { say(n.trainer.n + ": " + n.trainer.win); return; }
+      if (n.lamp) { if (W.bag.lamp) { say("동굴지기 할머니: 랜턴은 잘 쓰고 있니? 동굴에 들어가면 저절로 불이 켜진단다."); return; }
+        if (W.bag.oil) { W.bag.oil = 0; W.bag.lamp = 1; save(); say(["동굴지기 할머니: 어머나, 반딧불 기름을 찾아왔구나!", "이걸 이 낡은 랜턴에 채우면… 옳지, 불이 들어왔다!", "🏮 반딧불 랜턴을 받았다!", "동굴에 들어가면 저절로 켜져서 주변이 환하게 보여요."]); return; }
+        say(["동굴지기 할머니: 달그림자 동굴은 한 치 앞도 안 보일 만큼 깜깜하단다.", "내 랜턴이 있으면 좋을 텐데, 기름이 다 떨어졌지 뭐냐.", "2번 길 시냇물가 어딘가에 '반딧불 기름' 병을 흘렸는데… 찾아다 주겠니?", "(번개 속성 바이트링이 파티에 있으면 캐릭터 주변은 조금 밝아져요)"]); return; }
       if (n.bike) { if (W.bike) { say("자전거 수리점 아저씨: 자전거는 잘 타고 있니? 가방이나 위쪽 🚲 버튼으로 타고 내릴 수 있단다."); return; }
         if (W.bag.gear) { W.bag.gear = 0; W.bike = 1; save(); hud(); say(["자전거 수리점 아저씨: 오오! 그건 내 반짝 톱니바퀴잖아!", "고마워서 어쩌지… 그래, 이걸로 고친 자전거를 너한테 줄게!", "🚲 자전거를 받았다!", "위쪽 🚲 버튼이나 가방에서 타고 내릴 수 있어요. 걷는 것보다 두 배 빨라요!"]); return; }
         say(["자전거 수리점 아저씨: 에휴, 달그림자 동굴에서 자전거 부품 '반짝 톱니바퀴'를 떨어뜨렸지 뭐야…", "찾아다 주면 멋진 자전거를 줄 텐데!"]); return; }
@@ -582,7 +587,7 @@
     if (b.k === "gym") { var G0 = GYMS[b.id]; if (b.id === "g4" && !W.hq && W.badges.indexOf(G0.badge) < 0) { say(["체육관 문에 쪽지가 붙어 있다.", "\"검은버그단이 도시를 어지럽혀서 잠시 자리를 비웁니다. - 관장 우람\"", "(도시 아래쪽 검은 지붕 건물이 수상하다…)"], back); return; }
       var gi0 = Object.keys(GYMS).indexOf(b.id); if (W.badges.length < gi0 && W.badges.indexOf(G0.badge) < 0) { say("체육관 문에 쪽지가 붙어 있다. \"배지 " + gi0 + "개 이상인 도전자만 받습니다.\"", back); return; } }
     if (b.k === "league") { if (W.badges.length < 8) { say("바이트링 리그: 배지 8개를 모은 테이머만 들어올 수 있어요.", back); return; } if (!(W.rv || {}).r5) { back(); rivalStart(4); return; } }
-    if (INNAME[b.k] || b.k === "gym") { enterInside(b); return; }
+    if (INNAME[b.k] || b.k === "gym") { fade(b, function () { enterInside(b); var ty = me.y; me.y = ty; slide(me.px, (ty + 1) * TS, null, null); me.dir = "u"; }); return; }
     if (b.k === "heal") { say(["바이트링센터에 어서 오세요! 지친 바이트링을 맡아서 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("바이트링센터", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "2층 통신대결실", s: "다른 테이머와 대결", f: function () { lkEnter(back); } }, { n: "나가기", f: back }], back); }); return; }
     if (b.k === "shop") { shopMenu(back); return; }
     if (b.k === "lab") { labVisit(back); return; }
@@ -727,9 +732,8 @@
   function inSolid(x, y) { var t = inTile(x, y); if (".RMSs,".indexOf(t) < 0) return true; return !!inNpc(x, y); }
   function inArrive() {
     var t = inTile(me.x, me.y);
-    if (t === "M") { exitInside(); return; }
-    if (t === "S") { inLoad(IN.b, IN.fl + 1, "s"); return; }
-    if (t === "s") { inLoad(IN.b, IN.fl - 1, "S"); return; }
+    if (t === "M") { var ob = IN.b; held = null; fade(ob, function () { exitInside(); me.dir = "d"; slide(me.x * TS, (me.y - 1) * TS, ob, null); }); return; }
+    if (t === "S" || t === "s") { var fl2 = IN.fl + (t === "S" ? 1 : -1), at2 = t === "S" ? "s" : "S"; held = null; fade(null, function () { inLoad(IN.b, fl2, at2); }, 160); return; }
     for (var i = 0; i < IN.npc.length; i++) { var n = IN.npc[i]; if (!n.trainer || W.beaten[n.id] || !n.dir) continue; var v = DV[n.dir];
       for (var s = 1; s <= 3; s++) { var X = n.x + v[0] * s, Y = n.y + v[1] * s; if (X === me.x && Y === me.y) { held = null; var st2 = []; for (var q = 1; q < s; q++) st2.push(n.dir); n.face = n.dir; cutStart(n, st2, n, function () { me.dir = OPP[n.dir]; say([(n.trainer.title ? n.trainer.n : n.trainer.n) + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); }); return; } if (inSolid(X, Y)) break; } }
   }
@@ -865,6 +869,8 @@
       if (ITEMS[k].hp) { useHp(k); return; }
       partyMenu(function (i) { if (!W.bag.candy) return; W.bag.candy--; closeMenu(); var m = W.party[i]; gainExp(m, ITEMS.candy.exp, function () { save(); bagMenu(); }); }, bagMenu); } }); });
     if (W.bike) list.push({ n: "🚲 자전거", s: me.bike ? "타는 중" : "내려 있음", f: function () { closeMenu(); toggleBike(); } });
+    if (W.bag.lamp) list.push({ n: "🏮 반딧불 랜턴", s: "어두운 동굴에서 저절로 켜져요", f: function () { say("동굴에 들어가면 저절로 불이 켜진다."); } });
+    if (W.bag.oil) list.push({ n: "🫙 반딧불 기름", s: "물결마을 동굴지기 할머니께", f: function () { say("물결마을 동굴지기 할머니가 찾던 기름 같다."); } });
     if (W.bag.gear && !W.bike) list.push({ n: "⚙️ 반짝 톱니바퀴", s: "자전거 수리점에 가져가요", f: function () { say("초록숲마을 자전거 수리점 아저씨가 찾던 부품 같다."); } });
     menu("가방", list.concat([
       { n: "🥚 알", s: (W.eggs || []).length ? W.eggs.map(function (e) { return e.left + "걸음"; }).join(", ") : "없어요", f: function () { say((W.eggs || []).length ? "걸어 다니면 알이 깨어나요. 남은 걸음: " + W.eggs.map(function (e) { return e.left; }).join(", ") : "번개항 둥지집에 두 마리를 맡기면 알을 얻을 수 있어요."); } },
@@ -907,6 +913,18 @@
   function hqStep(i) { var E = HQ[i]; startTrainer({ n: E.n, team: E.team, bits: 150 + i * 120, win: E.win, hq: i }, "hq" + i); }
   function leagueStep(i) { var E = LEAGUE[i]; if (i === 0) say(E.n + ": " + E.hi, function () { go(); }); else go(); function go() { var sp2 = E.n.lastIndexOf(" "); startTrainer({ n: E.n.slice(sp2 + 1), title: E.n.slice(0, sp2), team: E.team, bits: 500 + i * 250, win: E.win, league: i }, "lg" + i); } }
   /* 라이벌 루나: 내 시작 계열 다음 계열을 고름 */
+  var OILP = null;
+  function oilPos() { if (OILP) return OILP; for (var r = 0; r < 8 && !OILP; r++) for (var dy = -r; dy <= r && !OILP; dy++) for (var dx = -r; dx <= r && !OILP; dx++) { var x = 27 + dx, y = 65 + dy; if (MAP[y] && ".,".indexOf(MAP[y][x]) >= 0 && !solid(x, y)) OILP = [x, y]; } return OILP || (OILP = [27, 65]); }
+  function lightR() { var e = W.party.some(function (m) { return SP[m.id].t === "번개" && m.hp > 0; }); return W.bag.lamp ? (e ? 78 : 66) : e ? 30 : 13; }
+  function drawDark(ox, oy) {
+    var z = zoneAt(me.x, me.y); if (!z || !z.r || !z.r.cave) return;
+    var cx = me.px + 8 - ox, cy = me.py + 8 - oy, r = lightR() + Math.sin(T / 300) * (W.bag.lamp ? 1.5 : .8);
+    var gr = g.createRadialGradient(cx, cy, r * .55, cx, cy, r); gr.addColorStop(0, "rgba(4,3,12,0)"); gr.addColorStop(1, "rgba(4,3,12,.97)");
+    g.fillStyle = gr; g.fillRect(0, 0, 160, 144);
+    if (W.bag.lamp) { g.fillStyle = "rgba(255,200,90,.07)"; g.beginPath(); g.arc(cx, cy, r * .6, 0, 6.283); g.fill(); }
+    else if (r > 20) { g.fillStyle = "rgba(255,230,90,.06)"; g.beginPath(); g.arc(cx, cy, r * .5, 0, 6.283); g.fill(); }
+  }
+  var WEPOCH = 2; /* 올리면 모든 계정의 월드 진행을 처음(남/여 고르기)부터 다시 시작 */
   var RV = null, GEAR = { x: 6, y: 46 };
   function toggleBike() { if (!W.bike) return; if (IN) { toast("건물 안에서는 탈 수 없어요"); return; } if (me.surf) { toast("물 위에서는 탈 수 없어요"); return; } me.bike = me.bike ? 0 : 1; toast(me.bike ? "🚲 자전거에 탔어요!" : "자전거에서 내렸어요"); hud(); }
   /* ---------- 이벤트 연출: "!" 표시 후 걸어오기/걸어가기 ---------- */
@@ -1151,7 +1169,7 @@
     var X = b.x * TS - ox, Y = b.y * TS - oy, w = b.w * TS, h = b.h * TS, R = ROOF[b.k];
     px(X, Y + h * .45, w, h * .55, "#fff4dc"); px(X, Y + h - 2, w, 2, "#c8b48a");
     px(X - 2, Y, w + 4, h * .5, R[0]); px(X - 2, Y + h * .5 - 3, w + 4, 3, R[1]); for (var i = 0; i < w; i += 6) px(X + i, Y + 3, 3, 2, "rgba(255,255,255,.35)");
-    var dx = b.door[0] * TS - ox, dy = b.door[1] * TS - oy; px(dx + 3, dy - 2, 10, 2, R[1]); px(dx + 3, dy, 10, 16, "#5a3a2a"); px(dx + 10, dy + 8, 2, 2, "#ffd23a");
+    var dx = b.door[0] * TS - ox, dy = b.door[1] * TS - oy; px(dx + 3, dy - 2, 10, 2, R[1]); if (doorOpen(b) || (DOOR && DOOR.b === b && DOOR.close != null)) { var oa = DOOR && DOOR.b === b && DOOR.close != null ? DOOR.close / 180 : 1; px(dx + 3, dy, 10, 16, "#1a1020"); px(dx + 3, dy, Math.round(10 * (1 - oa)) , 16, "#5a3a2a"); px(dx + 3 + 10 - 2, dy, 2, 16, "rgba(255,214,120,.35)"); } else { px(dx + 3, dy, 10, 16, "#5a3a2a"); px(dx + 10, dy + 8, 2, 2, "#ffd23a"); }
     for (var k = 0; k < b.w; k++) { var wx = (b.x + k) * TS - ox; if (b.x + k === b.door[0]) continue; if (k % 2 === 0) { px(wx + 4, Y + h * .55 + 3, 8, 7, "#8ad0ff"); px(wx + 4, Y + h * .55 + 3, 8, 1, "#5a6290"); } }
     /* 지붕 표식 */
     var cx = X + w / 2, cy = Y + h * .22;
@@ -1226,7 +1244,7 @@
     LEGS.forEach(function (lg, i) { if (legState(lg) !== "here") { if (legState(lg) === "hide" && Math.floor(T / 600) % 3 === 0) { var X0 = lg.x * TS - ox, Y0 = lg.y * TS - oy; px(X0 + 7, Y0 + 6, 2, 2, "#ffffff"); } return; } var X = lg.x * TS - ox, Y = lg.y * TS - oy, bob = Math.sin(T / 300) * 1.5; if (X < -24 || Y < -24 || X > 170 || Y > 154) return;
       g.globalAlpha = .35 + .2 * Math.sin(T / 250); g.fillStyle = SP[legSp(i)].pal.c; g.beginPath(); g.ellipse(X + 8, Y + 14, 9, 3, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; g.drawImage(spriteOf(legSp(i)), X, Y - 4 + bob, 16, 16);
       for (var k = 0; k < 3; k++) { var a = T / 500 + k * 2.09; px(X + 8 + Math.cos(a) * 10, Y + 4 + Math.sin(a) * 6, 1, 1, "#ffffff"); } });
-    drawWorld2(ox, oy);
+    drawWorld2(ox, oy); drawDark(ox, oy);
   }
   function drawFolAt(ox, oy) { var fm = favMon(); (function () { if (!fm || (fol.x === me.x && fol.y === me.y)) return; var X = fol.px - ox, Y = fol.py - oy, hop = me.moving ? Math.abs(Math.sin(me.anim * Math.PI)) * 2 : Math.abs(Math.sin(T / 400)) * .8;
       px(X + 3, Y + 13, 10, 2, "rgba(0,0,0,.18)"); g.save(); g.translate(X + 8, Y + 15 - hop); if (fol.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(fm.id), -7, -14, 14, 14); g.restore();
@@ -1240,6 +1258,7 @@
     else if (me.bike) drawBiker(me.px - ox, me.py - oy, me.dir, fr, L);
     else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin, W.sex === "f");
     if (fol.py > me.py && !me.surf) drawFol();
+    if (!W.bag.oil && !W.bag.lamp) { var oq = oilPos(), oX = oq[0] * TS - ox, oY = oq[1] * TS - oy; if (oX > -16 && oY > -16 && oX < 176 && oY < 160 && Math.floor(T / 400) % 3) { px(oX + 6, oY + 6, 4, 5, "#ffe27a"); px(oX + 7, oY + 4, 2, 2, "#c89a3a"); px(oX + 3, oY + 3, 1, 1, "#fff6c0"); px(oX + 12, oY + 5, 1, 1, "#fff6c0"); } }
     if (!W.bag.gear && !W.bike) { var gX = GEAR.x * TS - ox, gY = GEAR.y * TS - oy; if (gX > -16 && gY > -16 && gX < 176 && gY < 160 && Math.floor(T / 350) % 3) { px(gX + 6, gY + 6, 4, 4, "#ffd23a"); px(gX + 7, gY + 4, 2, 8, "#fff6a0"); px(gX + 4, gY + 7, 8, 2, "#fff6a0"); } }
     if (RV) drawPerson((RV.px != null ? RV.px : RV.x * TS) - ox, (RV.py != null ? RV.py : RV.y * TS) - oy - 2, RV.dir || "d", walkFrame(RV), "#2a3a8a", "#ff7a3d", null, 1);
     drawBang(ox, oy);
@@ -1275,9 +1294,27 @@
   }
   function capsule(x, y, wob) { g.save(); g.translate(x, y); g.rotate(wob * .12); px(-5, -5, 10, 5, "#ff4f8b"); px(-5, 0, 10, 5, "#ffffff"); px(-5, -1, 10, 2, "#1a1530"); px(-2, -2, 4, 4, "#1a1530"); px(-1, -1, 2, 2, "#c6f04a"); g.restore(); }
 
+  /* 문 열고 걸어 들어가기/나오기, 화면 어두워졌다 밝아지기 */
+  var DOOR = null, FADE = null;
+  function slide(fx, fy, b, then, wait) { me.px = fx; me.py = fy; me.moving = 1; me.step++; DOOR = { b: b, then: then, wait: wait || 0, half: 0 }; }
+  function doorTick(dt) {
+    if (DOOR.wait > 0) { DOOR.wait -= dt; me.moving = 0; return; }
+    var tx = me.x * TS, ty = me.y * TS, sp = dt * .06; me.moving = 1;
+    me.px += Math.sign(tx - me.px) * Math.min(sp, Math.abs(tx - me.px)); me.py += Math.sign(ty - me.py) * Math.min(sp, Math.abs(ty - me.py));
+    if (!DOOR.half && Math.abs(ty - me.py) + Math.abs(tx - me.px) < 8) { DOOR.half = 1; me.step++; }
+    if (me.px === tx && me.py === ty) { me.moving = 0; var f = DOOR.then, b = DOOR.b; DOOR = { b: b, close: 180 }; if (f) f(); }
+  }
+  function fade(b, mid, dur) { FADE = { b: b, t: 0, mid: mid, d: dur || 260, done: 0 }; }
+  function fadeTick(dt) { FADE.t += dt; if (!FADE.done && FADE.t >= FADE.d) { FADE.done = 1; var m = FADE.mid; m(); } if (FADE.t >= FADE.d * 2) FADE = null; }
+  function doorOpen(b) { return (DOOR && DOOR.b === b && !DOOR.close) || (FADE && FADE.b === b && !FADE.done); }
+  function fadeDraw() { if (!FADE) return; var a = FADE.t < FADE.d ? FADE.t / FADE.d : 1 - (FADE.t - FADE.d) / FADE.d; g.fillStyle = "rgba(8,6,20," + Math.max(0, Math.min(1, a)).toFixed(3) + ")"; g.fillRect(0, 0, 160, 144); }
   function loop(ts) {
     if (!ON) return; var dt = Math.min(50, ts - (last || ts)); last = ts; T = ts;
-    if (CUT && !BT && !Q.length && !MENU) cutTick(dt);
+    if (FADE) fadeTick(dt);
+    if (DOOR && DOOR.close != null) { DOOR.close -= dt; if (DOOR.close <= 0) DOOR = null; }
+    if (DOOR && DOOR.close == null) { if (!FADE || FADE.done) doorTick(dt); }
+    else if (FADE) {}
+    else if (CUT && !BT && !Q.length && !MENU) cutTick(dt);
     else if (!BT && !Q.length && !MENU) {
       if (me.moving) {
         var tx = me.x * TS, ty = me.y * TS, sp = dt * (me.bike ? .17 : .085); me.anim = (me.anim || 0) + dt / 260;
@@ -1287,7 +1324,7 @@
       } else if (held && T >= (me.turnT || 0)) tryStep(held);
     }
     g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
-    if (BT) drawBattle(); else drawWorld();
+    if (BT) drawBattle(); else { drawWorld(); fadeDraw(); }
     requestAnimationFrame(loop);
   }
 
@@ -1425,7 +1462,7 @@
   function open() {
     BYT = window.BYT; var S = BYT && BYT.S; if (!S || S.blank) return false;
     if (!root) { buildMap(); buildDom(); }
-    if (!S.world || !S.world.party) { S.world = newWorld(S.mon && S.mon.sp); W = S.world; ON = true; root.classList.add("on"); place(); fixPos(); hud(); save();
+    if (!S.world || !S.world.party || S.world.we !== WEPOCH) { S.world = newWorld(S.mon && S.mon.sp); W = S.world; ON = true; root.classList.add("on"); place(); fixPos(); hud(); save();
       say(["바이트링 랜드의 월드에 온 걸 환영해!", "새싹마을 위쪽 하얀 지붕 건물이 바이트링 연구소야.", "단비 박사님이 기다리고 계셔. 첫 바이트링을 받으러 가 보자!"]);
     } else { W = S.world; if (W.mapv !== 2) { W.mapv = 2; W.x = 14; W.y = 87; W.dir = "u"; W.heal = null; W.beaten = {}; W.vis = ["t0"]; W.rv = {}; W.leg = {}; W.startLi = SP[W.party[0].id].li; setTimeout(function () { say(["섬이 훨씬 넓어졌어요! 마을 10곳과 체육관 8곳이 생겼어요.", "지금까지 모은 바이트링과 배지는 그대로예요. 새싹마을에서 다시 출발해요."]); }, 300); }
       var BMIG = {"물결 배지": "수성 배지", "번쩍 배지": "금성 배지", "새싹 배지": "지구 배지", "바위 배지": "화성 배지", "불꽃 배지": "목성 배지", "구름 배지": "토성 배지", "달빛 배지": "천왕성 배지", "그림자 배지": "해왕성 배지"}; W.badges = (W.badges || []).map(function (b) { return BMIG[b] || b; }); W.vis = W.vis || ["t0"]; W.rv = W.rv || {}; W.bag = W.bag || { cap: 0, pot: 0 }; W.beaten = W.beaten || {}; W.seen = W.seen || []; W.caught = W.caught || []; W.badges = W.badges || []; W.box = W.box || []; ON = true; root.classList.add("on"); place(); fixPos(); hud(); }
@@ -1440,5 +1477,5 @@
   }
   function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; folReset(); me.surf = MAP[me.y] && MAP[me.y][me.x] === "W" ? 1 : 0; lastArea = area(me.x, me.y); ui.wArea.textContent = lastArea; }
   function close() { if (!root) return; if (LK.B) { lkSend({ k: "c", to: LK.B.op, key: "r" + LK.B.r, c: { k: "quit" } }); W.party = LK.B.real; LK.B = null; BT = null; boxes(); } lkLeave(); save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
-  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU, RV: RV, CUT: CUT }; }, _bld: function () { return BLD; }, _in: function (k, id) { var b = BLD.filter(function (q) { return q.k === k && (!id || q.id === id); })[0]; if (b) { me.x = b.door[0]; me.y = b.door[1] + 1; enterInside(b); } return !!b; }, _IN: function () { return IN; }, _wild: function (ri) { var r = ROUTES[ri || 0]; startWild({ lv: r.lv, pool: pool(r.wild) }); }, _go: function (x, y) { if (IN) IN = null; me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; folReset(); arriveQuiet(); }, _map: function () { return MAP; }, _towns: TOWNS, _routes: ROUTES, _npc: function () { return NPC; }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
+  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU, RV: RV, CUT: CUT }; }, _bld: function () { return BLD; }, _oil: function () { return oilPos(); }, _in: function (k, id) { var b = BLD.filter(function (q) { return q.k === k && (!id || q.id === id); })[0]; if (b) { me.x = b.door[0]; me.y = b.door[1] + 1; enterInside(b); } return !!b; }, _IN: function () { return IN; }, _wild: function (ri) { var r = ROUTES[ri || 0]; startWild({ lv: r.lv, pool: pool(r.wild) }); }, _go: function (x, y) { if (IN) IN = null; me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; folReset(); arriveQuiet(); }, _map: function () { return MAP; }, _towns: TOWNS, _routes: ROUTES, _npc: function () { return NPC; }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
 })();
