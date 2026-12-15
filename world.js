@@ -504,7 +504,7 @@
   function say(lines, then) { lines = [].concat(lines); lines.forEach(function (l, i) { Q.push({ t: l, f: i === lines.length - 1 ? then : null }); }); showText(); }
   function showText() { if (!Q.length) { ui.wText.hidden = true; return; } ui.wText.hidden = false; ui.wText.textContent = Q[0].t; ui.wMenu.hidden = true; }
   function press(k) {
-    if (!ON || CUT || DOOR || FADE) return;
+    if (!ON || CUT || DOOR || FADE || ENC) return;
     if (BT && BT.lock && T < BT.lock) return;
     if (Q.length) { if (k === "A" || k === "B") { var q = Q.shift(); showText(); if (q.f) q.f(); if (!Q.length && !MENU && BT) battleMenu(); else if (!Q.length && MENU) drawMenu(); } return; }
     if (MENU) { if (k === "A") { var it = MENU.items[MENU.sel]; if (it && !it.dis && it.f) it.f(); } else if (k === "B" && MENU.back) MENU.back(); return; }
@@ -526,7 +526,7 @@
   /* ---------- 걷기 ---------- */
   var DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
   function tryStep(d) {
-    if (CUT || DOOR || FADE) return;
+    if (CUT || DOOR || FADE || ENC) return;
     if (IN) { me.dir = d; var ix = me.x + DV[d][0], iy = me.y + DV[d][1]; if (inSolid(ix, iy)) return; fol.x = me.x; fol.y = me.y; fol.dir = d; me.x = ix; me.y = iy; me.moving = 1; me.step++; return; }
     me.dir = d; var nx = me.x + DV[d][0], ny = me.y + DV[d][1];
     if (MAP[ny] && MAP[ny][nx] === "D") { var db = bld(nx, ny - 1) || bld(nx, ny); me.x = nx; me.y = ny; held = null; slide(me.px, me.py, db, function () { me.px = nx * TS; me.py = ny * TS; enterDoor(db); }, 120); return; }
@@ -963,8 +963,9 @@
   function lead() { for (var i = 0; i < W.party.length; i++) if (W.party[i].hp > 0) return i; return -1; }
   function startWild(z) {
     var lv = rnd(z.lv[0], z.lv[1]), id = evolveFor(wildPick(z), lv); var m = mk(id, lv);
-    seeDex(id); beginBattle({ wild: 1, foes: [m], n: "야생" });
-    say(["앗! 야생 " + SP[id].n + josa(SP[id].n, "이", "가") + " 튀어나왔다!", "가랏, " + nm(W.party[BT.me]) + "!"]);
+    held = null; me.moving = 0; ENC = { t: T, x: me.x, y: me.y, leg: 0, then: function () {
+      seeDex(id); beginBattle({ wild: 1, foes: [m], n: "야생" }); BT.intro = 1;
+      say(["앗! 야생 " + SP[id].n + josa(SP[id].n, "이", "가") + " 튀어나왔다!", "가랏, " + nm(W.party[BT.me]) + "!"]); } };
   }
   function startLegend(L) {
     var id = legSp(LEGS.indexOf(L)), m = mk(id, L.lv); seeDex(id);
@@ -1365,7 +1366,7 @@
       else { var sh = Math.floor((ct - 400) / 650), wob = sh < BT.catchA.shakes ? Math.sin((ct - 400) / 80) * 3 : 0; capsule(118, 56, wob); }
     } else if (f.hp > 0) {
       var blink = hitF && fx.side === "me" && Math.floor(hitE / 70) % 2;
-      var fz = SP[f.id].legend ? 60 : 48; if (!blink) g.drawImage(spriteOf(f.id), fX - (fz - 48) / 2 + (hitF && fx.side === "me" ? Math.round(5 * Math.max(0, 1 - hitE / 300)) : 0) - lungeOf("foe"), fY - (fz - 48) + Math.sin(T / 400) * 1.2, fz, fz);
+      var fz = SP[f.id].legend ? 60 : 48, sil = BT.intro && t < 760, hop = BT.intro && t >= 760 && t < 1060 ? -Math.sin((t - 760) / 300 * Math.PI) * 6 : 0; if (!blink) g.drawImage(sil ? silhouette(f.id) : spriteOf(f.id), fX - (fz - 48) / 2 + (hitF && fx.side === "me" ? Math.round(5 * Math.max(0, 1 - hitE / 300)) : 0) - lungeOf("foe"), fY - (fz - 48) + Math.sin(T / 400) * 1.2 + hop, fz, fz);
     }
     /* 내 바이트링 */
     var mX = 14 - (1 - slide) * 80, mY = 74;
@@ -1373,6 +1374,12 @@
     if (fx && fx.k === "buff" && T - fx.t < 700) { var bxp = fx.side === "me" ? 42 : 118, byp = fx.side === "me" ? 100 : 42; for (var i = 0; i < 6; i++) { var a = i + (T - fx.t) / 120; px(bxp + Math.cos(a) * 16, byp - (T - fx.t) / 30 + Math.sin(a) * 4, 2, 2, "#ff4f5a"); } }
     if (hitF && fx.k === "hit") { var hx2 = fx.side === "me" ? 118 : 42, hy2 = fx.side === "me" ? 42 : 100, k = (T - fx.t) / 500; for (var j = 0; j < 8; j++) { var an = j * .785; px(hx2 + Math.cos(an) * k * 22, hy2 + Math.sin(an) * k * 22, 3, 3, j % 2 ? "#ffd23a" : "#ffffff"); } }
     if (fx && fx.k === "atk") skillFx(fx);
+    if (BT.intro) { /* 줄무늬가 걷히고, 그림자였던 바이트링이 번쩍 드러남 */
+      if (t < 420) { var rows2 = 18, h2 = 144 / rows2; for (var r2 = 0; r2 < rows2; r2++) { var k2 = Math.max(0, 1 - Math.max(0, t - (r2 % 3) * 40) / 300), w2 = Math.round(160 * k2); g.fillStyle = "#0b0818"; g.fillRect(r2 % 2 === 0 ? 160 - w2 : 0, r2 * h2, w2, h2 + .5); } }
+      if (t >= 760 && t < 1000) { g.globalAlpha = 1 - (t - 760) / 240; g.fillStyle = "#ffffff"; g.fillRect(0, 0, 160, 144); g.globalAlpha = 1; }
+      if (t >= 760 && t < 1300) { var pq = (t - 760) / 540; for (var s2 = 0; s2 < 10; s2++) { var an2 = s2 * .628 + pq * 2; starAt(118 + Math.cos(an2) * (10 + pq * 26), 42 + Math.sin(an2) * (8 + pq * 18), 2.6 * (1 - pq) + .6, s2 % 2 ? "#ffd23a" : "#ffffff", 1 - pq, an2); } }
+      if (t > 1400) BT.intro = 0;
+    }
     if (fx && fx.k === "evo" && T - fx.t < 1400) { g.fillStyle = "rgba(255,255,255," + (1 - (T - fx.t) / 1400) + ")"; g.fillRect(0, 0, 160, 144); }
   }
   /* ---------- 기술 이펙트: 돌진 → 속성별 기술 → 맞는 순간(체력 감소·숫자·흔들림) ---------- */
@@ -1435,6 +1442,28 @@
   }
   function capsule(x, y, wob) { g.save(); g.translate(x, y); g.rotate(wob * .12); px(-5, -5, 10, 5, "#ff4f8b"); px(-5, 0, 10, 5, "#ffffff"); px(-5, -1, 10, 2, "#1a1530"); px(-2, -2, 4, 4, "#1a1530"); px(-1, -1, 2, 2, "#c6f04a"); g.restore(); }
 
+  /* ---------- 야생 등장 연출: 풀숲 흔들림 + ! → 번쩍 두 번 → 데이터 줄무늬가 화면을 덮음 ---------- */
+  var ENC = null, ENC_T = 1250;
+  function encDraw() {
+    if (!ENC) return; var e = T - ENC.t;
+    var ox = Math.max(0, Math.min(MW * TS - 160, Math.round(me.px + 8 - 80))), oy = Math.max(0, Math.min(MH * TS - 144, Math.round(me.py + 8 - 76)));
+    var X = me.px - ox, Y = me.py - oy;
+    if (e < 420) { /* 풀잎이 튀고 머리 위에 ! */
+      for (var i = 0; i < 6; i++) { var an = -Math.PI / 2 + (i - 2.5) * .45, d = Math.min(1, e / 300) * 12; px(X + 8 + Math.cos(an) * d, Y + 12 + Math.sin(an) * d + (e / 300) * (e / 300) * 6, 2, 2, i % 2 ? "#7ad85a" : "#3f9a3a"); }
+      var by = Y - 14 - Math.max(0, 4 - e / 40); px(X + 3, by, 10, 11, "#ffffff"); px(X + 3, by, 10, 1, "#1a1030"); px(X + 3, by + 10, 10, 1, "#1a1030"); px(X + 3, by, 1, 11, "#1a1030"); px(X + 12, by, 1, 11, "#1a1030"); px(X + 7, by + 2, 2, 5, "#ff4f5a"); px(X + 7, by + 8, 2, 1, "#ff4f5a");
+    }
+    if (e > 380 && e < 700) { var f = Math.floor((e - 380) / 80); if (f % 2 === 0) { g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(0, 0, 160, 144); } }
+    if (e > 660) {
+      var q = Math.min(1, (e - 660) / 480), rows = 18, h = 144 / rows;
+      for (var r = 0; r < rows; r++) {
+        var start = (r % 3) * .12 + (r % 2) * .05, k = Math.max(0, Math.min(1, (q - start) / (1 - .3))), w = Math.round(160 * k), left = r % 2 === 0;
+        g.fillStyle = "#0b0818"; g.fillRect(left ? 0 : 160 - w, r * h, w, h + .5);
+        if (k > 0 && k < 1) { var ex = left ? w : 160 - w; g.fillStyle = r % 3 ? "#7ad8ff" : "#c6f04a"; g.fillRect(ex - (left ? 3 : 0), r * h + 1, 3, h - 2); for (var b = 0; b < 3; b++) { var bx = ex + (left ? -1 : 1) * (6 + b * 7 + ((r * 7 + b * 13 + Math.floor(e / 40)) % 5)); px(bx, r * h + 2 + b % 2 * 2, 2, 2, b % 2 ? "#ffffff" : "#7ad8ff"); } }
+      }
+      if (q >= 1) { g.fillStyle = "#0b0818"; g.fillRect(0, 0, 160, 144); }
+    }
+  }
+  function silhouette(id) { var k = "sil" + id; if (SCACHE[k]) return SCACHE[k]; var c = document.createElement("canvas"); c.width = c.height = 16; var x = c.getContext("2d"); x.drawImage(spriteOf(id), 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#1a1030"; x.fillRect(0, 0, 16, 16); return SCACHE[k] = c; }
   /* 문 열고 걸어 들어가기/나오기, 화면 어두워졌다 밝아지기 */
   var DOOR = null, FADE = null;
   function slide(fx, fy, b, then, wait) { me.px = fx; me.py = fy; me.moving = 1; me.step++; DOOR = { b: b, then: then, wait: wait || 0, half: 0 }; }
@@ -1451,10 +1480,12 @@
   function fadeDraw() { if (!FADE) return; var a = FADE.t < FADE.d ? FADE.t / FADE.d : 1 - (FADE.t - FADE.d) / FADE.d; g.fillStyle = "rgba(8,6,20," + Math.max(0, Math.min(1, a)).toFixed(3) + ")"; g.fillRect(0, 0, 160, 144); }
   function loop(ts) {
     if (!ON) return; var dt = Math.min(50, ts - (last || ts)); last = ts; T = ts;
+    if (ENC && T - ENC.t > ENC_T) { var ef = ENC.then; ENC = null; ef(); }
     if (FADE) fadeTick(dt);
     if (DOOR && DOOR.close != null) { DOOR.close -= dt; if (DOOR.close <= 0) DOOR = null; }
     if (DOOR && DOOR.close == null) { if (!FADE || FADE.done) doorTick(dt); }
     else if (FADE) {}
+    else if (ENC) {}
     else if (CUT && !BT && !Q.length && !MENU) cutTick(dt);
     else if (!BT && !Q.length && !MENU) {
       if (me.moving) {
@@ -1465,7 +1496,7 @@
       } else if (held && T >= (me.turnT || 0)) tryStep(held);
     }
     g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
-    if (BT) { hpTick(dt); var shk = battleShake(); g.setTransform(2, 0, 0, 2, shk[0] * 2, shk[1] * 2); drawBattle(); } else { drawWorld(); fadeDraw(); }
+    if (BT) { hpTick(dt); var shk = battleShake(); g.setTransform(2, 0, 0, 2, shk[0] * 2, shk[1] * 2); drawBattle(); } else { drawWorld(); fadeDraw(); encDraw(); }
     requestAnimationFrame(loop);
   }
 
