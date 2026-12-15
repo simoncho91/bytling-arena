@@ -195,6 +195,11 @@
 
   /* ---------- 기술 ---------- */
   var TMV = { "불": ["불꽃 콩콩", "화르르 돌진"], "물": ["물방울 톡", "소용돌이 물대포"], "풀": ["새싹 화살", "숲의 회오리"], "번개": ["찌릿 스파크", "번개 낙하"], "비행": ["산들 날개", "돌풍 강타"], "바위": ["조약돌 튕기기", "바위 굴리기"], "요정": ["반짝 가루", "별빛 폭발"], "어둠": ["그림자 할퀴기", "어둠 덮치기"], "유령": ["으스스 장난", "유령 행진"] };
+  /* 기술 횟수: 센 기술일수록 적게. 바이트링센터·집 침대·기절 후 회복에서 다시 채워짐 */
+  function ppMax(mv) { return mv.buff ? 10 : mv.p >= 80 ? 5 : mv.p >= 50 ? 15 : mv.p >= 40 ? 30 : 99; }
+  function ppLeft(m, mv) { return ppMax(mv) - ((m.ppu || {})[mv.n] || 0); }
+  function usePP(m, mv) { if (mv.n === "몸부림") return; m.ppu = m.ppu || {}; m.ppu[mv.n] = (m.ppu[mv.n] || 0) + 1; }
+  var STRUGGLE = { n: "몸부림", p: 30, t: null };
   function movesOf(m) {
     var s = SP[m.id], t = TMV[s.t], out = [{ n: "들이받기", p: 40, t: null }, { n: t[0], p: 55, t: s.t }];
     if (m.lv >= 8) out.push({ n: "기합 넣기", p: 0, buff: 1 });
@@ -649,11 +654,11 @@
       var gi0 = Object.keys(GYMS).indexOf(b.id); if (W.badges.length < gi0 && W.badges.indexOf(G0.badge) < 0) { say("체육관 문에 쪽지가 붙어 있다. \"배지 " + gi0 + "개 이상인 도전자만 받습니다.\"", back); return; } }
     if (b.k === "league") { if (W.badges.length < 8) { say("바이트링 리그: 배지 8개를 모은 테이머만 들어올 수 있어요.", back); return; } if (!(W.rv || {}).r5) { back(); rivalStart(4); return; } }
     if (INNAME[b.k] || b.k === "gym") { fade(b, function () { enterInside(b); var ty = me.y; me.y = ty; slide(me.px, (ty + 1) * TS, null, null); me.dir = "u"; }); return; }
-    if (b.k === "heal") { say(["바이트링센터에 어서 오세요! 지친 바이트링을 맡아서 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("바이트링센터", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "2층 통신대결실", s: "다른 테이머와 대결", f: function () { lkEnter(back); } }, { n: "나가기", f: back }], back); }); return; }
+    if (b.k === "heal") { say(["바이트링센터에 어서 오세요! 지친 바이트링을 맡아서 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("바이트링센터", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "2층 통신대결실", s: "다른 테이머와 대결", f: function () { lkEnter(back); } }, { n: "나가기", f: back }], back); }); return; }
     if (b.k === "shop") { shopMenu(back); return; }
     if (b.k === "lab") { labVisit(back); return; }
     if (b.k === "nest") { nestVisit(back); return; }
-    if (b.k === "home") { say(["우리 집이다. 따뜻한 냄새가 난다.", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); back(); }); return; }
+    if (b.k === "home") { say(["우리 집이다. 따뜻한 냄새가 난다.", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); back(); }); return; }
     if (b.k === "gym") {
       var G = GYMS[b.id];
       if (W.badges.indexOf(G.badge) >= 0) { say(G.n + ": 또 왔구나! 네 바이트링들 정말 많이 컸네.", back); return; }
@@ -700,7 +705,7 @@
     var ret = function () { closeMenu(); hud(); };
     if (k === "heal") {
       if (!fl) { rows = ["##########", "#K......S#", "#P.CCCC..#", "#........#", "#X......X#", "#..R..R..#", "#........#", "####MM####"];
-        n(4, 1, { c: "#ffffff", hair: "#ff8ab0", girl: 1, f: function () { say(["간호사: 바이트링센터에 어서 오세요! 지친 바이트링을 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); }); } });
+        n(4, 1, { c: "#ffffff", hair: "#ff8ab0", girl: 1, f: function () { say(["간호사: 바이트링센터에 어서 오세요! 지친 바이트링을 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요! 또 오세요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); W.heal = [b.door[0], b.door[1] + 1]; save(); }); } });
         n(7, 5, { c: "#7cd05a", hair: "#2a1d18", talk: ["2층에 올라가면 다른 테이머랑 통신대결을 할 수 있대!"] });
         n(1, 4, { c: "#ffb04a", hair: "#6b3d1f", dir: "r", talk: ["왼쪽 위 컴퓨터로 보관함의 바이트링을 꺼낼 수 있어."] }); }
       else { rows = ["##########", "#.......s#", "#........#", "#..AAAA..#", "#........#", "#...X....#", "##########"];
@@ -715,7 +720,7 @@
       n(8, 4, { c: "#7ac0ff", hair: "#2a1d18", dir: "l", talk: ["조수: 박사님은 바이트링이 왜 진화하는지 연구하고 계셔."] });
     } else if (k === "home") {
       rows = ["########", "#KK.V.B#", "#......#", "#.TT...#", "#.TT...#", "#......#", "###MM###"];
-      n(5, 4, { c: "#ff9a6a", hair: "#6b3d1f", girl: 1, f: function () { say(["엄마: 어서 오렴! " + (W.name || "") + ", 조금 쉬었다 가렴.", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); save(); }); } });
+      n(5, 4, { c: "#ff9a6a", hair: "#6b3d1f", girl: 1, f: function () { say(["엄마: 어서 오렴! " + (W.name || "") + ", 조금 쉬었다 가렴.", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); save(); }); } });
     } else if (k === "nest") {
       rows = ["##########", "#K.......#", "#........#", "#FFFFFF..#", "#F,,,,F..#", "#F,,,,F..#", "#FFFFFF..#", "#........#", "####MM####"];
       n(4, 1, { c: "#c89a3a", hair: "#e8e8e8", f: function () { nestVisit(ret); } });
@@ -809,7 +814,7 @@
     }
     var b = IN.b;
     if (t === "P") { boxMenu(function () { closeMenu(); }); return; }
-    if (t === "B") { say(["포근한 침대다. 잠깐 누웠다…", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); save(); }); return; }
+    if (t === "B") { say(["포근한 침대다. 잠깐 누웠다…", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); save(); }); return; }
     if (t === "V") { say(pick(["텔레비전: \"오늘의 바이트링 뉴스! 별빛고원 리그에 새 도전자가 나타날까요?\"", "텔레비전: \"요리 시간! 오늘은 비트 쿠키를 구워 볼게요~\"", "텔레비전: \"검은버그단을 조심하세요! 돌담도시 주민 여러분…\""])); return; }
     if (t === "K") { say(b.k === "lab" ? pick(["《바이트링의 진화》 레벨이 오르면 모습이 바뀌는 아이가 있다.", "《알의 비밀》 같은 속성끼리 맡기면 알이 생긴다고 한다."]) : b.k === "hq" ? "《검은버그단 작전 일지》 …섬의 바이트링 데이터를 모두 빼돌린다…" : "책이 빼곡하게 꽂혀 있다."); return; }
     if (t === "Q") { if (!W.party.length) { var prof = IN.npc[0]; if (prof && prof.f) prof.f(); } else say("빈 캡슐 받침대다. 첫 바이트링들이 여기 있었다."); return; }
@@ -1037,7 +1042,7 @@
   function flyTo(t) { me.surf = 0; me.bike = 0; var hb = BLD.filter(function (b) { return b.k === "heal" && b.town === t.id; })[0]; me.x = hb ? hb.door[0] : t.cx; me.y = hb ? hb.door[1] + 1 : t.cy; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); me.flyT = T; lastArea = ""; arriveQuiet(); toast("휘익! " + t.n + "에 도착!"); save(); }
   function arriveQuiet() { var z = zoneAt(me.x, me.y); lastArea = z ? z.n : ""; ui.wArea.textContent = lastArea; }
   function beginBattle(o) {
-    var li = lead(); if (li < 0) { W.party.forEach(function (m) { m.hp = stats(m).hp; }); li = 0; }
+    var li = lead(); if (li < 0) { W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); li = 0; }
     BT = { wild: o.wild, foes: o.foes, fi: 0, me: li, n: o.n, tr: o.tr, tid: o.tid, t0: T, fx: null, buf: { me: 0, foe: 0 }, catchA: null, used: [li] };
     closeMenu(); held = null; boxes();
   }
@@ -1072,7 +1077,9 @@
   }
   function fightMenu() {
     var mv = movesOf(mine());
-    menu("기술을 고르세요", mv.map(function (m) { return { n: m.n, s: m.buff ? "공격력 올리기" : "위력 " + m.p + (m.t ? " · " + m.t : ""), f: function () { if (BT.link) { lkChoose({ k: "mv", i: mv.indexOf(m) }); return; } closeMenu(); turn({ k: "mv", mv: m }); } }; }).concat([{ n: "돌아가기", f: battleMenu }]), battleMenu);
+    var me0 = mine(), link = !!BT.link, items = mv.map(function (m) { var left = ppLeft(me0, m), mx = ppMax(m); return { n: m.n, s: (m.buff ? "공격력 올리기" : "위력 " + m.p + (m.t ? " · " + m.t : "")) + (link ? "" : " · 남은 " + Math.max(0, left) + "/" + mx), dis: !link && left <= 0, f: function () { if (BT.link) { lkChoose({ k: "mv", i: mv.indexOf(m) }); return; } closeMenu(); turn({ k: "mv", mv: m }); } }; });
+    if (!link && items.every(function (it) { return it.dis; })) items.unshift({ n: "몸부림", s: "기술을 다 써서 힘껏 버둥거린다 · 위력 30", f: function () { closeMenu(); turn({ k: "mv", mv: STRUGGLE }); } });
+    menu("기술을 고르세요", items.concat([{ n: "돌아가기", f: battleMenu }]), battleMenu);
   }
   var ITEMS = { cap: { n: "바이트캡슐", cap: 1 }, scap: { n: "슈퍼캡슐", cap: 1 }, pot: { n: "회복약", hp: 30 }, spot: { n: "고급 회복약", hp: 80 }, fpot: { n: "만능 회복약", hp: 99999 }, candy: { n: "경험치 사탕", exp: 250 } };
   function itemDesc(k) { var I = ITEMS[k]; return I.cap ? (k === "scap" ? "잡는 확률 1.8배" : "야생 바이트링을 잡아요") : I.hp ? (I.hp > 9999 ? "HP 모두 회복" : "HP +" + I.hp) : "경험치 +" + I.exp; }
@@ -1097,7 +1104,7 @@
     return { n: Math.max(1, Math.round(v)), crit: crit };
   }
   function act(side, mv, done) {
-    var a = side === "me" ? mine() : foe(), d = side === "me" ? foe() : mine(), lines = [nm(a) + "의 " + mv.n + "!"];
+    var a = side === "me" ? mine() : foe(), d = side === "me" ? foe() : mine(), lines = [nm(a) + "의 " + mv.n + "!"]; usePP(a, mv);
     if (mv.buff) { if (BT.buf[side] >= 3) lines.push("더 이상 오르지 않는다!"); else { BT.buf[side]++; lines.push(nm(a) + "의 공격력이 올라갔다!"); } BT.fx = { k: "buff", side: side, t: T }; say(lines, done); return; }
     if (Math.random() < .05) { lines.push("하지만 빗나갔다!"); say(lines, done); return; }
     var r = dmg(a, d, mv, BT.buf[side], 0), big = (mv.p || 0) >= 80, hitAt = big ? 760 : 480;
@@ -1107,7 +1114,7 @@
   }
   function foeAct(done) {
     var f = foe(); if (f.hp <= 0) { done(); return; }
-    var mv = movesOf(f); var pickM = BT.wild ? pick(mv) : mv.reduce(function (b, m) { return (m.p || 0) > (b.p || 0) ? m : b; }, mv[0]);
+    var mv = movesOf(f).filter(function (q) { return ppLeft(f, q) > 0; }); if (!mv.length) mv = [STRUGGLE]; var pickM = BT.wild ? pick(mv) : mv.reduce(function (b, m) { return (m.p || 0) > (b.p || 0) ? m : b; }, mv[0]);
     if (!BT.wild && Math.random() < .25) pickM = pick(mv);
     act("foe", pickM, done);
   }
@@ -1159,7 +1166,7 @@
   function meDown() {
     say(nm(mine()) + josa(nm(mine()), "은", "는") + " 지쳐 쓰러졌다!", function () {
       if (lead() < 0) {
-        say(["싸울 수 있는 바이트링이 없다…", "급히 마지막으로 들른 바이트링센터로 돌아갔다."], function () { var S = BYT.S; var lost = Math.floor(S.bits * .1); S.bits -= lost; W.party.forEach(function (m) { m.hp = stats(m).hp; }); me.surf = 0; me.bike = 0; IN = null; RV = null; me.x = W.heal[0]; me.y = W.heal[1]; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); endBattle(); arriveQuiet(); if (lost) toast(lost + " 비트를 잃었어요"); });
+        say(["싸울 수 있는 바이트링이 없다…", "급히 마지막으로 들른 바이트링센터로 돌아갔다."], function () { var S = BYT.S; var lost = Math.floor(S.bits * .1); S.bits -= lost; W.party.forEach(function (m) { m.hp = stats(m).hp; m.ppu = {}; }); me.surf = 0; me.bike = 0; IN = null; RV = null; me.x = W.heal[0]; me.y = W.heal[1]; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); endBattle(); arriveQuiet(); if (lost) toast(lost + " 비트를 잃었어요"); });
         return;
       }
       partyMenu(function (i) { bSwitch(i, true); }, null);
