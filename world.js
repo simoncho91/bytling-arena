@@ -55,7 +55,48 @@
     ["어둠", ["이끼그늘", "동굴군주"], "ghost", "horn", "#4a6a5a", [56, 60, 52, 44], [30], { cave: 1 }],
     /* 길을 막고 자는 거인 (깨움 피리 이벤트) */
     ["바위", ["쿨쿨거인"], "art", "none", "#5a7a8a", [120, 85, 70, 20], [], { pal: { o: "#1a2a30", m: "#5a7a8a", l: "#f0e0c0", a: "#3a5a6a", c: "#ffffff", e: "#1a1030", w: "#ffffff" },
-      art: ["........", "...oo...", "..oamo..", "..ommmoo", ".ommmmmm", ".ommommm", ".omoooom", "ommmmmmm", "ommmmmoo", "ommllllc", "omllllll", "omllllll", "omllllll", ".omlllll", "..oooooo", "...oo..."] }]
+      art: ["........", "...oo...", "..oamo..", "..ommmoo", ".ommmmmm", ".ommommm", ".omoooom", "ommmmmmm", "ommmmmoo", "ommllllc", "omllllll", "omllllll", "omllllll", ".omlllll", "..oooooo", "...oo..."] }],
+    /* ---------- 151종 확장 (12-15): 모두 오리지널 설계, 새 종은 여기 뒤에만 붙일 것 ---------- */
+    ["풀", ["도토링", "도토르", "참나무르"], "round", "leaf", "#b07a3a", [48, 50, 52, 38], [16, 34]],
+    ["물", ["몽실물개", "물개돌이", "빙하물개"], "wide", "whisker", "#9ac8e8", [58, 44, 50, 36], [18, 36]],
+    ["불", ["숯콩", "숯불곰", "화로곰"], "round", "roundear", "#6a4a3a", [52, 56, 44, 40], [17, 35]],
+    ["번개", ["플러기", "콘센토", "발전왕"], "square", "gear", "#e8e0c0", [44, 52, 44, 56], [18, 36]],
+    ["비행", ["참새콩", "바람참새", "회오리매"], "round", "beak", "#c89a6a", [40, 50, 36, 60], [12, 30]],
+    ["바위", ["조약알", "자갈껍질", "화강갑옷"], "egg", "shell", "#9a9a8a", [50, 46, 64, 24], [20, 38]],
+    ["요정", ["솜사탕이", "솜구름요", "솜꿈여왕"], "round", "cloudpuff", "#ffd0ea", [52, 40, 48, 46], [18, 36]],
+    ["어둠", ["밤나방", "그늘나방", "월식나방"], "round", "wing", "#4a3a6a", [40, 50, 38, 60], [14, 30]],
+    ["유령", ["쪽지령", "편지령", "우체령"], "ghost", "mask", "#f0f0e0", [42, 50, 40, 54], [20, 38]],
+    ["풀", ["꽃봉이", "꽃망울이", "만개꽃"], "drop", "petal", "#ff9ab0", [46, 48, 46, 46], [16, 34]],
+    ["물", ["물방개", "소용돌개", "심해왕개"], "wide", "shell", "#3a6a8a", [50, 52, 56, 34], [18, 36]],
+    ["불", ["성냥이", "횃불도사", "봉화장군"], "tall", "flame", "#e85a3a", [40, 60, 38, 54], [20, 38]],
+    ["번개", ["픽셀이", "비트볼", "메가바이트"], "square", "antenna", "#6ae0ff", [40, 50, 42, 60], [18, 36]],
+    ["바위", ["모래알", "모래성", "사막성주"], "wide", "spikes", "#e0c080", [54, 52, 58, 28], [20, 38]],
+    ["요정", ["방울별", "종소리", "축복종"], "drop", "ring", "#ffe07a", [48, 44, 48, 50], [18, 36]],
+    ["비행", ["연날개", "방패연", "하늘연"], "drop", "tail", "#ff6a6a", [42, 50, 40, 62], [16, 34]],
+    ["풀", ["이끼공", "이끼거북"], "wide", "shell", "#6a9a4a", [60, 42, 60, 26], [26]],
+    ["물", ["해파링", "해파리온"], "ghost", "none", "#b0e0ff", [48, 48, 46, 48], [24]],
+    ["불", ["고구마불", "군고구마"], "round", "sprout", "#c0603a", [56, 52, 48, 36], [24]],
+    ["번개", ["전구알", "샹들리에"], "egg", "ring", "#fff2a0", [46, 56, 42, 52], [26]],
+    ["비행", ["솜털씨", "민들레공"], "round", "cloudpuff", "#fff8d8", [40, 42, 40, 62], [22]],
+    ["바위", ["벽돌이", "성벽돌"], "square", "none", "#c06a4a", [56, 54, 66, 22], [28]],
+    ["요정", ["리본냥", "무도냥"], "round", "cat", "#ffc0e0", [48, 50, 44, 54], [26]],
+    ["어둠", ["먹물콩", "먹구름문어"], "wide", "tail", "#3a3a5a", [50, 56, 44, 46], [26]],
+    ["유령", ["빈깡통", "깡통령"], "square", "mask", "#a0a8b8", [50, 50, 56, 36], [28]],
+    ["물", ["조개콩", "진주조개"], "egg", "shell", "#f0d0c0", [44, 46, 66, 30], [26]],
+    ["풀", ["선인장콩", "사막선인"], "tall", "spikes", "#5aa04a", [52, 58, 52, 32], [28]],
+    ["불", ["화산토끼", "용암토끼"], "round", "bunny", "#ff7a4a", [44, 56, 40, 60], [26]],
+    ["번개", ["톱니벌", "기어벌"], "round", "gear", "#ffc93a", [40, 54, 38, 62], [22]],
+    ["비행", ["종이학", "천학"], "drop", "beak", "#ffffff", [44, 48, 42, 60], [28]],
+    ["바위", ["수정게", "결정게"], "wide", "claw", "#b0a0ff", [50, 58, 60, 30], [28]],
+    ["요정", ["꿈양", "구름양"], "round", "cloudpuff", "#f4eaff", [52, 42, 50, 44], [24]],
+    ["어둠", ["그믐여우", "칠흑여우"], "tall", "cat", "#4a3a7a", [42, 58, 38, 62], [30]],
+    ["유령", ["등불나방", "혼불나방"], "round", "wing", "#c0b0ff", [40, 52, 40, 60], [28]],
+    ["물", ["고래섬"], "wide", "fin", "#3a6ab0", [110, 60, 70, 30], []],
+    ["풀", ["고목할배"], "tall", "leaf", "#7a5a3a", [80, 60, 70, 20], []],
+    ["번개", ["서버골렘"], "square", "gear", "#8090a0", [70, 64, 72, 30], []],
+    ["요정", ["무지개새"], "drop", "wing", "#ff9ad5", [60, 60, 56, 70], []],
+    ["불", ["태양사자"], "round", "mane", "#ffb03a", [70, 72, 58, 66], []],
+    ["요정", ["기원의 비트"], "egg", "halo", "#ffffff", [100, 100, 100, 100], [], { legend: 1, myth: 1 }]
   ];
   var SP = {}, DEXO = [];
   LINES.forEach(function (L, li) {
@@ -110,6 +151,16 @@
     if (D === "fin") { put(7, top - 1, "a"); put(7, top - 2, "a"); put(6, top - 1, "a"); put(8 - rx - 1, cy, "a"); put(8 - rx - 1, cy + 1, "a"); }
     if (D === "flower") { put(7, top - 2, "a"); put(6, top - 1, "a"); put(7, top - 1, "c"); put(5, top - 2, "a"); put(6, top - 3, "a"); }
     if (D === "crystal") { put(ex, top - 1, "c"); put(ex, top - 2, "c"); put(ex - 1, top - 1, "c"); put(7, top - 1, "c"); put(7, top - 2, "c"); put(7, top - 3, "w"); }
+    if (D === "leaf") { put(7, top - 1, "a"); put(6, top - 2, "a"); put(5, top - 2, "a"); put(6, top - 1, "c"); if (lv) put(4, top - 3, "a"); if (lv > 1) { put(3, top - 3, "a"); put(5, top - 3, "c"); } }
+    if (D === "whisker") { put(8 - rx - 1, cy, "c"); put(8 - rx - 2, cy + 1, "c"); put(ex - 1, top, "m"); }
+    if (D === "shell") { for (var sq = 3; sq < 8; sq++) { put(sq, top, "a"); if (sq > 3 + (lv ? 0 : 1)) put(sq, top - 1, "a"); } put(6, top, "c"); put(4, top + 1, "a"); if (lv > 1) { put(7, top - 2, "c"); put(5, top - 2, "a"); } }
+    if (D === "cloudpuff") { put(5, top, "c"); put(6, top - 1, "c"); put(7, top - 1, "c"); put(4, top + 1, "c"); if (lv) { put(5, top - 1, "c"); put(3, top + 2, "c"); } if (lv > 1) { put(6, top - 2, "c"); put(2, top + 3, "c"); } }
+    if (D === "petal") { put(7, top - 1, "c"); put(5, top - 1, "a"); put(6, top - 2, "a"); put(4, top, "a"); put(6, top - 1, "a"); if (lv) put(7, top - 2, "a"); if (lv > 1) { put(3, top - 1, "a"); put(5, top - 3, "a"); } }
+    if (D === "spikes") { put(7, top - 1, "c"); put(7, top - 2, "c"); put(5, top, "c"); put(5, top - 1, "c"); put(3, top + 2, "c"); if (lv) put(2, top + 3, "c"); if (lv > 1) { put(7, top - 3, "c"); put(4, top, "c"); } }
+    if (D === "ring" || D === "halo") { var ry0 = top - 2 - (D === "halo" ? 1 : 0); put(4, ry0, "a"); put(5, ry0 - 1, "a"); put(6, ry0 - 1, "a"); put(7, ry0 - 1, "a"); put(5, ry0 + 1, "c"); put(6, ry0 + 1, "c"); put(7, ry0 + 1, "c"); if (D === "halo") { put(3, ry0, "c"); put(2, cy, "c"); put(1, cy - 2, "a"); } }
+    if (D === "tail") { put(8 - rx - 1, cy + 1, "a"); put(8 - rx - 2, cy, "a"); put(8 - rx - 2, cy - 1, "a"); if (lv) put(8 - rx - 3, cy - 2, "c"); if (lv > 1) put(8 - rx - 3, cy - 3, "a"); }
+    if (D === "gear") { put(6, top - 1, "a"); put(7, top - 1, "a"); put(5, top - 2, "a"); put(7, top - 2, "c"); put(6, top - 3, "a"); if (lv) put(4, top - 1, "a"); if (lv > 1) { put(4, top - 3, "a"); put(7, top - 4, "a"); } }
+    if (D === "mane") { for (var mk2 = 0; mk2 < 4; mk2++) put(8 - rx - 1, top + 1 + mk2 * 1.3, "a"); put(5, top - 1, "a"); put(7, top - 1, "a"); put(3, top, "a"); put(6, top - 1, "c"); }
     if (D === "egg") { }
     if (s.shape === "egg") { for (var zz = 0; zz < 8; zz += 2) put(zz, Math.round(cy + 1 + (zz % 4 ? 1 : 0)), "a"); }
     /* 배 무늬·발 */
@@ -132,6 +183,8 @@
       putL(15 - eX + 1, ey, "e"); putL(15 - eX + 1, ey + 1, "e"); putL(15 - eX, ey + 1, "e"); putL(15 - eX, ey, ang ? "e" : "w");
       if (ang) { putL(eX - 1, ey - 1, "o"); putL(15 - eX + 1, ey - 1, "o"); }
       putL(7, ey + 2, "o"); putL(8, ey + 2, "o"); if (sz > 0) { putL(6, ey + 2, "p"); putL(9, ey + 2, "p"); }
+      if (D === "beak") { putL(7, ey + 2, "a"); putL(8, ey + 2, "a"); putL(7, ey + 3, "c"); putL(8, ey + 3, "a"); }
+      if (D === "mask") { for (var mx2 = eX - 2; mx2 <= 15 - eX + 2; mx2++) if (g[ey - 1] && g[ey - 1][mx2] && g[ey - 1][mx2] !== "o") g[ey - 1][mx2] = "b"; }
     }
     var P = { m: main, b: dark, o: mix(main, "#120a24", .72), l: light, a: acc, c: mix(acc, "#ffffff", .55), e: "#1b1430", w: "#ffffff", p: "#ff8fb0" };
     if (s.shape === "ghost") P.l = mix(main, "#ffffff", .7);
@@ -163,6 +216,10 @@
   function W_(li) { return "w" + li + "_0"; }
   function evolveFor(id, lv) { var s = SP[id]; while (s && s.next && lv >= s.evoLv) { id = s.next; s = SP[id]; } return id; }
   function mkE(id, lv) { return mk(evolveFor(id, lv), lv); }
+  /* 151종 확장분 출현 장소: 길 이름 앞부분 → [줄 번호, 비중] */
+  var WILD2 = { "1번 길": [[29, 12], [33, 14], [36, 8], [45, 8]], "2번 길": [[30, 12], [39, 10], [49, 10], [54, 8], [38, 10]], "3번 길": [[44, 10], [57, 10], [47, 8], [51, 8], [64, 2]],
+    "4번 길": [[34, 12], [42, 10], [50, 10], [55, 8]], "달그림자": [[41, 10], [59, 8], [37, 8]], "5번 바닷길": [[46, 14], [63, 2]], "6번 길": [[31, 12], [40, 10], [56, 10], [67, 2]],
+    "7번 길": [[35, 10], [60, 10], [58, 10], [43, 8], [66, 2]], "8번 길": [[52, 10], [61, 10], [62, 10], [53, 8]], "승리의 길": [[32, 10], [48, 10], [65, 2]] };
   function pool(list) { return list.map(function (p) { return [W_(p[0]), p[1]]; }); }
   var TOWNS = [
     { id: "t0", n: "새싹마을", cx: 14, cy: 86, bio: "meadow", home: 1, lab: 1 },
@@ -198,6 +255,7 @@
     { n: "승리의 길", bio: "cave", cave: 1, pts: [[43, 12], [36, 12], [36, 20], [28, 20], [28, 10], [21, 10]], lv: [36, 42], gate: { f: .02, need: 8, who: "리그 경비원" }, wild: [[5, 12], [14, 12], [21, 6], [7, 10], [8, 10], [16, 10], [4, 10], [0, 8], [1, 8], [2, 8], [3, 8]],
       tr: [{ f: .3, n: "베테랑 한결", team: [[0, 38], [3, 38], [1, 39]], bits: 400, win: "역시 리그에 갈 만하군." }, { f: .7, n: "에이스 트레이너 유나", team: [[6, 39], [4, 40], [17, 40]], bits: 420, win: "사천왕도 넘을 수 있겠어!" }] }
   ];
+  ROUTES.forEach(function (r) { Object.keys(WILD2).forEach(function (k) { if (r.n.indexOf(k) === 0) r.wild = r.wild.concat(WILD2[k]); }); });
   var GYMS = {
     g1: { n: "수성 체육관 관장 해솔", planet: "수성", badge: "수성 배지", team: [[18, 9], [9, 10], [1, 12]], bits: 400, hi: "물 수(水) 자를 품은 수성 체육관에 온 걸 환영해. 물결은 부드럽지만 바위도 깎아내지. 준비됐어?", win: "훌륭해! 수성 배지를 줄게. 동쪽 시냇물길을 따라 번개항으로 가 봐." },
     g2: { n: "금성 체육관 관장 라온", planet: "금성", badge: "금성 배지", team: [[13, 14], [4, 15], [12, 16], [4, 18]], bits: 600, hi: "새벽하늘에 가장 밝게 번쩍이는 별, 금성! 내 번개를 피할 수 있겠어? 간다!", win: "졌다! 금성 배지는 네 거야. 북쪽 초록미로숲이 이제 열려." },
@@ -537,7 +595,9 @@
   }
   function labVisit(back) {
     if (!W.name) { say(["단비 박사: 어서 오렴! 나는 바이트링을 연구하는 단비 박사란다.", "먼저 너에 대해 알려 주겠니?"], function () { askWho(function () { labVisit(back); }); }); return; }
-    if (W.party.length) { var c = W.caught.length; say(["단비 박사: 오, 왔구나! 도감은 잘 채우고 있니?", "지금까지 " + c + "종을 잡았구나. " + (c >= DEXO.length ? "세상에, 전부 다 모았어! 네가 최고의 테이머야!" : c >= 20 ? "대단한걸! 섬 깊은 곳엔 아직 못 본 바이트링이 있을 거야." : "풀숲, 물 위, 동굴마다 사는 바이트링이 달라. 여기저기 다녀 보렴!")], back); return; }
+    if (W.party.length) { var c = W.caught.length; var myth = DEXO.filter(function (q) { return SP[q].myth; })[0];
+      if (myth && !W.myth && c >= DEXO.length - 1) { W.myth = 1; var mm = mk(myth, 50); (W.party.length < 6 ? W.party : W.box).push(mm); seeDex(myth); save(); say(["단비 박사: 세상에… 도감이 거의 다 찼구나!", "사실 연구소 깊은 곳에 아주 오래된 알이 하나 있었단다. 이 섬 모든 바이트링의 시작이라고 전해지는 알이야.", "너라면 이 아이를 맡겨도 되겠어.", "✨ 기원의 비트를 받았다!"], back); return; }
+      say(["단비 박사: 오, 왔구나! 도감은 잘 채우고 있니?", "지금까지 " + c + "종을 잡았구나. " + (c >= DEXO.length ? "세상에, 전부 다 모았어! 네가 최고의 테이머야!" : c >= 20 ? "대단한걸! 섬 깊은 곳엔 아직 못 본 바이트링이 있을 거야." : "풀숲, 물 위, 동굴마다 사는 바이트링이 달라. 여기저기 다녀 보렴!")], back); return; }
     say(["단비 박사: 자, " + W.name + "!", "이 섬에는 아직 아무도 모르는 바이트링이 " + DEXO.length + "종이나 살고 있어.", "네 첫 바이트링을 주려고 기다리고 있었단다.", "책상 위 캡슐 세 개 중에서 하나를 골라 보렴!"], function () { starterMenu(back); });
   }
   function starterMenu(back) {
