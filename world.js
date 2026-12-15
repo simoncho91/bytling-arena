@@ -142,7 +142,7 @@
     var s = SP[m.id], k = 1 + .22 * s.st, b = s.base;
     return { hp: Math.floor((b[0] * k * 2) * m.lv / 50) + m.lv + 10, atk: Math.floor((b[1] * k * 2) * m.lv / 50) + 5, def: Math.floor((b[2] * k * 2) * m.lv / 50) + 5, spd: Math.floor((b[3] * k * 2) * m.lv / 50) + 5 };
   }
-  function needExp(lv) { return Math.round(8 * lv * lv / 3 + 10); }
+  function needExp(lv) { return Math.round(1.5 * lv * lv + 10); }
   function mk(id, lv) { var m = { id: id, lv: lv, exp: 0, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }; m.hp = stats(m).hp; return m; }
   function nm(m) { return m.nick || SP[m.id].n; }
 
@@ -220,6 +220,9 @@
   /* ---------- 상태 ---------- */
   var W = null, ON = false, cv, g, root, ui = {}, T = 0, last = 0;
   var me = { x: 12, y: 72, dir: "d", px: 12 * TS, py: 72 * TS, moving: 0, step: 0 };
+  var fol = { x: 12, y: 73, px: 12 * TS, py: 73 * TS, dir: "u", heart: 0 };
+  function favMon() { if (!W || !W.party.length) return null; for (var i = 0; i < W.party.length; i++) if (W.party[i].uid === W.fav) return W.party[i]; return W.party[0]; }
+  function folReset() { fol.x = me.x; fol.y = me.y + 1; if (solid(fol.x, fol.y) || (MAP[fol.y] && MAP[fol.y][fol.x] === "D")) { fol.y = me.y; } fol.px = fol.x * TS; fol.py = fol.y * TS; fol.dir = me.dir; }
   var held = null, Q = [], BT = null, MENU = null, toastT = 0, lastArea = "";
   function newWorld(sp) {
     var start = { volti: "w4_0", toro: "w5_0", nimu: "w1_0", modak: "w0_0", ipsae: "w3_0", lumi: "w6_0", kkam: "w7_0", mong: "w8_0", gitto: "w2_0" }[sp] || "w0_0";
@@ -266,7 +269,7 @@
     + "#world.on{display:flex}#world .wtop{width:100%;max-width:560px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}#world .wtop b{font-size:18px}#world .wsp{flex:1}#world #wArea{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;font-size:13px}#world #wBits{font-size:13px;color:#c6f04a;font-weight:700}"
     + ".wbtn{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}.wbtn.lm{background:#c6f04a;color:#14227a;border-color:#c6f04a;font-weight:800}"
     + "#world .wstage{position:relative;width:100%;max-width:560px;aspect-ratio:160/144;border:4px solid #c6f04a;border-radius:16px;overflow:hidden;background:#000}#wcv{width:100%;height:100%;image-rendering:pixelated;display:block}"
-    + ".wbox{position:absolute;background:rgba(255,255,255,.95);color:#141a3a;border-radius:10px;padding:5px 9px;font-size:clamp(11px,3.2vw,15px);min-width:44%;box-shadow:0 3px 0 rgba(0,0,0,.25)}.wbox.foe{left:3%;top:4%}.wbox.mine{right:3%;top:52%}.wbox b{font-size:1.05em}.wbox .hp{height:7px;border-radius:9px;background:#dfe3f7;margin-top:3px;overflow:hidden}.wbox .hp i{display:block;height:100%;background:#5cc84a;transition:width .5s}.wbox .hp i.mid{background:#ffc93a}.wbox .hp i.low{background:#ff4f5a}.wbox small{color:#5a6290}.wbox .xp{height:3px;background:#dfe3f7;margin-top:2px}.wbox .xp i{display:block;height:100%;background:#5ec8ff}"
+    + ".wbox{position:absolute;background:rgba(255,255,255,.95);color:#141a3a;border-radius:10px;padding:5px 9px;font-size:clamp(11px,3.2vw,15px);min-width:44%;box-shadow:0 3px 0 rgba(0,0,0,.25)}.wbox.foe{left:3%;top:4%}.wbox.mine{right:3%;top:52%}.wbox b{font-size:1.05em}.wbox .hp{height:7px;border-radius:9px;background:#dfe3f7;margin-top:3px;overflow:hidden}.wbox .hp i{display:block;height:100%;background:#5cc84a;transition:width .5s}.wbox .hp i.mid{background:#ffc93a}.wbox .hp i.low{background:#ff4f5a}.wbox small{color:#5a6290}.wbox .xpr{display:flex;align-items:center;gap:5px;margin-top:3px}.wbox .xpr span{font-size:.7em;font-weight:800;color:#2f8fd6}.wbox .xpr small{font-size:.75em}.wbox .xp{flex:1;height:6px;border-radius:9px;background:#dfe3f7;overflow:hidden}.wbox .xp i{display:block;height:100%;background:#5ec8ff;transition:width .4s}"
     + ".wtoast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:rgba(11,16,48,.8);padding:4px 14px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}.wtoast.on{opacity:1}"
     + ".wtext{width:100%;max-width:560px;min-height:64px;background:#fff;color:#141a3a;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45;border:3px solid #14227a;box-shadow:0 4px 0 #0c1655;cursor:pointer;box-sizing:border-box}.wtext::after{content:' ▼';color:#ff4f8b;font-size:12px}"
     + ".wmenu{width:100%;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;border-radius:14px;padding:8px;box-sizing:border-box;color:#141a3a;max-height:46vh;overflow:auto}.wmenu.one{grid-template-columns:1fr}.wmenu h4{grid-column:1/-1;margin:2px 4px;font-size:14px;color:#5a6290}"
@@ -304,9 +307,10 @@
     me.dir = d; var nx = me.x + DV[d][0], ny = me.y + DV[d][1];
     if (MAP[ny] && MAP[ny][nx] === "D") { me.x = nx; me.y = ny; me.px = nx * TS; me.py = ny * TS; enterDoor(bld(nx, ny - 1) || bld(nx, ny)); return; }
     if (solid(nx, ny)) return;
+    fol.x = me.x; fol.y = me.y; fol.dir = d;
     me.x = nx; me.y = ny; me.moving = 1; me.step++;
   }
-  function nudge(d) { if (ON && !BT && !Q.length && !MENU && !me.moving) tryStep(d); }
+  function nudge(d) { if (!ON || BT || Q.length || MENU || me.moving) return; if (me.dir !== d) { me.dir = d; me.turnT = T + 150; return; } tryStep(d); }
   function arrive() {
     var a = area(me.y); if (a !== lastArea) { lastArea = a; ui.wArea.textContent = a; toast(a); save(); }
     var t = MAP[me.y][me.x];
@@ -316,6 +320,7 @@
   }
   function interact() {
     var v = DV[me.dir], fx = me.x + v[0], fy = me.y + v[1], n = npcAt(fx, fy);
+    var fm = favMon(); if (fm && fol.x === fx && fol.y === fy) { fol.heart = T + 1500; var hp = fm.hp / stats(fm).hp, k = nm(fm); say(hp < .3 ? k + josa(k, "은", "는") + " 지쳐 보인다… 회복소에 가자." : pick([k + josa(k, "은", "는") + " 기분이 좋아 보인다! ♥", k + josa(k, "이", "가") + " 몸을 비비며 다가왔다.", k + josa(k, "은", "는") + " 풀숲 쪽을 신나게 바라보고 있다.", k + josa(k, "이", "가") + " 폴짝 뛰었다!"])); return; }
     if (n) {
       if (n.trainer && !W.beaten[n.id]) { say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); return; }
       if (n.trainer) { say(n.trainer.n + ": " + n.trainer.win); return; }
@@ -327,7 +332,7 @@
     if (MAP[fy] && MAP[fy][fx] === "W") { say("맑은 물이 반짝이고 있다."); return; }
   }
   function enterDoor(b) {
-    var back = function () { me.y += 1; me.py = me.y * TS; me.dir = "d"; closeMenu(); hud(); };
+    var back = function () { me.y += 1; me.py = me.y * TS; me.dir = "d"; folReset(); closeMenu(); hud(); };
     if (!b) { back(); return; }
     if (b.k === "heal") { say(["회복소에 어서 오세요! 바이트링을 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("회복소", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "나가기", f: back }], back); }); return; }
     if (b.k === "shop") { shopMenu(back); return; }
@@ -341,7 +346,7 @@
   }
 
   /* ---------- 메뉴들 ---------- */
-  function mline(m) { var s = stats(m); return "Lv." + m.lv + " · HP " + m.hp + "/" + s.hp; }
+  function mline(m) { var s = stats(m); return "Lv." + m.lv + " · HP " + m.hp + "/" + s.hp + " · EXP " + m.exp + "/" + needExp(m.lv); }
   function partyMenu(onPick, back) {
     back = back || closeMenu;
     menu("파티 (" + W.party.length + "/6)", W.party.map(function (m, i) {
@@ -351,6 +356,7 @@
   function monMenu(i) {
     var m = W.party[i], s = stats(m), S0 = SP[m.id], nx = S0.next ? SP[S0.next].n + " (Lv." + S0.evoLv + ")" : "최종 모습";
     menu(nm(m) + " · " + S0.t + " · 공격 " + s.atk + " 방어 " + s.def + " 속도 " + s.spd + " · 다음 진화 " + nx, [
+      { n: (W.fav === m.uid || (!W.fav && i === 0)) ? "♥ 지금 따라다니는 최애" : "최애로 정하기 (뒤에서 따라다녀요)", dis: W.fav === m.uid || (!W.fav && i === 0), f: function () { W.fav = m.uid; save(); toast(nm(m) + josa(nm(m), "이", "가") + " 따라다녀요"); partyMenu(); } },
       { n: "맨 앞으로", dis: i === 0, f: function () { W.party.unshift(W.party.splice(i, 1)[0]); save(); partyMenu(); } },
       { n: "회복약 먹이기", s: W.bag.pot + "개", dis: !W.bag.pot || m.hp >= s.hp, f: function () { W.bag.pot--; m.hp = Math.min(s.hp, m.hp + 30); save(); partyMenu(); } },
       { n: "돌아가기", f: function () { partyMenu(); } }
@@ -408,7 +414,7 @@
     var bar = function (h, mx) { var p = Math.max(0, h / mx * 100); return '<div class="hp"><i class="' + (p < 25 ? "low" : p < 50 ? "mid" : "") + '" style="width:' + p + '%"></i></div>'; };
     ui.wFoe.hidden = false; ui.wMe.hidden = false;
     ui.wFoe.innerHTML = "<b>" + esc(nm(f)) + "</b> <small>Lv." + f.lv + " · " + SP[f.id].t + (BT.wild && W.caught.indexOf(f.id) >= 0 ? " · ●" : "") + "</small>" + bar(f.hp, fs.hp);
-    ui.wMe.innerHTML = "<b>" + esc(nm(m)) + "</b> <small>Lv." + m.lv + "</small>" + bar(m.hp, ms.hp) + "<small>" + Math.max(0, m.hp) + " / " + ms.hp + "</small>" + '<div class="xp"><i style="width:' + Math.min(100, m.exp / needExp(m.lv) * 100) + '%"></i></div>';
+    ui.wMe.innerHTML = "<b>" + esc(nm(m)) + "</b> <small>Lv." + m.lv + "</small>" + bar(m.hp, ms.hp) + "<small>HP " + Math.max(0, m.hp) + " / " + ms.hp + "</small>" + '<div class="xpr"><span>EXP</span><div class="xp"><i style="width:' + Math.min(100, m.exp / needExp(m.lv) * 100) + '%"></i></div><small>' + m.exp + "/" + needExp(m.lv) + "</small></div>";
   }
   function battleMenu() {
     if (!BT || Q.length) return;
@@ -471,13 +477,15 @@
     m.exp += n; var L = [nm(m) + josa(nm(m), "은", "는") + " 경험치 " + n + "을 얻었다!"];
     while (m.exp >= needExp(m.lv) && m.lv < 60) { var before = stats(m); m.exp -= needExp(m.lv); m.lv++; var aft = stats(m); m.hp += aft.hp - before.hp; L.push(nm(m) + josa(nm(m), "은", "는") + " 레벨 " + m.lv + josa(String(m.lv), "이", "가") + " 되었다!"); if (m.lv === 8) L.push("기합 넣기를 배웠다!"); if (m.lv === 18) L.push(TMV[SP[m.id].t][1] + josa(TMV[SP[m.id].t][1], "을", "를") + " 배웠다!"); }
     var s = SP[m.id]; if (s.next && m.lv >= s.evoLv) { var oldN = nm(m), was = !m.nick; L.push("어라…? " + oldN + "의 모습이…!"); m.id = s.next; m.hp = Math.min(stats(m).hp, m.hp + 10); seeDex(m.id); catchDex(m.id); L.push(oldN + josa(oldN, "은", "는") + " " + SP[m.id].n + josa(SP[m.id].n, "으로", "로") + " 진화했다!"); BT && (BT.fx = { k: "evo", t: T }); }
-    say(L, after);
+    boxes(); say(L, after);
   }
   function foeDown() {
-    var f = foe(), base = Math.round((SP[f.id].base.reduce(function (a, b) { return a + b; }, 0) / 4) * f.lv / 6 * (BT.wild ? 1 : 1.5));
+    var f = foe(), base = Math.round((SP[f.id].base.reduce(function (a, b) { return a + b; }, 0) / 4) * f.lv / 5 * (BT.wild ? 1 : 1.5));
     var m = mine();
     say(BT.wild ? "야생 " + nm(f) + josa(nm(f), "은", "는") + " 쓰러졌다!" : nm(f) + josa(nm(f), "은", "는") + " 쓰러졌다!", function () {
-      gainExp(m, base, function () {
+      var others = (BT.used || []).filter(function (i) { return i !== BT.me && W.party[i] && W.party[i].hp > 0; }).map(function (i) { return W.party[i]; });
+      var chain = function (k, done) { if (k >= others.length) { done(); return; } gainExp(others[k], Math.max(1, Math.round(base / 2)), function () { chain(k + 1, done); }); };
+      gainExp(m, base, function () { chain(0, function () {
         boxes();
         if (!BT.wild && BT.fi < BT.foes.length - 1) { BT.fi++; BT.buf.foe = 0; boxes(); say(BT.n + josa(BT.n, "은", "는") + " " + SP[foe().id].n + josa(SP[foe().id].n, "을", "를") + " 내보냈다!", battleMenu); return; }
         if (BT.wild) { if (BT.leg) { W.leg = W.leg || {}; W.leg[BT.leg] = Date.now() + 20 * 3600 * 1000; say(nm(f) + josa(nm(f), "은", "는") + " 빛이 되어 사라졌다… 내일 다시 나타날 것 같다.", endBattle); return; } endBattle(); return; }
@@ -485,13 +493,13 @@
         var L = [tr.n + josa(tr.n, "과", "와") + "의 승부에서 이겼다!", tr.n + ": " + tr.win, tr.bits + " 비트를 받았다!"];
         if (tr.badge && W.badges.indexOf(tr.badge) < 0) { W.badges.push(tr.badge); L.push(tr.badge + josa(tr.badge, "을", "를") + " 받았다! ✨"); }
         say(L, endBattle);
-      });
+      }); });
     });
   }
   function meDown() {
     say(nm(mine()) + josa(nm(mine()), "은", "는") + " 지쳐 쓰러졌다!", function () {
       if (lead() < 0) {
-        say(["싸울 수 있는 바이트링이 없다…", "급히 마지막으로 들른 회복소로 돌아갔다."], function () { var S = BYT.S; var lost = Math.floor(S.bits * .1); S.bits -= lost; W.party.forEach(function (m) { m.hp = stats(m).hp; }); me.x = W.heal[0]; me.y = W.heal[1]; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; endBattle(); if (lost) toast(lost + " 비트를 잃었어요"); });
+        say(["싸울 수 있는 바이트링이 없다…", "급히 마지막으로 들른 회복소로 돌아갔다."], function () { var S = BYT.S; var lost = Math.floor(S.bits * .1); S.bits -= lost; W.party.forEach(function (m) { m.hp = stats(m).hp; }); me.x = W.heal[0]; me.y = W.heal[1]; me.px = me.x * TS; me.py = me.y * TS; me.dir = "d"; folReset(); endBattle(); if (lost) toast(lost + " 비트를 잃었어요"); });
         return;
       }
       partyMenu(function (i) { bSwitch(i, true); }, null);
@@ -575,8 +583,13 @@
     LEGS.forEach(function (lg, i) { if (legState(lg) !== "here") { if (legState(lg) === "hide" && Math.floor(T / 600) % 3 === 0) { var X0 = lg.x * TS - ox, Y0 = lg.y * TS - oy; px(X0 + 7, Y0 + 6, 2, 2, "#ffffff"); } return; } var X = lg.x * TS - ox, Y = lg.y * TS - oy, bob = Math.sin(T / 300) * 1.5; if (X < -24 || Y < -24 || X > 170 || Y > 154) return;
       g.globalAlpha = .35 + .2 * Math.sin(T / 250); g.fillStyle = SP[legSp(i)].pal.c; g.beginPath(); g.ellipse(X + 8, Y + 14, 9, 3, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; g.drawImage(spriteOf(legSp(i)), X, Y - 4 + bob, 16, 16);
       for (var k = 0; k < 3; k++) { var a = T / 500 + k * 2.09; px(X + 8 + Math.cos(a) * 10, Y + 4 + Math.sin(a) * 6, 1, 1, "#ffffff"); } });
+    var fm = favMon(), drawFol = function () { if (!fm || (fol.x === me.x && fol.y === me.y)) return; var X = fol.px - ox, Y = fol.py - oy, hop = me.moving ? Math.abs(Math.sin(me.anim * Math.PI)) * 2 : Math.abs(Math.sin(T / 400)) * .8;
+      px(X + 3, Y + 13, 10, 2, "rgba(0,0,0,.18)"); g.save(); g.translate(X + 8, Y + 15 - hop); if (fol.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(fm.id), -7, -14, 14, 14); g.restore();
+      if (T < fol.heart) { var hy = Y - 6 - (1 - (fol.heart - T) / 1500) * 6; px(X + 6, hy, 2, 2, "#ff4f8b"); px(X + 9, hy, 2, 2, "#ff4f8b"); px(X + 5, hy + 1, 7, 2, "#ff4f8b"); px(X + 6, hy + 3, 5, 1, "#ff4f8b"); px(X + 7, hy + 4, 3, 1, "#ff4f8b"); } };
+    if (fol.py <= me.py) drawFol();
     var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
     drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin);
+    if (fol.py > me.py) drawFol();
     /* 풀숲 앞쪽 가리기 */
     if (MAP[me.y][me.x] === "," && !me.moving) { var X = me.px - ox, Y = me.py - oy; for (var i = 0; i < 4; i++) { var gx = X + 1 + i * 4; px(gx, Y + 11, 3, 4, "#2f9a2a"); px(gx + 1, Y + 9, 1, 3, "#3fb83a"); } }
   }
@@ -614,8 +627,9 @@
       if (me.moving) {
         var tx = me.x * TS, ty = me.y * TS, sp = dt * .085; me.anim = (me.anim || 0) + dt / 260;
         me.px += Math.sign(tx - me.px) * Math.min(sp, Math.abs(tx - me.px)); me.py += Math.sign(ty - me.py) * Math.min(sp, Math.abs(ty - me.py));
-        if (me.px === tx && me.py === ty) { me.moving = 0; arrive(); if (held && !BT && !Q.length && !MENU) tryStep(held); }
-      } else if (held) tryStep(held);
+        var fx2 = fol.x * TS, fy2 = fol.y * TS; fol.px += Math.sign(fx2 - fol.px) * Math.min(sp, Math.abs(fx2 - fol.px)); fol.py += Math.sign(fy2 - fol.py) * Math.min(sp, Math.abs(fy2 - fol.py));
+        if (me.px === tx && me.py === ty) { me.moving = 0; fol.px = fol.x * TS; fol.py = fol.y * TS; arrive(); if (held && !BT && !Q.length && !MENU) tryStep(held); }
+      } else if (held && T >= (me.turnT || 0)) tryStep(held);
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
     if (BT) drawBattle(); else drawWorld();
@@ -631,7 +645,7 @@
     } else { W = S.world; W.bag = W.bag || { cap: 0, pot: 0 }; W.beaten = W.beaten || {}; W.seen = W.seen || []; W.caught = W.caught || []; W.badges = W.badges || []; W.box = W.box || []; ON = true; root.classList.add("on"); place(); hud(); }
     window.WORLD.on = true; requestAnimationFrame(loop); return true;
   }
-  function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; lastArea = area(me.y); ui.wArea.textContent = lastArea; }
+  function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; folReset(); lastArea = area(me.y); ui.wArea.textContent = lastArea; }
   function close() { if (!root) return; save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
   window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (r) { startWild(WILD[r || "r1"]); }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
 })();
