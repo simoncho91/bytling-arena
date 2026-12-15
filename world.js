@@ -417,7 +417,7 @@
   function say(lines, then) { lines = [].concat(lines); lines.forEach(function (l, i) { Q.push({ t: l, f: i === lines.length - 1 ? then : null }); }); showText(); }
   function showText() { if (!Q.length) { ui.wText.hidden = true; return; } ui.wText.hidden = false; ui.wText.textContent = Q[0].t; ui.wMenu.hidden = true; }
   function press(k) {
-    if (!ON) return;
+    if (!ON || CUT) return;
     if (Q.length) { if (k === "A" || k === "B") { var q = Q.shift(); showText(); if (q.f) q.f(); if (!Q.length && !MENU && BT) battleMenu(); else if (!Q.length && MENU) drawMenu(); } return; }
     if (MENU) { if (k === "A") { var it = MENU.items[MENU.sel]; if (it && !it.dis && it.f) it.f(); } else if (k === "B" && MENU.back) MENU.back(); return; }
     if (BT) return;
@@ -438,6 +438,7 @@
   /* ---------- 걷기 ---------- */
   var DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
   function tryStep(d) {
+    if (CUT) return;
     me.dir = d; var nx = me.x + DV[d][0], ny = me.y + DV[d][1];
     if (MAP[ny] && MAP[ny][nx] === "D") { me.x = nx; me.y = ny; me.px = nx * TS; me.py = ny * TS; enterDoor(bld(nx, ny - 1) || bld(nx, ny)); return; }
     if (MAP[ny] && MAP[ny][nx] === "W" && !me.surf) {
@@ -446,12 +447,12 @@
       me.surf = 1; toast(nm(swimmer()) + josa(nm(swimmer()), "을", "를") + " 타고 물결타기!");
     }
     if (solid(nx, ny)) return;
-    if (!W.party.length) { var zz = zoneAt(nx, ny); if (!zz || !zz.town) { say(["단비 박사: 잠깐! 바이트링 없이 풀숲에 들어가면 위험해!", "연구소(하얀 지붕)로 와서 첫 바이트링을 받아 가렴."]); return; } }
+    if (!W.party.length) { var zz = zoneAt(nx, ny); if (!zz || !zz.town) { cutStart(me, [], me, function () { say(["단비 박사: 잠깐! 바이트링 없이 풀숲에 들어가면 위험해!", "연구소(하얀 지붕)로 와서 첫 바이트링을 받아 가렴."]); }); return; } }
     if (me.surf && MAP[ny][nx] !== "W" && MAP[ny][nx] !== "B") { me.surf = 0; fol.x = me.x; fol.y = me.y; fol.px = fol.x * TS; fol.py = fol.y * TS; }
     fol.x = me.x; fol.y = me.y; fol.dir = d;
     me.x = nx; me.y = ny; me.moving = 1; me.step++;
   }
-  function nudge(d) { if (!ON || BT || Q.length || MENU || me.moving) return; if (me.dir !== d) { me.dir = d; me.turnT = T + 150; return; } tryStep(d); }
+  function nudge(d) { if (!ON || CUT || BT || Q.length || MENU || me.moving) return; if (me.dir !== d) { me.dir = d; me.turnT = T + 150; return; } tryStep(d); }
   function arrive() {
     if (W.nest || (W.eggs && W.eggs.length)) { if (nestTick()) return; }
     var z = zoneAt(me.x, me.y), a = z ? z.n : ""; if (a !== lastArea) { lastArea = a; ui.wArea.textContent = a; if (a) toast(a); if (z && z.town && W.vis.indexOf(z.town.id) < 0) W.vis.push(z.town.id); save(); }
@@ -459,7 +460,7 @@
     var t = MAP[me.y][me.x];
     if (z && z.r && (((z.r.cave || z.r.bio === "cave") && (t === "." || t === "=") && Math.random() < .08) || (t === "," && Math.random() < .12) || (t === "W" && me.surf && z.r.sea && Math.random() < .07))) { held = null; startWild({ lv: z.r.lv, pool: pool(z.r.wild) }); return; }
     /* 트레이너 시선: 바로 앞 3칸 */
-    for (var i = 0; i < NPC.length; i++) { var n = NPC[i]; if (!n.trainer || W.beaten[n.id] || !n.dir) continue; var v = DV[n.dir]; for (var s = 1; s <= 3; s++) { if (n.x + v[0] * s === me.x && n.y + v[1] * s === me.y) { held = null; me.dir = { u: "d", d: "u", l: "r", r: "l" }[n.dir]; say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); return; } if (solid(n.x + v[0] * s, n.y + v[1] * s)) break; } }
+    for (var i = 0; i < NPC.length; i++) { var n = NPC[i]; if (!n.trainer || W.beaten[n.id] || !n.dir) continue; var v = DV[n.dir]; for (var s = 1; s <= 3; s++) { if (n.x + v[0] * s === me.x && n.y + v[1] * s === me.y) { held = null; var st2 = []; for (var q = 1; q < s; q++) st2.push(n.dir); n.face = n.dir; cutStart(n, st2, n, function () { me.dir = OPP[n.dir]; say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); }); return; } if (solid(n.x + v[0] * s, n.y + v[1] * s)) break; } }
   }
   function interact() {
     var v = DV[me.dir], fx = me.x + v[0], fy = me.y + v[1], n = npcAt(fx, fy);
@@ -472,7 +473,7 @@
     }
     var lg = legAt(fx, fy);
     if (lg && !W.party.length) { say("무언가 반짝이는 기척이 있다… 지금은 다가가지 않는 게 좋겠다."); return; }
-    if (lg) { var st = legState(lg); if (st === "here") { say(lg.hi, function () { startLegend(lg); }); return; } if (st === "hide") { say(lg.hint); return; } if (st === "gone") { say("아무것도 없다. 내일 다시 와 볼까?"); return; } }
+    if (lg) { var st = legState(lg); if (st === "here") { cutStart(lg, [], lg, function () { say(lg.hi, function () { startLegend(lg); }); }); return; } if (st === "hide") { say(lg.hint); return; } if (st === "gone") { say("아무것도 없다. 내일 다시 와 볼까?"); return; } }
     if (MAP[fy] && MAP[fy][fx] === "S") { say("[표지판] " + SIGN[fx + "," + fy]); return; }
     if (MAP[fy] && MAP[fy][fx] === "W") { say(W.surf ? (hasSwimmer() ? "물 쪽으로 걸어가면 물결타기로 건널 수 있어요." : "물 속성 바이트링이 파티에 있어야 물결타기를 할 수 있어요.") : "맑은 물이 반짝이고 있다. 물결타기를 배우면 건널 수 있을 것 같다."); return; }
     if (MAP[fy] && MAP[fy][fx] === "Y" && !W.wob) {
@@ -492,7 +493,7 @@
     });
   }
   function askName(then) {
-    var def = (window.BYTLING_CLOUD && BYTLING_CLOUD.nick) || "";
+    var def = "솔라";
     say("단비 박사: 그렇구나! 그럼 네 이름은 뭐니?", function () {
       var ok = function () { var el = document.getElementById("wName"), v = (el ? el.value : "").trim().replace(/[<>]/g, "").slice(0, 8); if (!v) { if (el) { el.focus(); el.placeholder = "이름을 적어 주세요"; } return; } W.name = v; closeMenu(); save(); hud(); say("단비 박사: " + v + "! 좋은 이름이구나.", then); };
       menu("테이머 이름 (1~8자)", [{ n: "이 이름으로 할래", f: ok }], null, { one: 1, html: '<input id="wName" maxlength="8" autocomplete="off" value="' + esc(def) + '" style="width:100%;font:inherit;font-size:16px;padding:8px;margin:4px 0 8px;border-radius:8px;border:2px solid #c6f04a;box-sizing:border-box">' });
@@ -513,7 +514,7 @@
     say(["단비 박사: " + n + josa(n, "을", "를") + " 골랐구나! " + desc, "정말 " + n + josa(n, "으로", "로") + " 할래?"], function () {
       menu(n + josa(n, "으로", "로") + " 할까요?", [{ n: "응, 이 아이로 할래!", f: function () {
         closeMenu(); var m = mk(id, 5); W.party.push(m); W.fav = m.uid; catchDex(id); W.startLi = SP[id].li; W.rivalLi = { 0: 1, 1: 3, 3: 0 }[SP[id].li]; W.bag.cap = (W.bag.cap || 0) + 5; W.bag.pot = (W.bag.pot || 0) + 3; save(); hud(); folReset();
-        say([n + josa(n, "이", "가") + " 친구가 되었다! 🎉", "단비 박사: 캡슐 5개와 회복약 3개도 챙겨 가렴.", "그리고 이 도감을 채워 다오. 바이트링을 만나면 저절로 기록된단다.", "아, 내 조카 한빛도 방금 " + SP[W_(W.rivalLi)].n + josa(SP[W_(W.rivalLi)].n, "을", "를") + " 데려갔어. 1번 길 어딘가에 있을 거야!", "풀숲에서 바이트링을 약하게 만든 다음 캡슐을 던져 보렴. 그럼 잘 다녀오렴!"], back);
+        say([n + josa(n, "이", "가") + " 친구가 되었다! 🎉", "단비 박사: 캡슐 5개와 회복약 3개도 챙겨 가렴.", "그리고 이 도감을 채워 다오. 바이트링을 만나면 저절로 기록된단다.", "아, 내 조카 루나도 방금 " + SP[W_(W.rivalLi)].n + josa(SP[W_(W.rivalLi)].n, "을", "를") + " 데려갔어. 1번 길 어딘가에 있을 거야!", "풀숲에서 바이트링을 약하게 만든 다음 캡슐을 던져 보렴. 그럼 잘 다녀오렴!"], back);
       } }, { n: "다시 고를래", f: function () { closeMenu(); starterMenu(back); } }], null, { one: 1 });
     });
   }
@@ -634,10 +635,25 @@
   }
   function hqStep(i) { var E = HQ[i]; startTrainer({ n: E.n, team: E.team, bits: 150 + i * 120, win: E.win, hq: i }, "hq" + i); }
   function leagueStep(i) { var E = LEAGUE[i]; if (i === 0) say(E.n + ": " + E.hi, function () { go(); }); else go(); function go() { startTrainer({ n: E.n, team: E.team, bits: 500 + i * 250, win: E.win, league: i }, "lg" + i); } }
-  /* 라이벌 한빛: 내 시작 계열 다음 계열을 고름 */
+  /* 라이벌 루나: 내 시작 계열 다음 계열을 고름 */
   var RV = null;
+  /* ---------- 이벤트 연출: "!" 표시 후 걸어오기/걸어가기 ---------- */
+  var CUT = null, OPP = { u: "d", d: "u", l: "r", r: "l" };
+  function cutStart(obj, steps, bangOn, then) { if (obj.px == null) { obj.px = obj.x * TS; obj.py = obj.y * TS; } held = null; CUT = { o: obj, st: steps || [], i: 0, mv: 0, bang: bangOn, bangT: bangOn ? T + 750 : T, then: then }; }
+  function cutTick(dt) {
+    var C = CUT, o = C.o; if (T < C.bangT) return;
+    if (!C.mv) { if (C.i >= C.st.length) { CUT = null; o.walking = 0; if (C.then) C.then(); return; } var d = C.st[C.i++]; o.dir = o.face = d; o.x += DV[d][0]; o.y += DV[d][1]; C.mv = 1; o.walking = 1; }
+    var tx = o.x * TS, ty = o.y * TS, sp = dt * .075; o.anim = (o.anim || 0) + dt / 260;
+    o.px += Math.sign(tx - o.px) * Math.min(sp, Math.abs(tx - o.px)); o.py += Math.sign(ty - o.py) * Math.min(sp, Math.abs(ty - o.py));
+    if (o.px === tx && o.py === ty) C.mv = 0;
+  }
+  function walkFrame(o) { return o.walking ? (Math.floor((o.anim || 0) * 2) % 2 ? 1 : 2) : 0; }
+  function drawBang(ox, oy) { if (!CUT || T >= CUT.bangT || !CUT.bang) return; var b = CUT.bang, X = (b.px != null ? b.px : b.x * TS) - ox, Y = (b.py != null ? b.py : b.y * TS) - oy - (b === me && W.sex === "f" ? 22 : 16), pop = Math.min(1, (T - (CUT.bangT - 750)) / 120);
+    px(X + 4, Y + 1 + (1 - pop) * 4, 8, 11 * pop, "#1a1530"); px(X + 5, Y + 2 + (1 - pop) * 4, 6, 9 * pop, "#ffffff"); if (pop >= 1) { px(X + 7, Y + 3, 2, 4, "#ff3a4a"); px(X + 7, Y + 8, 2, 2, "#ff3a4a"); } }
+  /* 비어 있는 칸으로만 최대 n칸 걷는 길 */
+  function freeRun(x, y, d, n) { var out = []; for (var k = 1; k <= n; k++) { var X = x + DV[d][0] * k, Y = y + DV[d][1] * k; if (solid(X, Y) || !MAP[Y] || MAP[Y][X] === "W" || (X === me.x && Y === me.y)) break; out.push(d); } return out; }
   var RIVAL = [
-    { r: [8, 77, 20, 80], need: 0, lv: [5], lines: [], hi: ["잠깐! 너도 바이트링 받았구나?", "나는 한빛. 오늘부터 네 라이벌이야! 누가 먼저 챔피언이 되나 겨뤄 보자!"], win: "칫, 첫판은 네가 이겼네. 다음엔 안 져!" },
+    { r: [8, 77, 20, 80], need: 0, lv: [5], lines: [], hi: ["잠깐! 너도 바이트링 받았구나?", "나는 루나. 오늘부터 네 라이벌이야! 누가 먼저 챔피언이 되나 겨뤄 보자!"], win: "칫, 첫판은 네가 이겼네. 다음엔 안 져!" },
     { r: [36, 55, 54, 63], need: 2, lv: [14, 15, 17], lines: [11, 9], hi: ["또 만났네! 배지 두 개? 나도 두 개야.", "실력이 얼마나 늘었나 볼까!"], win: "으윽… 숲에서 수련 좀 더 하고 올게!" },
     { r: [75, 80, 88, 91], need: 4, lv: [27, 27, 28, 30], lines: [11, 9, 4], hi: ["바다를 건너왔구나! 나도 방금 도착했어.", "화산보다 뜨거운 승부 한판!"], win: "졌다! 그래도 다음 체육관은 내가 먼저 깰 거야!" },
     { r: [60, 10, 70, 24], need: 7, lv: [37, 38, 38, 39, 41], lines: [11, 9, 4, 16], hi: ["여기까지 왔구나. 배지 일곱 개… 나도 마찬가지야.", "이번엔 진심으로 간다!"], win: "…강해졌구나. 별빛고원에서 기다릴게." },
@@ -654,8 +670,12 @@
     return false;
   }
   function rivalStart(k) {
-    var E = RIVAL[k], v = DV[me.dir]; RV = { x: me.x + v[0], y: me.y + v[1] }; if (solid(RV.x, RV.y)) RV = { x: me.x + 1, y: me.y };
-    say(E.hi.map(function (l) { return "라이벌 한빛: " + l; }), function () { startTrainer({ n: "라이벌 한빛", team: rivalTeam(k), bits: 200 + k * 300, win: E.win, rival: k + 1 }, "rival" + k); });
+    var E = RIVAL[k], dirs = [me.dir, "u", "d", "l", "r"], best = null;
+    dirs.forEach(function (d) { if (best && best.n >= 4) return; var run = freeRun(me.x, me.y, d, 5); if (run.length >= 1 && (!best || run.length > best.n)) best = { d: d, n: run.length }; });
+    if (!best) best = { d: "r", n: 1 };
+    var dist = Math.min(4, best.n); me.dir = best.d; RV = { x: me.x + DV[best.d][0] * dist, y: me.y + DV[best.d][1] * dist, dir: OPP[best.d] };
+    var steps = []; for (var q = 1; q < dist; q++) steps.push(OPP[best.d]);
+    cutStart(RV, steps, me, function () { RV.dir = OPP[best.d]; say(E.hi.map(function (l) { return "라이벌 루나: " + l; }), function () { startTrainer({ n: "라이벌 루나", team: rivalTeam(k), bits: 200 + k * 300, win: E.win, rival: k + 1 }, "rival" + k); }); });
   }
   function flyMenu() {
     if (!W.fly) { toast("아직 하늘날기를 배우지 않았어요"); return; }
@@ -759,7 +779,7 @@
         if (tr.badge && W.badges.indexOf(tr.badge) < 0) { W.badges.push(tr.badge); L.push(tr.badge + josa(tr.badge, "을", "를") + " 받았다! ✨"); }
         if (tr.surf && !W.surf) { W.surf = 1; L.push("물결타기를 배웠다! 물 속성 바이트링이 있으면 물 위를 건널 수 있어요. 🌊"); }
         if (tr.fly && !W.fly) { W.fly = 1; L.push("하늘날기를 배웠다! 비행 속성 바이트링이 있으면 위쪽 '날기' 버튼으로 가 본 마을에 날아갈 수 있어요. 🕊"); }
-        if (tr.rival) { W.rv = W.rv || {}; W.rv["r" + (tr.rival)] = 1; RV = null; }
+        if (tr.rival) { W.rv = W.rv || {}; W.rv["r" + (tr.rival)] = 1; if (RV) RV.leave = 1; }
         if (tr.tower) { W.bag.flute = 1; L.push("유령이 빛이 되어 하늘로 올라갔다…", "탑지기 할아버지: 오오, 유령을 달래 주었구나! 이 '깨움 피리'를 가져가렴. 아무리 깊이 잠든 녀석도 벌떡 일어나지.", "깨움 피리를 받았다! 🎶"); }
         if (tr.hq !== undefined) { var hn = tr.hq + 1; if (hn < HQ.length) { say(L, function () { endBattle(); say(["더 깊숙이 들어갔다…", HQ[hn].n + ": " + HQ[hn].hi], function () { hqStep(hn); }); }); return; }
           W.hq = 1; L.push("검은버그단이 아지트에서 도망쳤다! 돌담도시에 평화가 돌아왔다.", "이제 바위 체육관 관장 우람이 돌아왔대요!"); }
@@ -794,7 +814,8 @@
       }, 400 + shakes * 650);
     });
   }
-  function endBattle() { if (BT && BT.wob) { W.wob = 1; toast("길이 열렸어요!"); } if (BT && BT.snore) { W.snore = 1; toast("길이 열렸어요!"); } BT = null; boxes(); closeMenu(); save(); hud(); }
+  function rivalLeave() { var o = RV; if (!o) return; var d = OPP[o.dir] || "u", run = freeRun(o.x, o.y, d, 6); if (run.length < 2) ["u", "d", "l", "r"].forEach(function (q) { var r2 = freeRun(o.x, o.y, q, 6); if (r2.length > run.length) run = r2; }); if (!run.length) { RV = null; return; } cutStart(o, run, null, function () { RV = null; }); }
+  function endBattle() { if (BT && BT.wob) { W.wob = 1; toast("길이 열렸어요!"); } if (BT && BT.snore) { W.snore = 1; toast("길이 열렸어요!"); } BT = null; boxes(); closeMenu(); save(); hud(); if (RV && RV.leave) setTimeout(rivalLeave, 200); }
   function seeDex(id) { if (W.seen.indexOf(id) < 0) W.seen.push(id); }
   function catchDex(id) { seeDex(id); if (W.caught.indexOf(id) < 0) W.caught.push(id); }
 
@@ -904,7 +925,7 @@
     for (var ty = ty0; ty <= ty0 + VH + 1; ty++) for (var tx = tx0; tx <= tx0 + VW + 1; tx++) { if (ty >= MH || tx >= MW) continue; var t = MAP[ty][tx]; if (t === "H" || t === "D") t = "."; tile(t, tx * TS - ox, ty * TS - oy, tx, ty); }
     BLD.forEach(function (b) { if ((b.y + b.h) * TS > oy && b.y * TS < oy + 144) drawBld(b, ox, oy); });
     if (SNORE && !W.snore) { var zX = SNORE.x * TS - ox, zY = SNORE.y * TS - oy; if (zX > -40 && zY > -40 && zX < 200 && zY < 180) { var zid = DEXO.filter(function (q) { return SP[q].n === "쿨쿨거인"; })[0]; g.drawImage(spriteOf(zid), zX - 8, zY - 14 + Math.round(Math.sin(T / 900)), 32, 32); if (Math.floor(T / 700) % 2) { px(zX + 20, zY - 18, 4, 1, "#ffffff"); px(zX + 23, zY - 17, 1, 1, "#ffffff"); px(zX + 20, zY - 16, 4, 1, "#ffffff"); } } }
-    NPC.forEach(function (n) { if (n.gateNeed && W.badges.length >= n.gateNeed) return; var X = n.x * TS - ox, Y = n.y * TS - oy; if (X < -16 || Y < -16 || X > 160 || Y > 144) return; var face = n.face || n.dir || "d"; if (n.swim) { px(X + 1, Y + 9, 14, 6, "#3fa9ff"); px(X + 2, Y + 10, 12, 1, "#bfe8ff"); } drawPerson(X, Y - 2 + (n.swim ? 3 : 0), face, 0, n.c, n.hair); if (n.trainer && !W.beaten[n.id]) { px(X + 7, Y - 8, 2, 4, "#ff4f5a"); px(X + 7, Y - 3, 2, 1, "#ff4f5a"); } });
+    NPC.forEach(function (n) { if (n.gateNeed && W.badges.length >= n.gateNeed) return; var X = (n.px != null ? n.px : n.x * TS) - ox, Y = (n.py != null ? n.py : n.y * TS) - oy; if (X < -16 || Y < -16 || X > 160 || Y > 144) return; var face = n.face || n.dir || "d"; if (n.swim) { px(X + 1, Y + 9, 14, 6, "#3fa9ff"); px(X + 2, Y + 10, 12, 1, "#bfe8ff"); } drawPerson(X, Y - 2 + (n.swim ? 3 : 0), face, walkFrame(n), n.c, n.hair); if (n.trainer && !W.beaten[n.id]) { px(X + 7, Y - 8, 2, 4, "#ff4f5a"); px(X + 7, Y - 3, 2, 1, "#ff4f5a"); } });
     LEGS.forEach(function (lg, i) { if (legState(lg) !== "here") { if (legState(lg) === "hide" && Math.floor(T / 600) % 3 === 0) { var X0 = lg.x * TS - ox, Y0 = lg.y * TS - oy; px(X0 + 7, Y0 + 6, 2, 2, "#ffffff"); } return; } var X = lg.x * TS - ox, Y = lg.y * TS - oy, bob = Math.sin(T / 300) * 1.5; if (X < -24 || Y < -24 || X > 170 || Y > 154) return;
       g.globalAlpha = .35 + .2 * Math.sin(T / 250); g.fillStyle = SP[legSp(i)].pal.c; g.beginPath(); g.ellipse(X + 8, Y + 14, 9, 3, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; g.drawImage(spriteOf(legSp(i)), X, Y - 4 + bob, 16, 16);
       for (var k = 0; k < 3; k++) { var a = T / 500 + k * 2.09; px(X + 8 + Math.cos(a) * 10, Y + 4 + Math.sin(a) * 6, 1, 1, "#ffffff"); } });
@@ -917,7 +938,8 @@
     else if (W.sex === "f" && TIMG.f.ok) { var tr0 = { d: 0, l: 1, r: 2, u: 3 }[me.dir] || 0, tX = me.px - ox, tY = me.py - oy; g.drawImage(TIMG.f.img, (me.moving ? fr : 0) * 48, tr0 * 64, 48, 64, tX - 4, tY - 15, 24, 32); }
     else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin, W.sex === "f");
     if (fol.py > me.py && !me.surf) drawFol();
-    if (RV) drawPerson(RV.x * TS - ox, RV.y * TS - oy - 2, "d", 0, "#2a3a8a", "#ff7a3d");
+    if (RV) drawPerson((RV.px != null ? RV.px : RV.x * TS) - ox, (RV.py != null ? RV.py : RV.y * TS) - oy - 2, RV.dir || "d", walkFrame(RV), "#2a3a8a", "#ff7a3d", null, 1);
+    drawBang(ox, oy);
     var cz = zoneAt(me.x, me.y); if (cz && cz.r && cz.r.cave) { var cxp = me.px - ox + 8, cyp = me.py - oy + 6, rg = g.createRadialGradient(cxp, cyp, 18, cxp, cyp, 78); rg.addColorStop(0, "rgba(10,8,20,0)"); rg.addColorStop(1, "rgba(10,8,20,.88)"); g.fillStyle = rg; g.fillRect(0, 0, 160, 144); }
     /* 풀숲 앞쪽 가리기 */
     if (MAP[me.y][me.x] === "," && !me.moving) { var X = me.px - ox, Y = me.py - oy; for (var i = 0; i < 4; i++) { var gx = X + 1 + i * 4; px(gx, Y + 11, 3, 4, "#2f9a2a"); px(gx + 1, Y + 9, 1, 3, "#3fb83a"); } }
@@ -952,7 +974,8 @@
 
   function loop(ts) {
     if (!ON) return; var dt = Math.min(50, ts - (last || ts)); last = ts; T = ts;
-    if (!BT && !Q.length && !MENU) {
+    if (CUT && !BT && !Q.length && !MENU) cutTick(dt);
+    else if (!BT && !Q.length && !MENU) {
       if (me.moving) {
         var tx = me.x * TS, ty = me.y * TS, sp = dt * .085; me.anim = (me.anim || 0) + dt / 260;
         me.px += Math.sign(tx - me.px) * Math.min(sp, Math.abs(tx - me.px)); me.py += Math.sign(ty - me.py) * Math.min(sp, Math.abs(ty - me.py));
@@ -1107,5 +1130,5 @@
   }
   function place() { me.x = W.x; me.y = W.y; me.dir = W.dir || "d"; me.px = me.x * TS; me.py = me.y * TS; me.moving = 0; folReset(); me.surf = MAP[me.y] && MAP[me.y][me.x] === "W" ? 1 : 0; lastArea = area(me.x, me.y); ui.wArea.textContent = lastArea; }
   function close() { if (!root) return; if (LK.B) { lkSend({ k: "c", to: LK.B.op, key: "r" + LK.B.r, c: { k: "quit" } }); W.party = LK.B.real; LK.B = null; BT = null; boxes(); } lkLeave(); save(); ON = false; held = null; root.classList.remove("on"); window.WORLD.on = false; if (window.BYT && BYT.onClose) BYT.onClose(); }
-  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU }; }, _wild: function (ri) { var r = ROUTES[ri || 0]; startWild({ lv: r.lv, pool: pool(r.wild) }); }, _go: function (x, y) { me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; folReset(); arriveQuiet(); }, _map: function () { return MAP; }, _towns: TOWNS, _routes: ROUTES, _npc: function () { return NPC; }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
+  window.WORLD = { on: false, open: open, close: close, _sp: SP, _dex: DEXO, _sprite: spriteOf, _st: function () { return { me: me, W: W, BT: BT, Q: Q, MENU: MENU, RV: RV, CUT: CUT }; }, _wild: function (ri) { var r = ROUTES[ri || 0]; startWild({ lv: r.lv, pool: pool(r.wild) }); }, _go: function (x, y) { me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; folReset(); arriveQuiet(); }, _map: function () { return MAP; }, _towns: TOWNS, _routes: ROUTES, _npc: function () { return NPC; }, _leg: function (i) { startLegend(LEGS[i]); }, _legs: LEGS, _press: press };
 })();
