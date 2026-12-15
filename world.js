@@ -376,6 +376,7 @@
     root.querySelector("#wFly").addEventListener("click", function () { if (!BT && !Q.length) flyMenu(); });
     root.querySelector("#wDex").addEventListener("click", function () { if (!BT && !Q.length) dexMenu(); });
     ui.wText.addEventListener("click", function () { press("A"); });
+    ui.wMenu.addEventListener("keydown", function (e) { if (e.target.id === "wName" && e.key === "Enter" && MENU && MENU.items[0]) { e.preventDefault(); MENU.items[0].f(); } });
     ui.wMenu.addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (!b || b.disabled || !MENU) return; var it = MENU.items[+b.dataset.i]; if (it && it.f) it.f(); });
     addEventListener("keydown", function (e) {
       if (!ON) return; var k = e.key;
@@ -421,7 +422,7 @@
   }
   function menuMove(d) { var M = MENU, n = M.items.length, cols = M.one ? 1 : 2, s = M.sel; var step = { u: -cols, d: cols, l: -1, r: 1 }[d]; for (var k = 0; k < n; k++) { s = (s + step + n) % n; if (!M.items[s].dis) break; } M.sel = s; drawMenu(); }
   function toast(t) { ui.wToast.textContent = t; ui.wToast.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { ui.wToast.classList.remove("on"); }, 1800); }
-  function hud() { var S = BYT.S; ui.wBits.textContent = (S ? S.bits : 0) + " 비트 · 배지 " + W.badges.length + (W.champ ? " · 🏆" : ""); var fb = root.querySelector("#wFly"); if (fb) fb.hidden = !W.fly; }
+  function hud() { var S = BYT.S; ui.wBits.textContent = (W.name ? W.name + " · " : "") + (S ? S.bits : 0) + " 비트 · 배지 " + W.badges.length + (W.champ ? " · 🏆" : ""); var fb = root.querySelector("#wFly"); if (fb) fb.hidden = !W.fly; }
 
   /* ---------- 걷기 ---------- */
   var DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
@@ -473,9 +474,23 @@
     if (MAP[fy] && MAP[fy][fx] === "G") { var need = GATE[fx + "," + fy]; say(W.badges.length >= need ? "관문이 열려 있다." : "관문이 닫혀 있다. 배지 " + need + "개가 필요해요. (지금 " + W.badges.length + "개)"); return; }
   }
   var STARTERS = [["w0_0", "불"], ["w1_0", "물"], ["w3_0", "풀"]];
+  function askWho(then) {
+    say(["단비 박사: 그런데… 너는 남자 아이니, 여자 아이니?"], function () {
+      menu("어느 쪽인가요?", [{ n: "남자 아이", f: function () { W.sex = "m"; closeMenu(); askName(then); } }, { n: "여자 아이", f: function () { W.sex = "f"; closeMenu(); askName(then); } }], null, { one: 1 });
+    });
+  }
+  function askName(then) {
+    var def = (window.BYTLING_CLOUD && BYTLING_CLOUD.nick) || "";
+    say("단비 박사: 그렇구나! 그럼 네 이름은 뭐니?", function () {
+      var ok = function () { var el = document.getElementById("wName"), v = (el ? el.value : "").trim().replace(/[<>]/g, "").slice(0, 8); if (!v) { if (el) { el.focus(); el.placeholder = "이름을 적어 주세요"; } return; } W.name = v; closeMenu(); save(); hud(); say("단비 박사: " + v + "! 좋은 이름이구나.", then); };
+      menu("테이머 이름 (1~8자)", [{ n: "이 이름으로 할래", f: ok }], null, { one: 1, html: '<input id="wName" maxlength="8" autocomplete="off" value="' + esc(def) + '" style="width:100%;font:inherit;font-size:16px;padding:8px;margin:4px 0 8px;border-radius:8px;border:2px solid #c6f04a;box-sizing:border-box">' });
+      setTimeout(function () { var el = document.getElementById("wName"); if (el) { el.focus(); el.select(); } }, 50);
+    });
+  }
   function labVisit(back) {
+    if (!W.name) { say(["단비 박사: 어서 오렴! 나는 바이트링을 연구하는 단비 박사란다.", "먼저 너에 대해 알려 주겠니?"], function () { askWho(function () { labVisit(back); }); }); return; }
     if (W.party.length) { var c = W.caught.length; say(["단비 박사: 오, 왔구나! 도감은 잘 채우고 있니?", "지금까지 " + c + "종을 잡았구나. " + (c >= DEXO.length ? "세상에, 전부 다 모았어! 네가 최고의 테이머야!" : c >= 20 ? "대단한걸! 섬 깊은 곳엔 아직 못 본 바이트링이 있을 거야." : "풀숲, 물 위, 동굴마다 사는 바이트링이 달라. 여기저기 다녀 보렴!")], back); return; }
-    say(["단비 박사: 어서 오렴! 나는 바이트링을 연구하는 단비 박사란다.", "이 섬에는 아직 아무도 모르는 바이트링이 " + DEXO.length + "종이나 살고 있어.", "네 첫 바이트링을 주려고 기다리고 있었단다.", "책상 위 캡슐 세 개 중에서 하나를 골라 보렴!"], function () { starterMenu(back); });
+    say(["단비 박사: 자, " + W.name + "!", "이 섬에는 아직 아무도 모르는 바이트링이 " + DEXO.length + "종이나 살고 있어.", "네 첫 바이트링을 주려고 기다리고 있었단다.", "책상 위 캡슐 세 개 중에서 하나를 골라 보렴!"], function () { starterMenu(back); });
   }
   function starterMenu(back) {
     menu("첫 바이트링 고르기", STARTERS.map(function (o) { var sp = SP[o[0]]; return { n: sp.n, s: o[1] + " 속성", ic: o[0], f: function () { starterPick(o[0], back); } }; }), null, { one: 1 });
@@ -741,8 +756,6 @@
   function catchDex(id) { seeDex(id); if (W.caught.indexOf(id) < 0) W.caught.push(id); }
 
   /* ---------- 그리기 ---------- */
-  /* 테이머 그림(사용자 제공 줄=아래·왼쪽·오른쪽·위, 칸=서기·걸음1·걸음2, 32×48) */
-  var TAMER = { ok: 0, img: new Image() }; TAMER.img.onload = function () { TAMER.ok = 1; }; TAMER.img.src = "world-art/tamer.png";
   function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
   var BP = { meadow: ["#7cd05a", "#5cb03a", "#3f9a3a", "#2f7a2e", "#4fb84a"], forest: ["#5cb84a", "#46a03a", "#2f7a2e", "#1f5a22", "#3f9a3a"], rock: ["#c8b08a", "#b09a74", "#8a7a6a", "#6a5a4a", "#a09080"],
     beach: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], sea: ["#f0dca0", "#e0c888", "#5cb84a", "#3f9a3a", "#7cd05a"], volcano: ["#8a5a4a", "#7a4a3a", "#5a3a2a", "#3a2a1a", "#7a5a3a"],
@@ -782,7 +795,7 @@
     if (b.k === "lab") { px(cx - 1, cy - 4, 3, 5, "#4a8aff"); px(cx - 3, cy, 7, 4, "#4a8aff"); px(cx - 2, cy + 1, 5, 2, "#8affd0"); }
     if (b.k === "gym" || b.k === "league") { for (var s = 0; s < 5; s++) { var a = s * 1.2566 - 1.57; px(cx + Math.cos(a) * 5 - 1, cy + Math.sin(a) * 5 - 1, 3, 3, "#ffd23a"); } px(cx - 2, cy - 2, 4, 4, "#ffd23a"); }
   }
-  function drawPerson(X, Y, dir, frame, top, hair, skin) {
+  function drawPerson(X, Y, dir, frame, top, hair, skin, girl) {
     skin = skin || "#ffe0c4"; var O = "#1a1530", bob = frame ? 1 : 0;
     px(X + 3, Y + 15, 10, 2, "rgba(0,0,0,.18)");
     /* 다리 */
@@ -800,6 +813,14 @@
       if (dir === "d") { px(X + 4, Y + 4, 1, 2, hair); px(X + 11, Y + 4, 1, 2, hair); px(X + 5, Y + 5, 2, 2, O); px(X + 9, Y + 5, 2, 2, O); px(X + 5, Y + 5, 1, 1, "#fff"); px(X + 9, Y + 5, 1, 1, "#fff"); px(X + 4, Y + 7, 1, 1, "#ffb0c0"); px(X + 11, Y + 7, 1, 1, "#ffb0c0"); }
       if (dir === "l") { px(X + 9, Y + 1, 3, 6, hair); px(X + 5, Y + 5, 2, 2, O); }
       if (dir === "r") { px(X + 4, Y + 1, 3, 6, hair); px(X + 9, Y + 5, 2, 2, O); }
+    }
+    if (girl) {
+      /* 긴 머리 + 치마 */
+      if (dir === "d") { px(X + 2, Y + 3, 2, 8, hair); px(X + 12, Y + 3, 2, 8, hair); }
+      else if (dir === "u") { px(X + 3, Y + 7, 10, 4, hair); px(X + 4, Y + 11, 8, 1, mix(hair, "#000000", .25)); }
+      else { var bx = dir === "l" ? X + 10 : X + 3; px(bx, Y + 3, 3, 8, hair); px(bx, Y + 11, 3, 1, mix(hair, "#000000", .25)); }
+      px(X + 3, Y + 11, 10, 2, mix(top, "#000000", .15)); px(X + 3, Y + 12, 10, 1, mix(top, "#000000", .35));
+      px(X + 7, Y + 4, 2, 1, "#ff7aa8");
     }
   }
   function myLook() { var B = BYT, L = (B.S && B.S.tr) || {}; return { top: B.TTEEC[L.tc || 0] || "#ff4f8b", hair: B.THAIRC[L.hc || 0] || "#2a1d18", skin: B.TSKIN[L.sk || 0] || "#ffe0c4" }; }
@@ -820,8 +841,7 @@
     if (fol.py <= me.py && !me.surf) drawFol();
     var L = myLook(), fr = me.moving ? (Math.floor(me.anim * 2) % 2 ? 1 : 2) : 0;
     if (me.surf) { var sm = swimmer(), sX = me.px - ox, sY = me.py - oy; g.save(); g.translate(sX + 8, sY + 6); if (me.dir === "r") g.scale(-1, 1); g.drawImage(spriteOf(sm.id), -9, -4, 18, 18); g.restore(); px(sX, sY + 13, 16, 2, "rgba(255,255,255,.6)"); drawPerson(sX, sY - 9, me.dir, 0, L.top, L.hair, L.skin); }
-    else if (TAMER.ok) { var tf = { d: 0, l: 1, r: 2, u: 3 }[me.dir] || 0, tX = me.px - ox, tY = me.py - oy; g.drawImage(TAMER.img, (me.moving ? fr : 0) * 32, tf * 48, 32, 48, tX, tY - 7.5, 16, 24); }
-    else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin);
+    else drawPerson(me.px - ox, me.py - oy - 2, me.dir, fr, L.top, L.hair, L.skin, W.sex === "f");
     if (fol.py > me.py && !me.surf) drawFol();
     if (RV) drawPerson(RV.x * TS - ox, RV.y * TS - oy - 2, "d", 0, "#2a3a8a", "#ff7a3d");
     var cz = zoneAt(me.x, me.y); if (cz && cz.r && cz.r.cave) { var cxp = me.px - ox + 8, cyp = me.py - oy + 6, rg = g.createRadialGradient(cxp, cyp, 18, cxp, cyp, 78); rg.addColorStop(0, "rgba(10,8,20,0)"); rg.addColorStop(1, "rgba(10,8,20,.88)"); g.fillStyle = rg; g.fillRect(0, 0, 160, 144); }
