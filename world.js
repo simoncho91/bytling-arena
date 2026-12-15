@@ -165,7 +165,7 @@
   function mkE(id, lv) { return mk(evolveFor(id, lv), lv); }
   function pool(list) { return list.map(function (p) { return [W_(p[0]), p[1]]; }); }
   var TOWNS = [
-    { id: "t0", n: "새싹마을", cx: 14, cy: 86, bio: "meadow", home: 1 },
+    { id: "t0", n: "새싹마을", cx: 14, cy: 86, bio: "meadow", home: 1, lab: 1 },
     { id: "t1", n: "물결마을", cx: 14, cy: 58, bio: "meadow", gym: "g1", pond: 1 },
     { id: "t2", n: "번개항", cx: 46, cy: 72, bio: "beach", gym: "g2" },
     { id: "t3", n: "초록숲마을", cx: 46, cy: 44, bio: "forest", gym: "g3" },
@@ -263,6 +263,7 @@
       rect(cx - 7, cy, 14, 1, "="); rect(cx, cy - 6, 1, 12, "=");
       BLD.push({ x: cx - 6, y: cy - 5, w: 5, h: 3, k: "heal", door: [cx - 4, cy - 3] }, { x: cx - 6, y: cy + 1, w: 5, h: 3, k: "shop", door: [cx - 4, cy + 3] });
       if (t.gym) BLD.push({ x: cx + 1, y: cy - 5, w: 6, h: 4, k: "gym", id: t.gym, door: [cx + 3, cy - 2] });
+      if (t.lab) BLD.push({ x: cx + 1, y: cy - 5, w: 6, h: 4, k: "lab", door: [cx + 3, cy - 2] });
       if (t.league) BLD.push({ x: cx + 1, y: cy - 5, w: 6, h: 4, k: "league", door: [cx + 3, cy - 2] });
       if (t.tower) BLD.push({ x: cx + 1, y: cy + 1, w: 4, h: 4, k: "tower", door: [cx + 3, cy + 4] });
       if (t.hq) BLD.push({ x: cx + 1, y: cy + 2, w: 5, h: 3, k: "hq", door: [cx + 3, cy + 4] });
@@ -300,7 +301,7 @@
       WOB = { x: t[0], y: t[1] }; })();
     /* 마을 사람들 */
     function npc(tid, dx, dy, c, hair, talk) { var t = TOWNS.filter(function (q) { return q.id === tid; })[0]; var X = t.cx + dx, Y = t.cy + dy; if (MAP[Y][X] !== "." && MAP[Y][X] !== "=") MAP[Y][X] = "."; NPC.push({ id: "n" + tid + dx + dy, x: X, y: Y, c: c, hair: hair, talk: talk }); }
-    npc("t0", 3, -2, "#ff7aa8", "#6b3d1f", ["다녀오렴! 바이트링이 지치면 회복소(분홍 지붕)에 들러.", "풀숲에 들어가면 야생 바이트링이 튀어나와. 약하게 만든 다음 캡슐을 던져 봐!"]);
+    npc("t0", 5, -1, "#ff7aa8", "#6b3d1f", ["다녀오렴! 바이트링이 지치면 회복소(분홍 지붕)에 들러.", "풀숲에 들어가면 야생 바이트링이 튀어나와. 약하게 만든 다음 캡슐을 던져 봐!"]);
     npc("t0", -3, 4, "#7cd05a", "#2a1d18", ["이 섬에는 체육관이 8곳 있어. 배지를 모두 모으면 별빛고원에서 사천왕과 챔피언에게 도전할 수 있대!"]);
     npc("t1", -2, -1, "#3fa9ff", "#2a3a8a", ["해솔 관장은 물 바이트링을 써. 레벨을 10 가까이 올리고 가 봐.", "소문 들었어? 이 섬엔 전설의 바이트링이 셋 있대. 밤의 꽃밭, 깊은 연못, 구름 꼭대기…"]);
     npc("t2", 2, 4, "#ffffff", "#2a1d18", ["남쪽 바다 건너엔 화산마을이 있어. 물결타기를 배우면 물 속성 바이트링을 타고 건널 수 있지."]);
@@ -346,7 +347,7 @@
   var held = null, Q = [], BT = null, MENU = null, toastT = 0, lastArea = "";
   function newWorld(sp) {
     var start = { volti: "w4_0", toro: "w5_0", nimu: "w1_0", modak: "w0_0", ipsae: "w3_0", lumi: "w6_0", kkam: "w7_0", mong: "w8_0", gitto: "w2_0" }[sp] || "w0_0";
-    return { v: 1, mapv: 2, x: 14, y: 87, dir: "u", party: [mk(start, 5)], box: [], bag: { cap: 5, pot: 3 }, badges: [], heal: [10, 84], seen: [start], caught: [start], beaten: {}, vis: ["t0"], rv: {}, startLi: SP[start].li };
+    return { v: 1, mapv: 2, x: 14, y: 87, dir: "u", party: [], box: [], bag: { cap: 0, pot: 0 }, badges: [], heal: [10, 84], seen: [], caught: [], beaten: {}, vis: ["t0"], rv: {}, startLi: null };
   }
   function save() { var S = BYT.S; if (!S || S.blank) return; W.x = me.x; W.y = me.y; W.dir = me.dir; S.world = W; BYT.save(); }
 
@@ -433,6 +434,7 @@
       me.surf = 1; toast(nm(swimmer()) + josa(nm(swimmer()), "을", "를") + " 타고 물결타기!");
     }
     if (solid(nx, ny)) return;
+    if (!W.party.length) { var zz = zoneAt(nx, ny); if (!zz || !zz.town) { say(["단비 박사: 잠깐! 바이트링 없이 풀숲에 들어가면 위험해!", "연구소(하얀 지붕)로 와서 첫 바이트링을 받아 가렴."]); return; } }
     if (me.surf && MAP[ny][nx] !== "W" && MAP[ny][nx] !== "B") { me.surf = 0; fol.x = me.x; fol.y = me.y; fol.px = fol.x * TS; fol.py = fol.y * TS; }
     fol.x = me.x; fol.y = me.y; fol.dir = d;
     me.x = nx; me.y = ny; me.moving = 1; me.step++;
@@ -456,6 +458,7 @@
       say(n.talk.slice()); return;
     }
     var lg = legAt(fx, fy);
+    if (lg && !W.party.length) { say("무언가 반짝이는 기척이 있다… 지금은 다가가지 않는 게 좋겠다."); return; }
     if (lg) { var st = legState(lg); if (st === "here") { say(lg.hi, function () { startLegend(lg); }); return; } if (st === "hide") { say(lg.hint); return; } if (st === "gone") { say("아무것도 없다. 내일 다시 와 볼까?"); return; } }
     if (MAP[fy] && MAP[fy][fx] === "S") { say("[표지판] " + SIGN[fx + "," + fy]); return; }
     if (MAP[fy] && MAP[fy][fx] === "W") { say(W.surf ? (hasSwimmer() ? "물 쪽으로 걸어가면 물결타기로 건널 수 있어요." : "물 속성 바이트링이 파티에 있어야 물결타기를 할 수 있어요.") : "맑은 물이 반짝이고 있다. 물결타기를 배우면 건널 수 있을 것 같다."); return; }
@@ -469,11 +472,30 @@
     }
     if (MAP[fy] && MAP[fy][fx] === "G") { var need = GATE[fx + "," + fy]; say(W.badges.length >= need ? "관문이 열려 있다." : "관문이 닫혀 있다. 배지 " + need + "개가 필요해요. (지금 " + W.badges.length + "개)"); return; }
   }
+  var STARTERS = [["w0_0", "불"], ["w1_0", "물"], ["w3_0", "풀"]];
+  function labVisit(back) {
+    if (W.party.length) { var c = W.caught.length; say(["단비 박사: 오, 왔구나! 도감은 잘 채우고 있니?", "지금까지 " + c + "종을 잡았구나. " + (c >= DEXO.length ? "세상에, 전부 다 모았어! 네가 최고의 테이머야!" : c >= 20 ? "대단한걸! 섬 깊은 곳엔 아직 못 본 바이트링이 있을 거야." : "풀숲, 물 위, 동굴마다 사는 바이트링이 달라. 여기저기 다녀 보렴!")], back); return; }
+    say(["단비 박사: 어서 오렴! 나는 바이트링을 연구하는 단비 박사란다.", "이 섬에는 아직 아무도 모르는 바이트링이 " + DEXO.length + "종이나 살고 있어.", "네 첫 바이트링을 주려고 기다리고 있었단다.", "책상 위 캡슐 세 개 중에서 하나를 골라 보렴!"], function () { starterMenu(back); });
+  }
+  function starterMenu(back) {
+    menu("첫 바이트링 고르기", STARTERS.map(function (o) { var sp = SP[o[0]]; return { n: sp.n, s: o[1] + " 속성", ic: o[0], f: function () { starterPick(o[0], back); } }; }), null, { one: 1 });
+  }
+  function starterPick(id, back) {
+    var n = SP[id].n, desc = { "불": "꼬리 끝 불씨가 늘 따끈한 장난꾸러기야.", "물": "물웅덩이만 보면 뛰어드는 느긋한 아이야.", "풀": "머리 위 새싹으로 햇볕을 먹는 순둥이야." }[SP[id].t] || "";
+    closeMenu();
+    say(["단비 박사: " + n + josa(n, "을", "를") + " 골랐구나! " + desc, "정말 " + n + josa(n, "으로", "로") + " 할래?"], function () {
+      menu(n + josa(n, "으로", "로") + " 할까요?", [{ n: "응, 이 아이로 할래!", f: function () {
+        closeMenu(); var m = mk(id, 5); W.party.push(m); W.fav = m.uid; catchDex(id); W.startLi = SP[id].li; W.rivalLi = { 0: 1, 1: 3, 3: 0 }[SP[id].li]; W.bag.cap = (W.bag.cap || 0) + 5; W.bag.pot = (W.bag.pot || 0) + 3; save(); hud(); folReset();
+        say([n + josa(n, "이", "가") + " 친구가 되었다! 🎉", "단비 박사: 캡슐 5개와 회복약 3개도 챙겨 가렴.", "그리고 이 도감을 채워 다오. 바이트링을 만나면 저절로 기록된단다.", "아, 내 조카 한빛도 방금 " + SP[W_(W.rivalLi)].n + josa(SP[W_(W.rivalLi)].n, "을", "를") + " 데려갔어. 1번 길 어딘가에 있을 거야!", "풀숲에서 바이트링을 약하게 만든 다음 캡슐을 던져 보렴. 그럼 잘 다녀오렴!"], back);
+      } }, { n: "다시 고를래", f: function () { closeMenu(); starterMenu(back); } }], null, { one: 1 });
+    });
+  }
   function enterDoor(b) {
     var back = function () { me.y += 1; me.py = me.y * TS; me.dir = "d"; folReset(); closeMenu(); hud(); };
     if (!b) { back(); return; }
     if (b.k === "heal") { say(["회복소에 어서 오세요! 바이트링을 쉬게 해 드릴게요.", "♪ 띠리리링… 모두 건강해졌어요!"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); W.heal = [b.door[0], b.door[1] + 1]; save(); menu("회복소", [{ n: "보관함 열기", s: W.box.length + "마리", f: function () { boxMenu(back); } }, { n: "나가기", f: back }], back); }); return; }
     if (b.k === "shop") { shopMenu(back); return; }
+    if (b.k === "lab") { labVisit(back); return; }
     if (b.k === "home") { say(["우리 집이다. 따뜻한 냄새가 난다.", "(파티가 푹 쉬었다)"], function () { W.party.forEach(function (m) { m.hp = stats(m).hp; }); back(); }); return; }
     if (b.k === "gym") {
       var G = GYMS[b.id];
@@ -565,10 +587,11 @@
     { r: null, need: 8, lv: [48, 49, 49, 50, 50, 52], lines: [11, 9, 4, 16, 6], hi: ["기다리고 있었어!", "리그에 들어가기 전에, 마지막으로 나랑 붙자. 이긴 쪽이 챔피언에 도전하는 거야!"], win: "…네가 이겼어. 가서 챔피언이 돼. 진심으로 응원할게!" }
   ];
   function rivalTeam(k) {
-    var E = RIVAL[k], st = W_(((W.startLi != null ? W.startLi : SP[W.party[0].id].li) + 1) % 9), team = [];
+    var E = RIVAL[k], st = W_(W.rivalLi != null ? W.rivalLi : ((W.startLi != null ? W.startLi : SP[W.party[0].id].li) + 1) % 9), team = [];
     E.lines.forEach(function (li, i) { team.push([W_(li), E.lv[i]]); }); team.push([st, E.lv[E.lv.length - 1]]); return team;
   }
   function rivalCheck() {
+    if (!W.party.length) return false;
     W.rv = W.rv || {};
     for (var k = 0; k < 4; k++) { var E = RIVAL[k]; if (W.rv["r" + (k + 1)] || W.badges.length < E.need) continue; if (me.x >= E.r[0] && me.x <= E.r[2] && me.y >= E.r[1] && me.y <= E.r[3]) { held = null; rivalStart(k); return true; } }
     return false;
@@ -743,7 +766,7 @@
     if (t === "Y") { if (W.wob) return; if (WOB && tx === WOB.x && ty === WOB.y) { var wid = DEXO.filter(function (q) { return SP[q].n === "나무척이"; })[0]; g.drawImage(spriteOf(wid), X, Y + Math.round(Math.sin(T / 700)), 16, 16); return; } px(X + 2, Y + 4, 12, 10, "#3f8a3a"); px(X + 4, Y + 3, 8, 3, "#5cb84a"); px(X + 3, Y + 13, 10, 1, "#2a5a22"); return; }
     if (t === "S") { px(X + 7, Y + 8, 2, 7, "#7a4a2a"); px(X + 2, Y + 2, 12, 8, "#c48a4a"); px(X + 3, Y + 3, 10, 6, "#e8c98a"); px(X + 4, Y + 5, 8, 1, "#7a4a2a"); return; }
   }
-  var ROOF = { tower: ["#6a5aa8", "#3a2a6a"], hq: ["#2a2a3a", "#ff4f5a"], heal: ["#ff6a9a", "#d04a7a"], shop: ["#4a8aff", "#2a5ad0"], home: ["#ff8a3d", "#d0602a"], gym: ["#8a5cff", "#5a3ad0"], league: ["#ffc93a", "#d09a1a"] };
+  var ROOF = { tower: ["#6a5aa8", "#3a2a6a"], hq: ["#2a2a3a", "#ff4f5a"], heal: ["#ff6a9a", "#d04a7a"], shop: ["#4a8aff", "#2a5ad0"], home: ["#ff8a3d", "#d0602a"], lab: ["#e8f0f8", "#7a90b0"], gym: ["#8a5cff", "#5a3ad0"], league: ["#ffc93a", "#d09a1a"] };
   function drawBld(b, ox, oy) {
     var X = b.x * TS - ox, Y = b.y * TS - oy, w = b.w * TS, h = b.h * TS, R = ROOF[b.k];
     px(X, Y + h * .45, w, h * .55, "#fff4dc"); px(X, Y + h - 2, w, 2, "#c8b48a");
@@ -754,6 +777,7 @@
     var cx = X + w / 2, cy = Y + h * .22;
     if (b.k === "heal") { px(cx - 4, cy - 1, 8, 3, "#fff"); px(cx - 1, cy - 4, 3, 9, "#fff"); }
     if (b.k === "shop") { px(cx - 4, cy - 3, 8, 6, "#fff"); px(cx - 2, cy - 5, 4, 2, "#fff"); px(cx - 3, cy - 2, 6, 4, "#2a5ad0"); }
+    if (b.k === "lab") { px(cx - 1, cy - 4, 3, 5, "#4a8aff"); px(cx - 3, cy, 7, 4, "#4a8aff"); px(cx - 2, cy + 1, 5, 2, "#8affd0"); }
     if (b.k === "gym" || b.k === "league") { for (var s = 0; s < 5; s++) { var a = s * 1.2566 - 1.57; px(cx + Math.cos(a) * 5 - 1, cy + Math.sin(a) * 5 - 1, 3, 3, "#ffd23a"); } px(cx - 2, cy - 2, 4, 4, "#ffd23a"); }
   }
   function drawPerson(X, Y, dir, frame, top, hair, skin) {
@@ -848,8 +872,8 @@
   function open() {
     BYT = window.BYT; var S = BYT && BYT.S; if (!S || S.blank) return false;
     if (!root) { buildMap(); buildDom(); }
-    if (!S.world || !S.world.party || !S.world.party.length) { S.world = newWorld(S.mon && S.mon.sp); W = S.world; ON = true; root.classList.add("on"); place(); hud(); save();
-      say(["바이트링 월드에 온 걸 환영해!", "이 섬에는 아직 아무도 모르는 바이트링 " + DEXO.length + "종이 살고 있어.", "첫 친구로 " + SP[W.party[0].id].n + josa(SP[W.party[0].id].n, "을", "를") + " 데려가렴. 캡슐 5개와 회복약 3개도 챙겨 줄게.", "풀숲에서 바이트링을 잡아 파티를 6마리까지 꾸리고, 체육관 관장에게 도전해 봐!"]);
+    if (!S.world || !S.world.party) { S.world = newWorld(S.mon && S.mon.sp); W = S.world; ON = true; root.classList.add("on"); place(); hud(); save();
+      say(["바이트링 월드에 온 걸 환영해!", "새싹마을 위쪽 하얀 지붕 건물이 바이트링 연구소야.", "단비 박사님이 기다리고 계셔. 첫 바이트링을 받으러 가 보자!"]);
     } else { W = S.world; if (W.mapv !== 2) { W.mapv = 2; W.x = 14; W.y = 87; W.dir = "u"; W.heal = [10, 84]; W.beaten = {}; W.vis = ["t0"]; W.rv = {}; W.leg = {}; W.startLi = SP[W.party[0].id].li; setTimeout(function () { say(["섬이 훨씬 넓어졌어요! 마을 10곳과 체육관 8곳이 생겼어요.", "지금까지 모은 바이트링과 배지는 그대로예요. 새싹마을에서 다시 출발해요."]); }, 300); }
       W.vis = W.vis || ["t0"]; W.rv = W.rv || {}; W.bag = W.bag || { cap: 0, pot: 0 }; W.beaten = W.beaten || {}; W.seen = W.seen || []; W.caught = W.caught || []; W.badges = W.badges || []; W.box = W.box || []; ON = true; root.classList.add("on"); place(); hud(); }
     window.WORLD.on = true; requestAnimationFrame(loop); return true;
