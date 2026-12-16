@@ -395,6 +395,8 @@
     npc("t3", 5, -1, "#ff9ad5", "#b8bccc", ["꽃집 할머니: 서쪽 돌무지고개에 이상한 나무가 길을 막고 있다지 뭐냐."]); NPC[NPC.length - 1].give = "can";
     npc("t4", 2, 3, "#a07a52", "#2a1d18", ["우람 관장을 이기면 물결타기를 알려 준대. 바다를 건너는 기술이야!"]);
     npc("t5", 2, 3, "#ff7a3d", "#2a1d18", ["용암(빨간 땅)은 뜨거우니 밟지 마!"]);
+    npc("t2", 2, 5, "#2a4a8a", "#ffffff", ["선착장 안내원: 별빛호 선착장입니다."]); NPC[NPC.length - 1].ship = "t2";
+    npc("t5", -4, 4, "#2a4a8a", "#ffffff", ["선착장 안내원: 별빛호 선착장입니다."]); NPC[NPC.length - 1].ship = "t5";
     npc("t6", -1, 3, "#d0e8ff", "#e0a93a", ["구름 꼭대기에서 천둥 소리가 들린다는 소문이 있어…"]);
     npc("t7", 2, 3, "#9a8cff", "#f2ece0", ["천왕성 체육관의 새벽 관장은 유령과 요정을 같이 써."]);
     npc("t9", -2, 4, "#ffd23a", "#2a1d18", ["바이트링 리그에 온 걸 환영해. 혜성·운석·성운·블랙홀의 사천왕 넷과 태양의 챔피언을 연달아 이겨야 해. 회복은 중간에 할 수 없으니 준비를 단단히!"]);
@@ -561,6 +563,7 @@
     if (n) {
       if (n.trainer && !W.beaten[n.id]) { say([n.trainer.n + ": " + n.talk[0]], function () { startTrainer(n.trainer, n.id); }); return; }
       if (n.trainer) { say(n.trainer.n + ": " + n.trainer.win); return; }
+      if (n.ship) { shipDesk(n); return; }
       if (n.lamp) { if (W.bag.lamp) { say("동굴지기 할머니: 랜턴은 잘 쓰고 있니? 동굴에 들어가면 저절로 불이 켜진단다."); return; }
         if (W.bag.oil) { W.bag.oil = 0; W.bag.lamp = 1; save(); say(["동굴지기 할머니: 어머나, 반딧불 기름을 찾아왔구나!", "이걸 이 낡은 랜턴에 채우면… 옳지, 불이 들어왔다!", "🏮 반딧불 랜턴을 받았다!", "동굴에 들어가면 저절로 켜져서 주변이 환하게 보여요."]); return; }
         say(["동굴지기 할머니: 달그림자 동굴은 한 치 앞도 안 보일 만큼 깜깜하단다.", "내 랜턴이 있으면 좋을 텐데, 기름이 다 떨어졌지 뭐냐.", "2번 길 시냇물가 어딘가에 '반딧불 기름' 병을 흘렸는데… 찾아다 주겠니?", "(번개 속성 바이트링이 파티에 있으면 캐릭터 주변은 조금 밝아져요)"]); return; }
@@ -700,6 +703,22 @@
     hq: { f1: "#3a3a48", f2: "#33333f", w: "#1a1a24", w2: "#ff4f5a" }, league: { f1: "#fff2c8", f2: "#f8e8b0", w: "#c89a2a", w2: "#ffffff" }, dept: { f1: "#fff8f0", f2: "#f4ece0", w: "#ff9a3a", w2: "#ffffff" },
     casino: { f1: "#5a1a4a", f2: "#4a1240", w: "#2a0a24", w2: "#ffd23a" } };
   function T2(s) { return s; }
+  /* ---------- 별빛호: 번개항 ↔ 화산마을 배. 금성 배지를 받으면 번개항 안내원이 승선권을 줌 ---------- */
+  var PORTN = { t2: "번개항", t5: "화산마을" };
+  function shipDesk(n) {
+    var to = n.ship === "t2" ? "t5" : "t2";
+    if (!W.bag.ticket) {
+      if (n.ship === "t2" && W.badges.indexOf("금성 배지") >= 0) { W.bag.ticket = 1; save(); say(["선착장 안내원: 어머, 금성 배지! 라온 관장님을 이기셨군요.", "번개항에서는 관장님을 이긴 테이머께 기념 승선권을 드리고 있어요.", "🎫 별빛호 승선권을 받았다!", "선착장 안내원: 이 표 한 장이면 언제든 별빛호를 탈 수 있어요. 화산마을까지 단숨에 모셔다 드려요!"]); return; }
+      say(["선착장 안내원: 별빛호 선착장입니다. 바다 건너 " + PORTN[to] + "까지 가는 배예요.", "죄송하지만 승선권이 있어야 탈 수 있어요.", n.ship === "t2" ? "번개항 금성 체육관 관장님을 이기면 기념 승선권을 드린답니다!" : "승선권은 번개항에서 나눠 준대요."]); return;
+    }
+    menu("별빛호 선착장 · " + PORTN[n.ship], [{ n: "🚢 " + PORTN[to] + "행 타기", s: "승선권을 보여 주고 배에 올라요", f: function () { closeMenu(); boardShip(to); } }, { n: "그만두기", f: closeMenu }], closeMenu, { one: 1 });
+  }
+  function boardShip(to) {
+    var c = NPC.filter(function (q) { return q.ship === to; })[0], spot = [c.x, c.y + 1];
+    if (solid(spot[0], spot[1])) { var cs = [[c.x - 1, c.y], [c.x + 1, c.y], [c.x, c.y - 1]]; for (var i = 0; i < cs.length; i++) if (!solid(cs[i][0], cs[i][1])) { spot = cs[i]; break; } }
+    var b = { k: "ship", x: 0, y: 0, w: 0, h: 0, door: [spot[0], spot[1] - 1], town: to, from: me.x + "," + me.y };
+    held = null; fade(null, function () { enterInside(b); me.dir = "u"; say(["뿌우우— 🎫 승선권을 보여 주고 별빛호에 올랐다!", "별빛호가 " + PORTN[to] + "을 향해 출항했다. 갑판 아래 객실도 둘러보자. 다 둘러봤으면 아래쪽 출입구로 내리면 된다."]); }, 320);
+  }
   function inDef(b, fl) {
     var k = b.k, np = [], rows, n = function (x, y, o) { o.x = x; o.y = y; o.dir = o.dir || "d"; np.push(o); return o; };
     var ret = function () { closeMenu(); hud(); };
@@ -772,6 +791,16 @@
       rows = ["########", "#K.V..B#", "#......#", "#.TT...#", "#.TT..X#", "#......#", "###MM###"];
       var TT = { t5: ["화산마을 할머니: 뜨끈한 온천물에 바이트링을 씻기면 털이 반질반질해진단다.", "이 동네 바이트링은 불에 강하지."], t8: ["그림자성 주민: 밤마다 성 꼭대기에서 푸른 불꽃이 보여…", "흑월 관장님은 무섭지만 사실 다정한 분이야."], t9: ["별빛고원 주민: 여기까지 왔다면 대단한 테이머구나!", "리그에 들어가기 전엔 꼭 바이트링센터에 들르렴."] }[b.town] || ["안녕! 놀러 왔구나."];
       n(4, 4, { c: "#7ac0a0", hair: "#6b3d1f", girl: b.town === "t5" ? 1 : 0, f: function () { var key = "h_" + b.town; W.gifts = W.gifts || {}; if (!W.gifts[key]) { W.gifts[key] = 1; W.bag.spot = (W.bag.spot || 0) + 1; save(); say(TT.concat(["먼 길 왔으니 이거라도 가져가렴.", "고급 회복약을 1개 받았다!"])); } else say(TT.slice()); } });
+    } else if (k === "ship") {
+      if (!fl) { rows = ["############", "#X...KK...X#", "#..........#", "#..........#", "#.........S#", "#X........X#", "#####MM#####"];
+        n(5, 1, { c: "#ffffff", hair: "#6a6a7a", talk: ["선장 해든: 별빛호에 온 걸 환영한다! 바다는 잔잔하고 바람은 순풍이야.", "객실(오른쪽 계단 아래)에 선원들이 심심해하고 있으니 한판 붙어 주겠나?"] });
+        n(2, 3, { id: "sh0", c: "#2a4a8a", hair: "#2a1d18", dir: "r", trainer: { n: "선원 바닷결", team: [[30, 17], [46, 18]], bits: 200, win: "으아, 파도에 휩쓸린 기분이야!" }, talk: ["갑판에서 한판! 바다 사나이의 바이트링을 보여 주지!"] });
+        n(9, 2, { c: "#ff9ad5", hair: "#e0a93a", girl: 1, dir: "l", talk: ["여행객: 저 멀리 보이는 연기 나는 산이 화산마을이래요. 온천이 유명하대요!"] }); }
+      else { rows = ["############", "#B..#B..#B.#", "#...#...#..#", "##.###.###.#", "#..........#", "#X.......s.#", "############"];
+        n(2, 1, { id: "sh1", c: "#2a4a8a", hair: "#6b3d1f", dir: "d", trainer: { n: "선원 물보라", team: [[39, 18], [9, 18]], bits: 220, win: "객실에서 졌다고 선장님한테 말하지 마!" }, talk: ["객실 청소 중이었는데, 마침 잘 왔다!"] });
+        n(6, 1, { id: "sh2", c: "#1a3a6a", hair: "#2a1d18", girl: 1, dir: "d", trainer: { n: "갑판장 너울", team: [[1, 19], [46, 19], [63, 20]], bits: 300, win: "제법이네! 별빛호 최고의 테이머로 인정해 주지." }, talk: ["선원들을 이겼다고? 그럼 나를 넘어 봐!"] });
+        n(10, 1, { c: "#c0c0d0", hair: "#b8bccc", talk: ["(곤히 자고 있다… 쿨…쿨…)"], f: function () { W.gifts = W.gifts || {}; if (!W.gifts.ship) { W.gifts.ship = 1; W.bag.spot = (W.bag.spot || 0) + 1; save(); say(["여행객 할아버지: 으음…? 아이고, 깜빡 잠들었구먼.", "뱃멀미엔 이게 최고지. 하나 가져가렴.", "고급 회복약을 1개 받았다!"]); } else say("여행객 할아버지: 쿨… 쿨… (다시 잠들었다)"); } }); }
+      return { rows: rows, npc: np, th: { f1: "#e8c89a", f2: "#d8b48a", w: "#3a6ab0", w2: "#ffffff" }, name: "별빛호 " + (fl ? "객실" : "갑판") };
     } else if (k === "casino") {
       rows = ["##########", "#OO.OO.OO#", "#........#", "#OO.OO.OO#", "#........#", "#........#", "#CCC.....#", "#........#", "####MM####"];
       n(2, 5, { c: "#ffd23a", hair: "#2a1d18", girl: 1, f: function () { prizeMenu(ret); } });
@@ -780,7 +809,7 @@
     }
     return { rows: rows, npc: np, th: INTH[k] || INTH.shop };
   }
-  var INNAME = { house: "주민의 집", heal: "바이트링센터", shop: "상점", lab: "바이트링 연구소", home: "우리 집", nest: "둥지집", tower: "유령탑", hq: "검은버그단 아지트", league: "바이트링 리그", dept: "반짝백화점", casino: "별똥별 카지노" };
+  var INNAME = { house: "주민의 집", heal: "바이트링센터", shop: "상점", lab: "바이트링 연구소", home: "우리 집", nest: "둥지집", tower: "유령탑", hq: "검은버그단 아지트", league: "바이트링 리그", dept: "반짝백화점", casino: "별똥별 카지노", ship: "별빛호" };
   function inLoad(b, fl, at) {
     var D = inDef(b, fl); IN = { b: b, fl: fl, rows: D.rows, npc: D.npc, th: D.th, gym: D.gym, w: D.rows[0].length, h: D.rows.length, ret: [b.door[0], b.door[1] + 1] };
     var nm2 = D.name || (b.k === "gym" ? GYMS[b.id].n.split(" ")[0] + " 체육관" : INNAME[b.k] + (b.k === "heal" || b.k === "tower" ? (fl ? " 2층" : " 1층") : ""));
@@ -798,6 +827,7 @@
   function inSolid(x, y) { var t = inTile(x, y); if (".RMSs,".indexOf(t) < 0) return true; return !!inNpc(x, y); }
   function inArrive() {
     var t = inTile(me.x, me.y);
+    if (t === "M" && IN.b.k === "ship") { var sb = IN.b; held = null; fade(null, function () { exitInside(); me.dir = "d"; say(["뿌우우— 별빛호가 " + PORTN[sb.town] + "에 도착했다!", "선장 해든: 즐거운 여행 되게! 돌아올 때도 별빛호를 이용해 주게."]); }, 360); return; }
     if (t === "M") { var ob = IN.b; held = null; fade(ob, function () { exitInside(); me.dir = "d"; slide(me.x * TS, (me.y - 1) * TS, ob, null); }); return; }
     if (t === "S" || t === "s") { var fl2 = IN.fl + (t === "S" ? 1 : -1), at2 = t === "S" ? "s" : "S"; held = null; fade(null, function () { inLoad(IN.b, fl2, at2); }, 160); return; }
     for (var i = 0; i < IN.npc.length; i++) { var n = IN.npc[i]; if (!n.trainer || W.beaten[n.id] || !n.dir) continue; var v = DV[n.dir];
@@ -935,6 +965,7 @@
       if (ITEMS[k].hp) { useHp(k); return; }
       partyMenu(function (i) { if (!W.bag.candy) return; W.bag.candy--; closeMenu(); var m = W.party[i]; gainExp(m, ITEMS.candy.exp, function () { save(); bagMenu(); }); }, bagMenu); } }); });
     if (W.bike) list.push({ n: "🚲 자전거", s: me.bike ? "타는 중" : "내려 있음", f: function () { closeMenu(); toggleBike(); } });
+    if (W.bag.ticket) list.push({ n: "🎫 별빛호 승선권", s: "번개항 ↔ 화산마을 배", f: function () { say("번개항이나 화산마을 선착장 안내원에게 보여 주면 별빛호를 탈 수 있다."); } });
     if (W.bag.lamp) list.push({ n: "🏮 반딧불 랜턴", s: "어두운 동굴에서 저절로 켜져요", f: function () { say("동굴에 들어가면 저절로 불이 켜진다."); } });
     if (W.bag.oil) list.push({ n: "🫙 반딧불 기름", s: "물결마을 동굴지기 할머니께", f: function () { say("물결마을 동굴지기 할머니가 찾던 기름 같다."); } });
     if (W.bag.gear && !W.bike) list.push({ n: "⚙️ 반짝 톱니바퀴", s: "자전거 수리점에 가져가요", f: function () { say("초록숲마을 자전거 수리점 아저씨가 찾던 부품 같다."); } });
