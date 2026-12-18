@@ -248,7 +248,7 @@ details ul{margin:8px 0 0;padding-left:1.2em}
   <header>
     <h1>바이트링 <b>월드</b></h1>
     <div class="rec" id="rec">전적 <span>0승</span> 0패</div>
-    <div class="hbtns"><button class="ghost hot" id="worldTop">🌍 랜드</button><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop" hidden>상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
+    <div class="hbtns"><button class="ghost hot" id="worldTop">🌍 랜드</button><button class="ghost hot" id="arcadeTop">🎈 아케이드</button><button class="ghost hot" id="dexTop">진화표</button><button class="ghost hot" id="typeTop" hidden>상성표</button><button class="ghost" id="loginTop">로그인</button><button class="ghost" id="reset">새로 시작</button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-m="care" aria-selected="true">육성</button>
@@ -1171,7 +1171,7 @@ cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=(e.cl
  if((mode==="care"||mode==="shop")&&PLACE)placeAt(x,y);
  else if((mode==="care"||mode==="shop")&&S.poop&&T>=anim.until){for(let i=S.poop-1;i>=0;i--){const[px0,py0]=POOP_AT[i];if(Math.abs(x-px0)<=9&&y>=py0-14&&y<=py0+2){S.poop--;if(!S.poop)S.care.clean=Math.max(S.care.clean,90);S.care.mood=clamp(S.care.mood+1,0,100);floatAt(px0/128*100,(py0-14)/88*100,"쓱싹!","xp");msgText=S.poop?`똥을 치웠어요! (${S.poop}개 남음)`:"깨끗해졌어요!";if(!S.poop)bondUp(1);save();render();break}}}
 });
-addEventListener("keydown",e=>{if(document.getElementById("title").classList.contains("on")||(window.WORLD&&WORLD.on))return;if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
+addEventListener("keydown",e=>{if(document.getElementById("title").classList.contains("on")||(window.WORLD&&WORLD.on)||(window.ARCADE&&ARCADE.on))return;if(e.code==="Space"&&mode==="train"&&TR.on){e.preventDefault();trainHit()}
  if(mode==="explore"&&e.target.tagName!=="INPUT"&&!e.repeat||mode==="explore"&&/^Arrow/.test(e.key)&&e.target.tagName!=="INPUT"){
   if(X&&X.phase==="event"&&!X.res){const i="1234".indexOf(e.key);if(i>=0){e.preventDefault();exChoose(i);return}
    const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];if(mv){e.preventDefault();X.sel=((X.sel||0)+mv+4)%4;render();return}
@@ -1243,8 +1243,8 @@ window.__bytlingSync=(cloud,user)=>{const C=window.BYTLING_CLOUD,uid=user&&user.
  else C.pushNow(JSON.parse(JSON.stringify(S)));titleUI()};
 function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("title"),body=document.getElementById("titleBody");if(!el)return;
  const noNick=!!(C&&C.user&&C.synced&&!C.nick),pre=!C||!C.user||!C.synced||noNick||!!(S&&S.blank),need=pre||!GM;el.classList.toggle("on",need);
- if(!need){if(GM==="world"&&window.WORLD&&!WORLD.on&&!WOPEN){WOPEN=1;WORLD.open()}return}
- if(!pre&&!GM){if(body.dataset.v==="gm")return;body.dataset.v="gm";body.innerHTML=`<p><b>${esc(C.nick||"")}</b>님, 어디로 갈까요?</p><div class="gmpick"><button class="gm" data-gm="arena"><b>🏟 바이트링 아레나</b><small>내 바이트링 한 마리를 키우고 훈련해서 다른 테이머와 1:1 대전</small></button><button class="gm" data-gm="world"><b>🌍 바이트링 랜드</b><small>넓은 섬을 돌아다니며 야생 바이트링 151종을 잡고, 6마리 파티로 체육관 관장에게 도전</small></button></div><p class="sub"><small>위쪽 버튼으로 언제든 바꿀 수 있어요.</small></p>`;return}
+ if(!need){if(GM==="world"&&window.WORLD&&!WORLD.on&&!WOPEN){WOPEN=1;WORLD.open()}if(GM==="arcade"&&window.ARCADE&&!ARCADE.on&&!WOPEN){WOPEN=1;ARCADE.open()}return}
+ if(!pre&&!GM){if(body.dataset.v==="gm")return;body.dataset.v="gm";body.innerHTML=`<p><b>${esc(C.nick||"")}</b>님, 어디로 갈까요?</p><div class="gmpick"><button class="gm" data-gm="arena"><b>🏟 바이트링 아레나</b><small>내 바이트링 한 마리를 키우고 훈련해서 다른 테이머와 1:1 대전</small></button><button class="gm" data-gm="world"><b>🌍 바이트링 랜드</b><small>넓은 섬을 돌아다니며 야생 바이트링 151종을 잡고, 6마리 파티로 체육관 관장에게 도전</small></button><button class="gm" data-gm="arcade"><b>🎈 바이트링 아케이드</b><small>미로에 물풍선을 놓아 상대를 물방울에 가두고 터뜨리는 4인 대전</small></button></div><p class="sub"><small>위쪽 버튼으로 언제든 바꿀 수 있어요.</small></p>`;return}
  if(!C||C.status==="off"){body.innerHTML=`<p><b>서버에 연결할 수 없어요.</b> 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.</p>`;return}
  if(noNick){if(body.dataset.v==="nick"&&!C.nickMsgNew)return;C.nickMsgNew=false;body.dataset.v="nick";
   body.innerHTML=C.nickErr&&!/^PGRST116/.test(C.nickErr)&&/42P01|PGRST205|relation|schema cache|permission/i.test(C.nickErr)?`<p><b>닉네임 저장소가 아직 준비되지 않았어요.</b> 관리자가 Supabase에서 profiles 테이블을 만들어야 해요.</p><p class="msg"><small>오류: ${esc(C.nickErr)}</small></p>`:
@@ -1264,6 +1264,7 @@ function titleUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("titl
 var GM=sessionStorage.getItem("bytling-gm")||"",WOPEN=0;function GMSET(v){GM=v;WOPEN=0;try{sessionStorage.setItem("bytling-gm",v)}catch(e){}}
 document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-gm]");if(!b)return;GMSET(b.dataset.gm);const el=document.getElementById("title");document.getElementById("titleBody").dataset.v="";
  if(GM==="world"){WOPEN=1;if(!(window.WORLD&&WORLD.open())){GMSET("arena")}titleUI();render();return}
+ if(GM==="arcade"){WOPEN=1;if(!(window.ARCADE&&ARCADE.open())){GMSET("arena")}titleUI();render();return}
  el.classList.add("out");setTimeout(()=>{el.classList.remove("out");titleUI();render()},450)});
 let AUTHMODE="in";const TRL={hs:0,hc:0,sk:0,tc:0,hat:"",top:"",bot:"",shoe:"",hand:"",back:"",aura:"",orbit:"",tag:""};
 document.getElementById("titleBody").addEventListener("click",e=>{const b=e.target.closest("[data-ttb]");if(!b)return;const[k,v]=b.dataset.ttb.split(":");TRL[k]=+v;
@@ -1295,6 +1296,7 @@ function loginUI(){const C=window.BYTLING_CLOUD,el=document.getElementById("logi
  <form id="loginF" class="talk"><input id="loginEmail" type="email" required placeholder="이메일 주소" autocomplete="email" aria-label="이메일 주소"><button class="btn lm" type="submit">링크 받기</button></form>
  ${C.status==="sent"?'<p class="msg">메일을 보냈어요! 받은편지함(스팸함도)에서 링크를 눌러 주세요.</p>':C.status==="err"?`<p class="msg">${esc(C.err||"보내지 못했어요. 잠시 뒤 다시 해 주세요.")}</p>`:""}`}
 document.getElementById("worldTop").onclick=()=>{if(B&&!B.over||EV||TR.on||X){msgText="지금 하던 걸 끝내고 랜드로 갈 수 있어요.";render();return}GMSET("world");WOPEN=1;if(window.WORLD)WORLD.open()};
+document.getElementById("arcadeTop").onclick=()=>{if(B&&!B.over||EV||TR.on||X){msgText="지금 하던 걸 끝내고 아케이드로 갈 수 있어요.";render();return}GMSET("arcade");WOPEN=1;if(window.ARCADE)ARCADE.open()};
 document.getElementById("loginTop").onclick=()=>{loginUI();document.getElementById("login").classList.add("on")};
 document.getElementById("loginClose").onclick=()=>document.getElementById("login").classList.remove("on");
 document.getElementById("loginBody").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="pwF"){const C=window.BYTLING_CLOUD,a=document.getElementById("pw1").value,b=document.getElementById("pw2").value;
@@ -2004,9 +2006,10 @@ window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 if(window.claude?.use)roomBoot();else ROOMSTATE="off";
 /* 바이트링 월드(world.js)와 잇는 다리 */
-window.BYT={get S(){return S},save:()=>save(),TTEEC,THAIRC,TSKIN,onClose:()=>{GMSET("arena");render()}};
+window.BYT={get S(){return S},save:()=>save(),TTEEC,THAIRC,TSKIN,SPECIES,spr:k=>sprite(k),myKey:()=>S&&S.mon?sk():null,myName:()=>S&&S.mon?mname():"",onClose:()=>{GMSET("arena");render()}};
 }
 </script>
 <script src="world.js"></script>
+<script src="arcade.js"></script>
 </body>
 </html>
